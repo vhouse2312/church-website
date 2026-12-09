@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Church.Core/Church.Core.csproj" />
+    <Project Path="src/Church.Data/Church.Data.csproj" />
+    <Project Path="src/Church.Web/Church.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Church.Tests/Church.Tests.csproj" />
+  </Folder>
+</Solution>

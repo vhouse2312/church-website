@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Church.Core\Church.Core.csproj" />
+    <ProjectReference Include="..\Church.Data\Church.Data.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>8dbd3ec7-9ed1-440e-a2dc-c7193601194d</UserSecretsId>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,106 @@
+# Church Website — Project Guide for Claude Code
+
+Generic church website. First deployment: Yorktown Missionary Baptist Church. Full design doc: https://claude.ai/artifact/V9dKEdFgLmaU4CkRavkfjt
+
+## Golden rules
+- NOTHING church-specific in code. Name, logo, colors, address, service times, time zone, social links, YouTube channel, feature switches → SiteSettings table, edited on screen.
+- Mobile-first Bootstrap 5.3 (served locally from wwwroot/lib, no CDNs). Design for 375px wide first, then md/lg breakpoints. Touch targets ≥ 44px.
+- Every edit form gets the field-change tracker (see "Editing UX"). No exceptions.
+- No duplicates, no lost updates: enforce in SQL Server (unique indexes + rowversion), not just in C#.
+- Small, reviewable changes. One phase = one branch = PRs per feature.
+
+## Stack
+- .NET 10, ASP.NET Core Razor Pages, C# with nullable enabled, warnings as errors.
+- EF Core 10 + SQL Server (code-first migrations). ASP.NET Core Identity for accounts.
+- Chart.js (local copy) for charts. SkiaSharp for image resizing (MIT license).
+- No jQuery. Plain JS modules in wwwroot/js. No inline `<script>` or `style=""` (strict CSP).
+- Hosting: SmarterASP.NET (Windows Server 2022, IIS, SQL Server). Shared host: the app may be idled, so background jobs must also be able to run "on demand" when data is stale.
+- IDE: Visual Studio 2026 Insiders.
+
+## Solution layout
+- src/Church.Web — Razor Pages, Areas: Public (root), Members, Finance, Site, Admin.
+- src/Church.Core — entities, permission constants, business rules, image slot list.
+- src/Church.Data — DbContext, configurations, migrations, seed data.
+- tests/Church.Tests — xUnit tests (role-grant rules, duplicate checks, formatters).
+
+## Roles and permissions
+Users can hold several roles. Pages authorize on PERMISSIONS (policies), never role names. Roles: Guest (default at registration), Member, AttendanceRecorder (optional, ushers), Finance, SuperUser, Pastor, Administrator.
+
+| Permission | Roles |
+|---|---|
+| ViewMembersArea (directory, prayer, sick & shut-in, members-only items) | Member, Finance, SuperUser, Pastor, Admin |
+| ViewFinancialDisclosure, ViewAttendanceTrends | Member, Finance, SuperUser, Pastor, Admin |
+| EnterAttendance | AttendanceRecorder, SuperUser, Pastor, Admin |
+| ManageContent (news, events, scripture, sick & shut-in) | SuperUser, Pastor, Admin |
+| ManageSite (pages, images, branding, YouTube settings) | SuperUser, Pastor, Admin |
+| ManageFinancialDisclosure (enter + publish months) | Finance, Admin |
+| ManageGiving (individual gifts, statements) | Finance, Pastor, Admin |
+| ManageUsers (approve accounts, change roles) | SuperUser (limited), Pastor, Admin |
+| ViewAuditLog, ManageSystemSettings | Admin |
+
+Role-grant rules (enforce in Core service + unit tests):
+- Admin grants any role. Pastor grants Guest, Member, AttendanceRecorder, Finance, SuperUser. SuperUser can only promote Guest → Member.
+- Nobody changes their own roles. The last Administrator cannot be removed or demoted.
+- Every role change → audit log (actor, target, old roles, new roles, UTC time).
+
+## Accounts and security
+- Register with email → confirm email → Guest → appears in leaders' approval queue.
+- Passwords ≥ 12 chars; reject known-breached passwords; lockout after repeated failures.
+- 2FA (authenticator app) REQUIRED for Finance, Pastor, SuperUser, Admin.
+- Rate-limit register/login/contact forms (built-in RateLimiter).
+- Security headers: strict CSP (self only; frame-src youtube-nocookie.com; img-src self data: i.ytimg.com), HSTS, nosniff, Referrer-Policy, frame-ancestors none. Antiforgery on all POSTs.
+- Generic error pages; no stack traces outside Development. Secrets (connection string, YouTube API key, SMTP) never in source control — user-secrets locally, server-only config on SmarterASP.NET.
+- SMTP provider: NOT CHOSEN YET → implement IEmailSender with a dev implementation that writes emails to a local folder; real provider added later.
+
+## Profile photos
+Optional on profile. Accept JPEG/PNG/WebP only (check magic bytes), ≤ 5 MB. Crop square, save 600×600 + thumbnail as WebP, strip EXIF/GPS. Store outside wwwroot; serve through an authorized endpoint (members only). Guest photos hidden from others until approved. Leaders can remove any photo.
+
+## Images and placeholders
+All image spots are defined in one ImageSlots list (name, width, height, usage). Missing image → site-generated SVG placeholder showing "<Slot name> — W × H". Slots: Home hero desktop 1920×800; Home hero phone 800×1000; Logo 400×120; Pastor portrait 800×1000; Staff photo 600×600; Profile photo 600×600; Event/ministry/news card 1200×675; Sermon series art 1280×720; Social share 1200×630; App icon 512×512. Uploads validated for minimum size, resized, converted to WebP. SuperUser area has an "Image sizes" page listing all slots.
+
+## Features by phase
+- **Foundation:** solution, Identity, roles/permissions, registration + approval queue, user management with grant rules, profiles + photos, SiteSettings screen, audit log, layout (navbar, footer, mobile-first), public home page shell with placeholders.
+- **Content:** news (draft, pinned, publish/expire, Public/Members), two-week events (agenda list on phones, 2×7 grid on desktop, recurring events, .ics download, church time zone), scripture card (KJV, daily or weekly setting, scheduled verses, built-in rotation fallback), image slots + uploads, home page sections.
+- **YouTube:** YouTube Data API v3 (key in server config). Map playlists → categories (Services, Sermons, Bible Study, Special Events). Cache videos in SQL (VideoId unique), refresh every 15–30 min AND on demand when stale. Watch Live banner, Latest Service card, Sermons page (filter by series/preacher/scripture). Thumbnail-first, load player on tap, youtube-nocookie.com. Never call search.list in normal refreshes.
+- **Members area:** directory (opt-in), prayer requests (church or pastor-only), sick & shut-in cards (members only; photo or initials; entries may be non-users; optional "send cards to" + note; NO health details; review date; one active entry per person), attendance entry (one per service type per date) + public "last Sunday" card (Site Settings toggle), member trend charts.
+- **Finance:** disclosure dashboard (members+): summary cards, account balances (NO account numbers), charts (12-month cash, expenses by category, budget vs actual, income vs expenses), category table with drill-down (Utilities → Electric, Water, Gas), salaries BY POSITION only (never names), View-as-table + print. Monthly Draft → Publish; corrections logged + "Revised"; one entry per category per month; CSV import. Giving records (Finance, Pastor, Admin): gifts by fund, deposits, year-end statements, one-time form key. Online giving provider NOT CHOSEN → "Give" link hidden until set in SiteSettings.
+- **Hardening + deploy** to SmarterASP.NET; seed Yorktown settings.
+
+## Data integrity (apply everywhere)
+- Unique indexes for natural keys (emails, VideoId, attendance service+date, finance category+month, one active sick list entry per person).
+- Create forms include a hidden one-time RequestId (Guid) with a unique index → a double-submit returns the existing record instead of a duplicate.
+- Catch SqlException 2601/2627 → friendly field-level validation message.
+- Every editable entity has `[Timestamp] byte[] RowVersion`. On DbUpdateConcurrencyException, re-show the form with the user's values, the current DB values, and the other user's name.
+- Audit table for field-level changes: entity, key, field, old, new, user, UTC time.
+
+## Editing UX — field-change tracker (every edit form)
+- A tag helper adds data-original-value (and, when present, data-last-change and data-conflict-value) to every input/select/textarea bound with asp-for.
+- wwwroot/js/field-change-tracker.js (no jQuery):
+  - On input/change, compare to original (normalize numbers, trim strings; handle checkbox, radio groups, selects using option text).
+  - Changed field → .field-changed style + Bootstrap tooltip "Changed — was: X".
+  - Unchanged field with audit info → tooltip "Last changed <date> by <user>".
+  - Conflict → warning style + tooltip "Saved by <user> at <time>: Y".
+  - Counter "N unsaved changes" in a sticky action bar (fixed bottom on phones), Reset button, beforeunload warning, submit button disables + spinner on submit.
+  - Tooltip text via textContent only (html: false). Accessible: aria-describedby + aria-live summary.
+
+## Code-behind conventions
+- PageModels stay thin: bind a dedicated InputModel (no entity binding / overposting), call a service in Core/Data, map results to ModelState. Post-Redirect-Get on success.
+- Async everywhere with CancellationToken. Reads use AsNoTracking + projection to DTOs. Page lists with OFFSET/FETCH. No N+1 queries.
+- Use TimeProvider for "now" (testable). Store UTC; display in church time zone.
+
+## Configuration and secrets
+- Connection string key: `ConnectionStrings:ChurchDb`. NEVER put a real connection string in appsettings.json, appsettings.Development.json, web.config or any committed file.
+- Local development: LocalDB (`Server=(localdb)\MSSQLLocalDB;Database=ChurchSite;Trusted_Connection=True;`) via user-secrets: `dotnet user-secrets set "ConnectionStrings:ChurchDb" "<value>" --project src/Church.Web`.
+- Production (SmarterASP.NET, SQL Server on site4now.net): a server-only appsettings.Production.json uploaded by hand, listed in .gitignore, never committed.
+- Production schema changes: generate an idempotent script and review it before running: `dotnet ef migrations script --idempotent -p src/Church.Data -s src/Church.Web -o migrate.sql`. Do NOT call Database.Migrate() at app startup.
+- Same pattern for YouTube:ApiKey and future Email:* settings.
+
+## Commands
+- Build: `dotnet build -warnaserror`
+- Test: `dotnet test`
+- Migration: `dotnet ef migrations add <Name> -p src/Church.Data -s src/Church.Web`
+- Update DB: `dotnet ef database update -p src/Church.Data -s src/Church.Web`
+- Run: `dotnet run --project src/Church.Web`
+
+## Definition of done (each feature)
+Builds with no warnings, tests pass, works at 375px and desktop widths, every edit form has the change tracker, permissions checked server-side, duplicates/concurrency handled, audit entries written, no secrets committed.
