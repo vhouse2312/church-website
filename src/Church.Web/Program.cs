@@ -112,7 +112,6 @@ app.UseHttpsRedirection();
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
-app.UseTwoFactorEnforcement();
 app.UseAuthorization();
 
 app.MapStaticAssets();

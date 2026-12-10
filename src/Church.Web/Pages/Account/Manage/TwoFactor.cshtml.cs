@@ -1,5 +1,4 @@
 using Church.Core.Entities;
-using Church.Core.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -17,8 +16,6 @@ public class TwoFactorModel(UserManager<ApplicationUser> userManager, SignInMana
     public int RecoveryCodesLeft { get; private set; }
 
     public bool IsMachineRemembered { get; private set; }
-
-    public bool IsRequired { get; private set; }
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -45,12 +42,6 @@ public class TwoFactorModel(UserManager<ApplicationUser> userManager, SignInMana
         if (user is null)
         {
             return Challenge();
-        }
-
-        if (await IsRequiredAsync(user))
-        {
-            TempData["ErrorMessage"] = "Your role requires two-factor authentication, so it can't be turned off.";
-            return RedirectToPage();
         }
 
         await userManager.SetTwoFactorEnabledAsync(user, false);
@@ -99,9 +90,5 @@ public class TwoFactorModel(UserManager<ApplicationUser> userManager, SignInMana
         HasAuthenticator = await userManager.GetAuthenticatorKeyAsync(user) is not null;
         RecoveryCodesLeft = await userManager.CountRecoveryCodesAsync(user);
         IsMachineRemembered = await signInManager.IsTwoFactorClientRememberedAsync(user);
-        IsRequired = await IsRequiredAsync(user);
     }
-
-    private async Task<bool> IsRequiredAsync(ApplicationUser user) =>
-        (await userManager.GetRolesAsync(user)).Any(Roles.RequireTwoFactor.Contains);
 }

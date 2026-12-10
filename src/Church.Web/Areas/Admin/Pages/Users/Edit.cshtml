@@ -45,7 +45,6 @@ else if (Model.Editable.Count == 0)
             <div class="form-check">
                 <input asp-for="Input.Roles[i].Selected" class="form-check-input" disabled="@(!editable)" />
                 <label asp-for="Input.Roles[i].Selected" class="form-check-label">@Roles.DisplayName(role)
-                    @if (Roles.RequireTwoFactor.Contains(role)) { <span class="small text-body-secondary">(requires two-factor)</span> }
                 </label>
             </div>
         }

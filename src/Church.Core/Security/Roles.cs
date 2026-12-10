@@ -15,10 +15,6 @@ public static class Roles
     public static readonly IReadOnlyList<string> All =
         [Guest, Member, AttendanceRecorder, Finance, SuperUser, Pastor, Administrator];
 
-    /// <summary>Roles whose holders must use an authenticator app.</summary>
-    public static readonly IReadOnlySet<string> RequireTwoFactor =
-        new HashSet<string>(StringComparer.Ordinal) { Finance, SuperUser, Pastor, Administrator };
-
     public static bool IsKnown(string role) => All.Contains(role, StringComparer.Ordinal);
 
     public static string DisplayName(string role) => role switch
