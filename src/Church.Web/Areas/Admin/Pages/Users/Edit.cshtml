@@ -1,0 +1,57 @@
+@page "{id}"
+@model Church.Web.Areas.Admin.Pages.Users.EditModel
+@{
+    ViewData["Title"] = Model.Detail.FullName;
+}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-page="Index">Users</a></li><li class="breadcrumb-item active" aria-current="page">@Model.Detail.FullName</li></ol></nav>
+<div class="d-flex gap-3 align-items-center mb-3">
+    @if (Model.Detail.HasPhoto)
+    {
+        <img class="avatar avatar-lg" src="/photos/profile/@Model.Detail.Id" alt="Photo of @Model.Detail.FullName" width="160" height="160" />
+    }
+    <div>
+        <h1 class="h3 mb-1">@Model.Detail.FullName</h1>
+        <div class="text-break-all">@Model.Detail.Email</div>
+        <div class="small text-body-secondary">Status: @Model.Detail.Status · Two-factor: @(Model.Detail.TwoFactorEnabled ? "on" : "off")</div>
+        @if (Model.Detail.HasPhoto)
+        {
+            <form method="post" asp-page-handler="RemovePhoto" asp-route-id="@Model.Id" class="mt-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Remove this person's photo?">Remove photo</button>
+            </form>
+        }
+    </div>
+</div>
+
+<h2 class="h5">Roles</h2>
+@if (Model.IsSelf)
+{
+    <div class="alert alert-info">You can't change your own roles.</div>
+}
+else if (Model.Editable.Count == 0)
+{
+    <div class="alert alert-info">You don't have permission to change this person's roles.</div>
+}
+<form method="post" asp-route-id="@Model.Id" data-change-tracker novalidate>
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <fieldset class="mb-2">
+        <legend class="visually-hidden">Roles</legend>
+        @for (var i = 0; i < Model.Input.Roles.Count; i++)
+        {
+            var role = Model.Input.Roles[i].Name;
+            var editable = Model.Editable.Contains(role);
+            <input type="hidden" asp-for="Input.Roles[i].Name" />
+            <div class="form-check">
+                <input asp-for="Input.Roles[i].Selected" class="form-check-input" disabled="@(!editable)" />
+                <label asp-for="Input.Roles[i].Selected" class="form-check-label">@Roles.DisplayName(role)
+                    @if (Roles.RequireTwoFactor.Contains(role)) { <span class="small text-body-secondary">(requires two-factor)</span> }
+                </label>
+            </div>
+        }
+    </fieldset>
+    @if (Model.Editable.Count > 0)
+    {
+        <partial name="_ChangeTrackerBar" model="@("Save roles")" />
+    }
+</form>

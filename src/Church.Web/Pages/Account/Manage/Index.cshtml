@@ -1,0 +1,73 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Profile";
+    ViewData["ManageNav"] = "Profile";
+    var initials = $"{Model.Profile.FirstName.FirstOrDefault()}{Model.Profile.LastName.FirstOrDefault()}".ToUpperInvariant();
+}
+<h1 class="h3 mb-3">Your account</h1>
+<div class="row g-4">
+    <div class="col-12 col-md-3">
+        <partial name="_ManageNav" />
+    </div>
+    <div class="col-12 col-md-9">
+        <section class="mb-4" aria-labelledby="photoHeading">
+            <h2 id="photoHeading" class="h5">Photo</h2>
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                @if (Model.Profile.PhotoKey is { } key)
+                {
+                    <img class="avatar avatar-lg" src="/photos/profile/@Model.Profile.Id?v=@key[..8]" alt="Your profile photo" width="160" height="160" />
+                }
+                else
+                {
+                    <span class="avatar avatar-lg avatar-initials fs-1" aria-hidden="true">@initials</span>
+                }
+                <div class="flex-grow-1">
+                    <form method="post" asp-page-handler="Photo" enctype="multipart/form-data" class="mb-2">
+                        <label for="photo" class="form-label">Upload a photo (optional)</label>
+                        <input id="photo" name="photo" type="file" class="form-control mb-2" accept="image/jpeg,image/png,image/webp" aria-describedby="photoHelp" />
+                        <div id="photoHelp" class="form-text mb-2">JPEG, PNG or WebP, up to 5 MB, at least 600 × 600 pixels. It will be cropped square. Only members can see it, and only after your account is approved.</div>
+                        <button type="submit" class="btn btn-outline-primary">Upload photo</button>
+                    </form>
+                    @if (Model.Profile.PhotoKey is not null)
+                    {
+                        <form method="post" asp-page-handler="RemovePhoto">
+                            <button type="submit" class="btn btn-outline-danger" data-confirm="Remove your photo?">Remove photo</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="detailsHeading">
+            <h2 id="detailsHeading" class="h5">Details</h2>
+            <form method="post" data-change-tracker novalidate>
+                <partial name="_ConflictNotice" />
+                <partial name="_ErrorSummary" />
+                <input type="hidden" asp-for="RowVersion" />
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Input.FirstName" class="form-label"></label>
+                        <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
+                        <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Input.LastName" class="form-label"></label>
+                        <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
+                        <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label for="email" class="form-label">Email</label>
+                        <input id="email" class="form-control" value="@Model.Profile.Email" readonly />
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Input.PhoneNumber" class="form-label"></label>
+                        <input asp-for="Input.PhoneNumber" class="form-control" autocomplete="tel" inputmode="tel" />
+                        <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                    </div>
+                </div>
+                <partial name="_ChangeTrackerBar" model="@("Save profile")" />
+            </form>
+        </section>
+    </div>
+</div>

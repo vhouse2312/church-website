@@ -1,0 +1,16 @@
+@page
+@inject IWebHostEnvironment Environment
+@{
+    ViewData["Title"] = "Check your email";
+}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h1 class="h3">Check your email</h1>
+        <p>We sent a link to confirm your email address. Open it to finish registering.</p>
+        <p>Didn't get it? Check your spam folder, or <a asp-page="ResendConfirmation">send it again</a>.</p>
+        @if (Environment.IsDevelopment())
+        {
+            <div class="alert alert-secondary small">Development: emails are written to <code>App_Data/mail</code> instead of being sent.</div>
+        }
+    </div>
+</div>

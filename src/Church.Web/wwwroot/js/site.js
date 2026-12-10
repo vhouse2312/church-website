@@ -1,4 +1,38 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+// Site-wide behavior. No jQuery, no inline scripts (strict CSP).
 
-// Write your JavaScript code.
+// Disable submit buttons and show a spinner once a POST form is submitted (prevents double-submits).
+document.addEventListener('submit', (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post' || event.defaultPrevented) return;
+  const buttons = [...form.querySelectorAll('button[type="submit"], input[type="submit"]')];
+  // Defer so the clicked button's name/value is still included in the submission.
+  setTimeout(() => {
+    for (const button of buttons) {
+      button.disabled = true;
+      if (button.tagName === 'BUTTON' && !button.querySelector('.spinner-border')) {
+        const spinner = document.createElement('span');
+        spinner.className = 'spinner-border spinner-border-sm ms-2';
+        spinner.setAttribute('aria-hidden', 'true');
+        button.append(spinner);
+      }
+    }
+  }, 0);
+});
+
+// Re-enable buttons when the page is restored from the back/forward cache.
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  document.querySelectorAll('form button[disabled], form input[type="submit"][disabled]').forEach((button) => {
+    if (button.matches('[data-change-reset]')) return;
+    button.disabled = false;
+    button.querySelector('.spinner-border')?.remove();
+  });
+});
+
+// Confirm destructive actions: <button data-confirm="Are you sure?">.
+document.addEventListener('click', (event) => {
+  const trigger = event.target instanceof Element ? event.target.closest('[data-confirm]') : null;
+  if (trigger && !window.confirm(trigger.getAttribute('data-confirm'))) {
+    event.preventDefault();
+  }
+});

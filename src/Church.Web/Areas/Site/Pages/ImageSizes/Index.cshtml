@@ -1,0 +1,24 @@
+@page
+@{
+    ViewData["Title"] = "Image sizes";
+}
+<h1 class="h3">Image sizes</h1>
+<p class="text-body-secondary">Every image spot on the site and the size to prepare. Until an image is uploaded, a placeholder of the right shape is shown. Uploads arrive in the Content phase.</p>
+<div class="table-responsive">
+    <table class="table align-middle table-stack">
+        <thead>
+            <tr><th scope="col">Preview</th><th scope="col">Image</th><th scope="col">Size (pixels)</th><th scope="col">Where it's used</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var slot in ImageSlots.All)
+            {
+                <tr>
+                    <td><img src="@SlotImages.Url(slot)" alt="" width="120" height="@(120 * slot.Height / slot.Width)" loading="lazy" /></td>
+                    <td data-label="Image" class="fw-semibold">@slot.Name</td>
+                    <td data-label="Size">@slot.SizeLabel</td>
+                    <td data-label="Used">@slot.Usage</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

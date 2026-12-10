@@ -1,0 +1,186 @@
+@page
+@model Church.Web.Areas.Site.Pages.Settings.IndexModel
+@{
+    ViewData["Title"] = "Site settings";
+}
+<h1 class="h3">Site settings</h1>
+<p class="text-body-secondary">Everything specific to this church lives here. Changes appear on the site right away.</p>
+
+<form method="post" data-change-tracker novalidate>
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5 card-title">Church</h2>
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.ChurchName" class="form-label"></label>
+                    <input asp-for="Input.ChurchName" class="form-control" />
+                    <span asp-validation-for="Input.ChurchName" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.Tagline" class="form-label"></label>
+                    <input asp-for="Input.Tagline" class="form-control" />
+                    <span asp-validation-for="Input.Tagline" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Input.WelcomeHeading" class="form-label"></label>
+                    <input asp-for="Input.WelcomeHeading" class="form-control" />
+                    <span asp-validation-for="Input.WelcomeHeading" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Input.WelcomeText" class="form-label"></label>
+                    <textarea asp-for="Input.WelcomeText" class="form-control" rows="5"></textarea>
+                    <div class="form-text">Separate paragraphs with a blank line.</div>
+                    <span asp-validation-for="Input.WelcomeText" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.PastorName" class="form-label"></label>
+                    <input asp-for="Input.PastorName" class="form-control" />
+                    <span asp-validation-for="Input.PastorName" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.PastorTitle" class="form-label"></label>
+                    <input asp-for="Input.PastorTitle" class="form-control" />
+                    <span asp-validation-for="Input.PastorTitle" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5 card-title">Location and contact</h2>
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.AddressLine1" class="form-label"></label>
+                    <input asp-for="Input.AddressLine1" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Input.AddressLine1" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.AddressLine2" class="form-label"></label>
+                    <input asp-for="Input.AddressLine2" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Input.AddressLine2" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-5">
+                    <label asp-for="Input.City" class="form-label"></label>
+                    <input asp-for="Input.City" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Input.City" class="text-danger small"></span>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label asp-for="Input.State" class="form-label"></label>
+                    <input asp-for="Input.State" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Input.State" class="text-danger small"></span>
+                </div>
+                <div class="col-6 col-md-4">
+                    <label asp-for="Input.PostalCode" class="form-label"></label>
+                    <input asp-for="Input.PostalCode" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Input.PostalCode" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.Phone" class="form-label"></label>
+                    <input asp-for="Input.Phone" class="form-control" inputmode="tel" autocomplete="off" />
+                    <span asp-validation-for="Input.Phone" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.Email" class="form-label"></label>
+                    <input asp-for="Input.Email" class="form-control" inputmode="email" autocomplete="off" />
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5 card-title">Services and time</h2>
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.ServiceTimes" class="form-label"></label>
+                    <textarea asp-for="Input.ServiceTimes" class="form-control" rows="4"></textarea>
+                    <div class="form-text">One per line, e.g. "Sunday Worship — 11:00 AM".</div>
+                    <span asp-validation-for="Input.ServiceTimes" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.TimeZoneId" class="form-label"></label>
+                    <select asp-for="Input.TimeZoneId" asp-items="Model.TimeZones" class="form-select"></select>
+                    <div class="form-text">Used for event times, schedules and the audit log.</div>
+                    <span asp-validation-for="Input.TimeZoneId" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5 card-title">Branding</h2>
+            <div class="row g-3">
+                <div class="col-6 col-md-3">
+                    <label asp-for="Input.PrimaryColor" class="form-label"></label>
+                    <input asp-for="Input.PrimaryColor" type="color" class="form-control form-control-color w-100" />
+                    <span asp-validation-for="Input.PrimaryColor" class="text-danger small"></span>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label asp-for="Input.SecondaryColor" class="form-label"></label>
+                    <input asp-for="Input.SecondaryColor" type="color" class="form-control form-control-color w-100" />
+                    <span asp-validation-for="Input.SecondaryColor" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <p class="form-text mb-0">Logo and photos are managed on the <a asp-page="/ImageSizes/Index">Image sizes</a> page.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5 card-title">Links</h2>
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.FacebookUrl" class="form-label"></label>
+                    <input asp-for="Input.FacebookUrl" class="form-control" inputmode="url" />
+                    <span asp-validation-for="Input.FacebookUrl" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.InstagramUrl" class="form-label"></label>
+                    <input asp-for="Input.InstagramUrl" class="form-control" inputmode="url" />
+                    <span asp-validation-for="Input.InstagramUrl" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.YouTubeUrl" class="form-label"></label>
+                    <input asp-for="Input.YouTubeUrl" class="form-control" inputmode="url" />
+                    <span asp-validation-for="Input.YouTubeUrl" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.YouTubeChannelId" class="form-label"></label>
+                    <input asp-for="Input.YouTubeChannelId" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Input.YouTubeChannelId" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Input.GivingUrl" class="form-label"></label>
+                    <input asp-for="Input.GivingUrl" class="form-control" inputmode="url" />
+                    <div class="form-text">The "Give" button stays hidden until this is set.</div>
+                    <span asp-validation-for="Input.GivingUrl" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5 card-title">Features</h2>
+            <div class="form-check form-switch">
+                <input asp-for="Input.AllowRegistration" class="form-check-input" role="switch" />
+                <label asp-for="Input.AllowRegistration" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-switch">
+                <input asp-for="Input.ShowLastSundayAttendance" class="form-check-input" role="switch" />
+                <label asp-for="Input.ShowLastSundayAttendance" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+
+    <partial name="_ChangeTrackerBar" model="@("Save settings")" />
+</form>

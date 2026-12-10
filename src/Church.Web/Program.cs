@@ -1,26 +1,122 @@
-var builder = WebApplication.CreateBuilder(args);
+using System.Threading.RateLimiting;
+using Church.Core.Abstractions;
+using Church.Core.Entities;
+using Church.Core.Security;
+using Church.Data;
+using Church.Web;
+using Church.Web.Infrastructure;
+using Microsoft.AspNetCore.Identity;
 
-// Add services to the container.
-builder.Services.AddRazorPages();
+var builder = WebApplication.CreateBuilder(args);
+var config = builder.Configuration;
+
+var connectionString = config.GetConnectionString("ChurchDb")
+    ?? throw new InvalidOperationException(
+        "ConnectionStrings:ChurchDb is not configured. Locally: dotnet user-secrets set \"ConnectionStrings:ChurchDb\" \"<value>\" --project src/Church.Web. " +
+        "On the server: appsettings.Production.json (never committed).");
+var storageRoot = Path.Combine(builder.Environment.ContentRootPath, config["Storage:Root"] ?? Path.Combine("App_Data", "uploads"));
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddSingleton<IEmailSender, FolderEmailSender>();
+builder.Services.AddScoped<AccountEmails>();
+builder.Services.AddHttpClient(PwnedPasswordValidator.HttpClientName, PwnedPasswordValidator.Configure);
+builder.Services.AddChurchData(connectionString, storageRoot);
+
+builder.Services
+    .AddIdentity<ApplicationUser, IdentityRole>(options =>
+    {
+        options.SignIn.RequireConfirmedAccount = true;
+        options.SignIn.RequireConfirmedEmail = true;
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 12;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequiredUniqueChars = 4;
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    })
+    .AddEntityFrameworkStores<ChurchDbContext>()
+    .AddDefaultTokenProviders()
+    .AddPasswordValidator<PwnedPasswordValidator>()
+    .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
+
+// Role changes update the security stamp; cookies are re-validated (and pick up new roles) within 5 minutes.
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(5));
+
+var cookieSecurity = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = ".Church.Auth";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = cookieSecurity;
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.SlidingExpiration = true;
+    options.ExpireTimeSpan = TimeSpan.FromDays(14);
+});
+
+builder.Services.AddAuthorization(options =>
+{
+    foreach (var (permission, roles) in Permissions.RolesFor)
+    {
+        options.AddPolicy(permission, policy => policy.RequireAuthenticatedUser().RequireRole(roles));
+    }
+});
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(RateLimits.Forms, context => HttpMethods.IsPost(context.Request.Method)
+        ? RateLimitPartition.GetFixedWindowLimiter(
+            $"{context.Connection.RemoteIpAddress}|{context.Request.Path.Value?.ToLowerInvariant()}",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5), QueueLimit = 0 })
+        : RateLimitPartition.GetNoLimiter("read"));
+});
+
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.Name = ".Church.Antiforgery";
+    options.Cookie.SecurePolicy = cookieSecurity;
+});
+
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeFolder("/Account/Manage");
+    options.Conventions.AuthorizeAreaFolder("Admin", "/", Permissions.ManageUsers);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/Audit", Permissions.ViewAuditLog);
+    options.Conventions.AuthorizeAreaFolder("Site", "/", Permissions.ManageSite);
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+else
 {
     app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
+app.UseStatusCodePagesWithReExecute("/Error", "?code={0}");
+app.UseSecurityHeaders(app.Environment.IsDevelopment());
 app.UseHttpsRedirection();
-
 app.UseRouting();
-
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseTwoFactorEnforcement();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-app.MapRazorPages()
-   .WithStaticAssets();
+app.MapChurchEndpoints();
+app.MapRazorPages().WithStaticAssets();
 
 app.Run();

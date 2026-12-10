@@ -1,0 +1,36 @@
+@page
+@model EnableAuthenticatorModel
+@{
+    ViewData["Title"] = "Set up authenticator app";
+    ViewData["ManageNav"] = "TwoFactor";
+}
+<h1 class="h3 mb-3">Set up an authenticator app</h1>
+@if (Model.Required)
+{
+    <div class="alert alert-warning" role="alert">Your role requires two-factor authentication. Set it up to continue.</div>
+}
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <ol class="ps-3">
+            <li class="mb-3">Install an authenticator app on your phone (Microsoft Authenticator, Google Authenticator, 1Password, …).</li>
+            <li class="mb-3">
+                On this phone? <a class="btn btn-outline-primary btn-sm" href="@Model.AuthenticatorUri">Open in authenticator app</a><br />
+                Otherwise, add an account in the app and enter this key:
+                <div class="my-2"><code class="fs-5 text-break-all" data-shared-key>@Model.SharedKey</code></div>
+                <span class="small text-body-secondary">Spaces and capitals don't matter. Choose "time based" if asked.</span>
+            </li>
+            <li>
+                Enter the 6-digit code the app shows:
+                <form method="post" class="mt-2" novalidate>
+                    <input type="hidden" asp-for="Required" />
+                    <div class="mb-3">
+                        <label asp-for="Code" class="form-label"></label>
+                        <input asp-for="Code" class="form-control" autocomplete="one-time-code" inputmode="numeric" />
+                        <span asp-validation-for="Code" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Verify and turn on</button>
+                </form>
+            </li>
+        </ol>
+    </div>
+</div>

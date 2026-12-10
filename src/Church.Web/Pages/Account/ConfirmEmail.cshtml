@@ -1,0 +1,25 @@
+@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "Confirm email";
+}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h1 class="h3">Confirm email</h1>
+        @if (Model.BecameAdministrator)
+        {
+            <div class="alert alert-success">Your email is confirmed and you are the site Administrator. After you log in you'll be asked to set up two-factor authentication.</div>
+            <a class="btn btn-primary" asp-page="Login">Log in</a>
+        }
+        else if (Model.Confirmed)
+        {
+            <div class="alert alert-success">Thank you — your email is confirmed. A church leader will review your account; until then you can log in as a guest.</div>
+            <a class="btn btn-primary" asp-page="Login">Log in</a>
+        }
+        else
+        {
+            <div class="alert alert-warning">This confirmation link is invalid or has expired.</div>
+            <a class="btn btn-outline-primary" asp-page="ResendConfirmation">Send a new link</a>
+        }
+    </div>
+</div>

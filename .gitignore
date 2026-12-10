@@ -489,3 +489,6 @@ $RECYCLE.BIN/
 # Server-only config and generated migration scripts (never commit)
 appsettings.Production.json
 migrate.sql
+
+# Local uploads and development emails
+**/App_Data/

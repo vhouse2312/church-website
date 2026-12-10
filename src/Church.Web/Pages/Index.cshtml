@@ -1,10 +1,107 @@
-﻿@page
+@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "";
+    ViewData["FullWidth"] = true;
+    var site = Model.Site;
 }
+<section class="hero" aria-label="Welcome">
+    <picture>
+        <source media="(min-width: 768px)" srcset="@SlotImages.Url(ImageSlots.HomeHeroDesktop)" width="@ImageSlots.HomeHeroDesktop.Width" height="@ImageSlots.HomeHeroDesktop.Height" />
+        <img src="@SlotImages.Url(ImageSlots.HomeHeroPhone)" width="@ImageSlots.HomeHeroPhone.Width" height="@ImageSlots.HomeHeroPhone.Height" alt="" />
+    </picture>
+    <div class="hero-caption">
+        <div class="container">
+            <h1 class="fw-bold mb-1">@site.ChurchName</h1>
+            @if (!string.IsNullOrWhiteSpace(site.Tagline))
+            {
+                <p class="lead mb-0">@site.Tagline</p>
+            }
+        </div>
+    </div>
+</section>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container py-4 py-md-5">
+    <div class="row g-4">
+        <section class="col-12 col-lg-7" aria-labelledby="welcomeHeading">
+            <h2 id="welcomeHeading" class="h3">@(string.IsNullOrWhiteSpace(site.WelcomeHeading) ? "Welcome" : site.WelcomeHeading)</h2>
+            @if (!string.IsNullOrWhiteSpace(site.WelcomeText))
+            {
+                @foreach (var paragraph in site.WelcomeText.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    <p>@paragraph</p>
+                }
+            }
+            else
+            {
+                <p class="text-body-secondary">We're glad you're here.</p>
+            }
+        </section>
+        <div class="col-12 col-lg-5">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Service times</h2>
+                    @if (Model.ServiceTimes.Count > 0)
+                    {
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var line in Model.ServiceTimes)
+                            {
+                                <li class="py-1">@line</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-body-secondary mb-0">Service times will be posted soon.</p>
+                    }
+                </div>
+            </div>
+            @if (Model.MapUrl is not null)
+            {
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">Visit us</h2>
+                        <address class="mb-2">
+                            @site.AddressLine1<br />
+                            @if (!string.IsNullOrWhiteSpace(site.AddressLine2)) { @site.AddressLine2<br /> }
+                            @site.City@(string.IsNullOrWhiteSpace(site.State) ? "" : $", {site.State}") @site.PostalCode
+                        </address>
+                        <a class="btn btn-outline-primary" href="@Model.MapUrl" target="_blank" rel="noopener">Get directions</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <section class="row g-4 align-items-center mt-2" aria-labelledby="pastorHeading">
+        <div class="col-12 col-md-4">
+            <img class="slot-img pastor-portrait rounded mx-auto" src="@SlotImages.Url(ImageSlots.PastorPortrait)"
+                 width="@ImageSlots.PastorPortrait.Width" height="@ImageSlots.PastorPortrait.Height" alt="@(site.PastorName ?? "Pastor")" />
+        </div>
+        <div class="col-12 col-md-8">
+            <h2 id="pastorHeading" class="h3">@(string.IsNullOrWhiteSpace(site.PastorName) ? "Our pastor" : site.PastorName)</h2>
+            @if (!string.IsNullOrWhiteSpace(site.PastorTitle))
+            {
+                <p class="text-body-secondary">@site.PastorTitle</p>
+            }
+        </div>
+    </section>
+
+    <section class="mt-5" aria-labelledby="moreHeading">
+        <h2 id="moreHeading" class="visually-hidden">More</h2>
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach (var title in new[] { "Watch", "Upcoming events", "News" })
+            {
+                <div class="col">
+                    <div class="card h-100">
+                        <img class="card-img-top slot-img" src="@SlotImages.Url(ImageSlots.Card)" width="@ImageSlots.Card.Width" height="@ImageSlots.Card.Height" alt="" />
+                        <div class="card-body">
+                            <h3 class="h5 card-title">@title</h3>
+                            <p class="card-text text-body-secondary">Coming soon.</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
 </div>

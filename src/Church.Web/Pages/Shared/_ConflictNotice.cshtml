@@ -1,0 +1,11 @@
+@{
+    var tracking = ViewData[FieldTrackingData.ViewDataKey] as FieldTrackingData;
+}
+@if (tracking?.ConflictBy is { } by)
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>Someone else saved this while you were editing</strong> (@by).
+        Your values are still in the form. Fields where the saved version is different are marked —
+        hover or focus them to see the saved value. Save again to keep your version, or Reset to take theirs.
+    </div>
+}
