@@ -39,8 +39,12 @@ public static class PlaceholderSvg
     {
         var w = slot.Width.ToString(CultureInfo.InvariantCulture);
         var h = slot.Height.ToString(CultureInfo.InvariantCulture);
-        var fontSize = Math.Max(14, Math.Min(slot.Width, slot.Height) / 14).ToString(CultureInfo.InvariantCulture);
-        var label = SecurityElement.Escape($"{slot.Name} — {slot.SizeLabel}");
+        var text = $"{slot.Name} — {slot.SizeLabel}";
+
+        // Fit the label to ~85% of the width (average glyph ≈ 0.55em), capped by the height.
+        var fitWidth = slot.Width * 0.85 / (text.Length * 0.55);
+        var fontSize = Math.Max(8, (int)Math.Min(Math.Min(slot.Width, slot.Height) / 12.0, fitWidth)).ToString(CultureInfo.InvariantCulture);
+        var label = SecurityElement.Escape(text);
         return $"""
             <svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{label}">
             <rect width="100%" height="100%" fill="#e9ecef"/>
