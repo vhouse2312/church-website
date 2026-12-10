@@ -1,0 +1,32 @@
+@page
+@model Church.Web.Areas.Content.Pages.News.IndexModel
+@{
+    ViewData["Title"] = "Manage news";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">News</h1>
+    <a class="btn btn-primary" asp-page="Edit">New post</a>
+</div>
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">No posts yet. Use <strong>New post</strong> to write the first one.</p>
+}
+<div class="list-group mb-3">
+    @foreach (var post in Model.Result.Items)
+    {
+        var (status, css) = Model.Status(post);
+        <a class="list-group-item list-group-item-action" asp-page="Edit" asp-route-id="@post.Id">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="fw-semibold me-auto">@post.Title</span>
+                <span class="badge @css">@status</span>
+                @if (post.IsPinned) { <span class="badge text-bg-warning">Pinned</span> }
+                @if (post.Visibility == ContentVisibility.Members) { <span class="badge text-bg-dark">Members</span> }
+            </div>
+            <div class="small text-body-secondary">
+                Shows from @ChurchTime.Format(post.PublishUtc, Model.Zone)
+                @if (post.ExpireUtc is { } expire) { <text> · hides after @ChurchTime.Format(expire, Model.Zone)</text> }
+            </div>
+        </a>
+    }
+</div>
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages))" />

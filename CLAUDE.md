@@ -18,7 +18,7 @@ Generic church website. First deployment: Yorktown Missionary Baptist Church. Fu
 - IDE: Visual Studio 2026 Insiders.
 
 ## Solution layout
-- src/Church.Web — Razor Pages, Areas: Public (root), Members, Finance, Site, Admin.
+- src/Church.Web — Razor Pages, Areas: Public (root), Members, Finance, Content (news, events, scripture), Site, Admin.
 - src/Church.Core — entities, permission constants, business rules, image slot list.
 - src/Church.Data — DbContext, configurations, migrations, seed data.
 - tests/Church.Tests — xUnit tests (role-grant rules, duplicate checks, formatters).

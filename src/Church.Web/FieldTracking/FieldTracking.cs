@@ -35,16 +35,33 @@ public sealed class FieldTrackingData
         return data;
     }
 
+    /// <param name="fieldMap">Entity field → form field, where they differ (e.g. "PublishUtc" → "PublishLocal").</param>
     public FieldTrackingData WithLastChanges(
-        IReadOnlyDictionary<string, FieldLastChange> changes, TimeZoneInfo zone, string prefix = "Input")
+        IReadOnlyDictionary<string, FieldLastChange> changes,
+        TimeZoneInfo zone,
+        string prefix = "Input",
+        IReadOnlyDictionary<string, string[]>? fieldMap = null)
     {
         foreach (var (field, change) in changes)
         {
-            LastChanges[$"{prefix}.{field}"] = $"{ChurchTime.Format(change.UtcTime, zone)} by {change.UserName ?? "unknown"}";
+            var text = $"{ChurchTime.Format(change.UtcTime, zone)} by {change.UserName ?? "unknown"}";
+            var targets = fieldMap is not null && fieldMap.TryGetValue(field, out var mapped) ? mapped : [field];
+            foreach (var target in targets)
+            {
+                // Keep the most recent change when several entity fields map to one form field.
+                var key = $"{prefix}.{target}";
+                if (!LastChanges.ContainsKey(key) || !lastChangeTimes.TryGetValue(key, out var seen) || seen < change.UtcTime)
+                {
+                    LastChanges[key] = text;
+                    lastChangeTimes[key] = change.UtcTime;
+                }
+            }
         }
 
         return this;
     }
+
+    private readonly Dictionary<string, DateTime> lastChangeTimes = new(StringComparer.Ordinal);
 
     /// <summary>
     /// After a concurrency conflict: originals become the values now saved, and each field where the
@@ -72,6 +89,8 @@ public sealed class FieldTrackingData
     {
         null => "",
         bool b => b ? "true" : "false",
+        Enum e => Convert.ToInt64(e, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture), // select option values are numbers
+        TimeOnly t => t.ToString("HH:mm", CultureInfo.InvariantCulture),
         DateTime dt => dt.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture),
         DateOnly d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),

@@ -143,6 +143,14 @@ public class SiteSettings : IAuditable
 
     public bool ShowLastSundayAttendance { get; set; }
 
+    public ScriptureMode ScriptureMode { get; set; } = ScriptureMode.Daily;
+
+    public bool ShowScriptureOnHome { get; set; } = true;
+
+    public bool ShowEventsOnHome { get; set; } = true;
+
+    public bool ShowNewsOnHome { get; set; } = true;
+
     public DateTime? UpdatedUtc { get; set; }
 
     [MaxLength(450)]

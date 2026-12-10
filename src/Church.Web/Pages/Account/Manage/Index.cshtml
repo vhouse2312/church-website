@@ -26,7 +26,7 @@
                     <form method="post" asp-page-handler="Photo" enctype="multipart/form-data" class="mb-2">
                         <label for="photo" class="form-label">Upload a photo (optional)</label>
                         <input id="photo" name="photo" type="file" class="form-control mb-2" accept="image/jpeg,image/png,image/webp" aria-describedby="photoHelp" />
-                        <div id="photoHelp" class="form-text mb-2">JPEG, PNG or WebP, up to 5 MB, at least 600 × 600 pixels. It will be cropped square. Only members can see it, and only after your account is approved.</div>
+                        <div id="photoHelp" class="form-text mb-2">JPEG, PNG or WebP, up to 5 MB. Any size works: it is trimmed to a square from the center. Only members can see it, and only after your account is approved.</div>
                         <button type="submit" class="btn btn-outline-primary">Upload photo</button>
                     </form>
                     @if (Model.Profile.PhotoKey is not null)

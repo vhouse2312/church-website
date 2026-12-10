@@ -57,9 +57,19 @@ public class ImagingTests
     }
 
     [Fact]
-    public void Rejects_photo_below_minimum_size()
+    public void Small_photo_is_enlarged_to_full_size()
     {
-        var result = ProfilePhotoProcessor.Process(MakePng(800, 400));
+        var result = ProfilePhotoProcessor.Process(MakePng(320, 240));
+
+        Assert.Null(result.Error);
+        using var full = SKBitmap.Decode(result.Photo!.Full);
+        Assert.Equal((600, 600), (full.Width, full.Height));
+    }
+
+    [Fact]
+    public void Rejects_tiny_images()
+    {
+        var result = ProfilePhotoProcessor.Process(MakePng(400, 60));
 
         Assert.NotNull(result.Error);
         Assert.Contains("too small", result.Error);

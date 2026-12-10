@@ -36,3 +36,23 @@ document.addEventListener('click', (event) => {
     event.preventDefault();
   }
 });
+
+// Show a block only while another field has a value: data-show-when="Input_AllDay:false" or
+// "Input_Recurrence:!0" (anything but 0). Hidden blocks keep their values; the server decides what applies.
+function fieldValue(field) {
+  return field.type === 'checkbox' ? String(field.checked) : field.value;
+}
+
+function updateShowWhen() {
+  document.querySelectorAll('[data-show-when]').forEach((block) => {
+    const [id, expected] = block.getAttribute('data-show-when').split(':');
+    const field = document.getElementById(id);
+    if (!field) return;
+    const value = fieldValue(field);
+    const show = expected.startsWith('!') ? value !== expected.slice(1) : value === expected;
+    block.classList.toggle('d-none', !show);
+  });
+}
+
+document.addEventListener('change', updateShowWhen);
+updateShowWhen();

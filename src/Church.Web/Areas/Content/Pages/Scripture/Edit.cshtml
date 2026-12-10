@@ -1,0 +1,56 @@
+@page "{id:int?}"
+@model Church.Web.Areas.Content.Pages.Scripture.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Schedule a verse" : "Edit verse";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Scripture</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+    </ol>
+</nav>
+<h1 class="h3">@ViewData["Title"]</h1>
+<p class="text-body-secondary">
+    @if (Model.Mode == ScriptureMode.Weekly)
+    {
+        <text>The site shows a new verse each week. A verse scheduled for a date shows from that date for a week.</text>
+    }
+    else
+    {
+        <text>The site shows a new verse each day. A verse scheduled for a date shows on that day.</text>
+    }
+    Days without a scheduled verse use the built-in list.
+</p>
+
+<form method="post" data-change-tracker novalidate>
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="RequestId" />
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.StartDate" class="form-label"></label>
+            <input asp-for="Input.StartDate" type="date" class="form-control" />
+            <span asp-validation-for="Input.StartDate" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Reference" class="form-label"></label>
+            <input asp-for="Input.Reference" class="form-control" placeholder="e.g. Psalm 23:1" />
+            <span asp-validation-for="Input.Reference" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.Text" class="form-label"></label>
+            <textarea asp-for="Input.Text" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Input.Text" class="text-danger small"></span>
+        </div>
+    </div>
+    <partial name="_ChangeTrackerBar" model="@("Save verse")" />
+</form>
+
+@if (!Model.IsNew)
+{
+    <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" class="mt-4">
+        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+        <button type="submit" class="btn btn-outline-danger" data-confirm="Remove this verse from the schedule?">Remove verse</button>
+    </form>
+}

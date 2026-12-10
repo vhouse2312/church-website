@@ -97,6 +97,18 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
         [Display(Name = "Show last Sunday's attendance on the home page")]
         public bool ShowLastSundayAttendance { get; set; }
 
+        [Display(Name = "Show the Bible verse")]
+        public bool ShowScriptureOnHome { get; set; }
+
+        [Display(Name = "How often the verse changes")]
+        public ScriptureMode ScriptureMode { get; set; }
+
+        [Display(Name = "Show upcoming events")]
+        public bool ShowEventsOnHome { get; set; }
+
+        [Display(Name = "Show latest news")]
+        public bool ShowNewsOnHome { get; set; }
+
         public static InputModel From(SiteSettings s) => new()
         {
             ChurchName = s.ChurchName,
@@ -123,6 +135,10 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             GivingUrl = s.GivingUrl,
             AllowRegistration = s.AllowRegistration,
             ShowLastSundayAttendance = s.ShowLastSundayAttendance,
+            ShowScriptureOnHome = s.ShowScriptureOnHome,
+            ScriptureMode = s.ScriptureMode,
+            ShowEventsOnHome = s.ShowEventsOnHome,
+            ShowNewsOnHome = s.ShowNewsOnHome,
         };
 
         public void ApplyTo(SiteSettings s)
@@ -153,6 +169,10 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             s.GivingUrl = Clean(GivingUrl);
             s.AllowRegistration = AllowRegistration;
             s.ShowLastSundayAttendance = ShowLastSundayAttendance;
+            s.ShowScriptureOnHome = ShowScriptureOnHome;
+            s.ScriptureMode = ScriptureMode;
+            s.ShowEventsOnHome = ShowEventsOnHome;
+            s.ShowNewsOnHome = ShowNewsOnHome;
         }
     }
 

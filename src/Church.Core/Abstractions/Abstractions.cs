@@ -14,6 +14,16 @@ public interface ICurrentUser
     string? UserName { get; }
 }
 
+/// <summary>Stores site and content images (WebP) outside wwwroot. Keys are 32 hex characters.</summary>
+public interface IImageStore
+{
+    Task SaveAsync(string key, byte[] webp, CancellationToken cancellationToken);
+
+    Stream? OpenRead(string key);
+
+    void Delete(string key);
+}
+
 /// <summary>Stores profile photos outside wwwroot.</summary>
 public interface IPhotoStore
 {

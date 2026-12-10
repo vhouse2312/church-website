@@ -1,6 +1,10 @@
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
+using Church.Core;
 using Church.Core.Abstractions;
+using Church.Core.Content;
+using Church.Core.Entities;
 using Church.Core.Imaging;
 using Church.Core.Security;
 using Church.Data.Services;
@@ -9,16 +13,50 @@ using Microsoft.Net.Http.Headers;
 
 namespace Church.Web.Infrastructure;
 
-/// <summary>Resolves the URL for an image slot. Until uploads exist (Content phase) every slot is a placeholder.</summary>
-public static class SlotImages
-{
-    public static string Url(ImageSlot slot) => $"/placeholder/{slot.Key}.svg";
-}
-
 public static partial class Endpoints
 {
     public static void MapChurchEndpoints(this IEndpointRouteBuilder app)
     {
+        // Uploaded images. Keys are random and change on every upload, so responses can be cached for good.
+        app.MapGet("/images/{key}.webp", (string key, IImageStore store, HttpContext context) =>
+        {
+            var stream = FileSystemImageStore.IsValidKey(key) ? store.OpenRead(key) : null;
+            if (stream is null)
+            {
+                return Results.NotFound();
+            }
+
+            context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+            return Results.Stream(stream, "image/webp");
+        });
+
+        // "Add to calendar" for an event (the whole series for repeating events).
+        app.MapGet("/events/{id:int}.ics", async (
+            int id,
+            HttpContext context,
+            EventQueries events,
+            SiteSettingsService settings,
+            IAuthorizationService authorization,
+            TimeProvider clock,
+            CancellationToken ct) =>
+        {
+            var ev = await events.GetAsync(id, ct);
+            if (ev is null || (ev.Visibility == ContentVisibility.Members
+                && !(await authorization.AuthorizeAsync(context.User, Permissions.ViewMembersArea)).Succeeded))
+            {
+                return Results.NotFound();
+            }
+
+            var site = await settings.GetAsync(ct);
+            var zone = ChurchTime.Resolve(site.TimeZoneId);
+            var url = $"{context.Request.Scheme}://{context.Request.Host}/Events/{id}";
+            var ics = IcsCalendar.Build(
+                new IcsEvent($"event-{id}@{context.Request.Host.Host}", ev.Title, ev.Description, ev.Location, url, EventQueries.Pattern(ev, zone), zone),
+                clock.GetUtcNow().UtcDateTime);
+            context.Response.Headers.CacheControl = "private, no-cache";
+            return Results.File(Encoding.UTF8.GetBytes(ics), "text/calendar; charset=utf-8", $"{FileName(ev.Title)}.ics");
+        });
+
         app.MapGet("/placeholder/{key}.svg", (string key, HttpContext context) =>
         {
             var slot = ImageSlots.Find(key);
@@ -123,4 +161,14 @@ public static partial class Endpoints
 
     [GeneratedRegex("^#[0-9a-fA-F]{6}$")]
     public static partial Regex HexColor();
+
+    /// <summary>A safe download name from a title, e.g. "Bible Study" → "bible-study".</summary>
+    public static string FileName(string title)
+    {
+        var slug = NotFileSafe().Replace(title.ToLowerInvariant(), "-").Trim('-');
+        return slug.Length == 0 ? "event" : slug[..Math.Min(slug.Length, 60)];
+    }
+
+    [GeneratedRegex("[^a-z0-9]+")]
+    private static partial Regex NotFileSafe();
 }

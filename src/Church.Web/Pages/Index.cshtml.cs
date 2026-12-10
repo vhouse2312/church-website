@@ -1,10 +1,20 @@
+using Church.Core;
 using Church.Core.Entities;
 using Church.Data.Services;
+using Church.Web.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Church.Web.Pages;
 
-public class IndexModel(SiteSettingsService settings) : PageModel
+public class IndexModel(
+    SiteSettingsService settings,
+    SiteImageService images,
+    ScriptureQueries scripture,
+    EventQueries events,
+    NewsQueries news,
+    IAuthorizationService authorization,
+    TimeProvider clock) : PageModel
 {
     public SiteSettings Site { get; private set; } = new();
 
@@ -12,11 +22,52 @@ public class IndexModel(SiteSettingsService settings) : PageModel
 
     public string? MapUrl { get; private set; }
 
+    public SlotImageMap Images { get; private set; } = new(new Dictionary<string, SiteImageInfo>());
+
+    public TimeZoneInfo Zone { get; private set; } = TimeZoneInfo.Utc;
+
+    public DateOnly Today { get; private set; }
+
+    public VerseOfThePeriod? Verse { get; private set; }
+
+    public IReadOnlyList<EventOccurrence>? Upcoming { get; private set; }
+
+    public IReadOnlyList<NewsCard>? News { get; private set; }
+
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         Site = await settings.GetAsync(cancellationToken);
+        Images = await images.GetMapAsync(cancellationToken);
+        Zone = ChurchTime.Resolve(Site.TimeZoneId);
+        Today = ChurchTime.Today(clock, Zone);
         ServiceTimes = (Site.ServiceTimes ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var address = string.Join(", ", new[] { Site.AddressLine1, Site.City, Site.State, Site.PostalCode }.Where(s => !string.IsNullOrWhiteSpace(s)));
         MapUrl = address.Length == 0 ? null : $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(address)}";
+
+        var viewer = await authorization.ViewerAsync(User);
+        if (Site.ShowScriptureOnHome)
+        {
+            Verse = await scripture.CurrentAsync(Today, Site.ScriptureMode, cancellationToken);
+        }
+
+        if (Site.ShowEventsOnHome)
+        {
+            var nowLocal = ChurchTime.ToLocal(clock.GetUtcNow().UtcDateTime, Zone);
+            Upcoming = (await events.OccurrencesAsync(Today, Today.AddDays(14), Zone, viewer.IsMember, cancellationToken))
+                .Where(o => o.AllDay ? o.Date >= Today : o.EndLocal > nowLocal)
+                .Take(4)
+                .ToList();
+        }
+
+        if (Site.ShowNewsOnHome)
+        {
+            News = await news.LatestAsync(viewer.IsMember, 3, cancellationToken);
+        }
+    }
+
+    public string WhenLabel(EventOccurrence o)
+    {
+        var day = o.Date == Today ? "Today" : o.Date == Today.AddDays(1) ? "Tomorrow" : o.StartLocal.ToString("ddd, MMM d", ChurchTime.Culture);
+        return o.AllDay ? day : $"{day} · {ChurchTime.FormatTime(o.StartLocal)}";
     }
 }

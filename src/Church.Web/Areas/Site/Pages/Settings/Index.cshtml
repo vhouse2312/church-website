@@ -128,7 +128,7 @@
                     <span asp-validation-for="Input.SecondaryColor" class="text-danger small"></span>
                 </div>
                 <div class="col-12 col-md-6">
-                    <p class="form-text mb-0">Logo and photos are managed on the <a asp-page="/ImageSizes/Index">Image sizes</a> page.</p>
+                    <p class="form-text mb-0">Logo and photos are uploaded on the <a asp-page="/Images/Index">Images</a> page.</p>
                 </div>
             </div>
         </div>
@@ -164,6 +164,29 @@
                     <div class="form-text">The "Give" button stays hidden until this is set.</div>
                     <span asp-validation-for="Input.GivingUrl" class="text-danger small"></span>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5 card-title">Home page</h2>
+            <div class="form-check form-switch">
+                <input asp-for="Input.ShowScriptureOnHome" class="form-check-input" role="switch" />
+                <label asp-for="Input.ShowScriptureOnHome" class="form-check-label"></label>
+            </div>
+            <div class="ms-md-5 mb-2 col-12 col-md-6" data-show-when="Input_ShowScriptureOnHome:true">
+                <label asp-for="Input.ScriptureMode" class="form-label"></label>
+                <select asp-for="Input.ScriptureMode" asp-items="Html.GetEnumSelectList<Church.Core.Entities.ScriptureMode>()" class="form-select"></select>
+                <div class="form-text">Leaders can schedule verses under Content → Scripture; other days use a built-in King James list.</div>
+            </div>
+            <div class="form-check form-switch">
+                <input asp-for="Input.ShowEventsOnHome" class="form-check-input" role="switch" />
+                <label asp-for="Input.ShowEventsOnHome" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-switch">
+                <input asp-for="Input.ShowNewsOnHome" class="form-check-input" role="switch" />
+                <label asp-for="Input.ShowNewsOnHome" class="form-check-label"></label>
             </div>
         </div>
     </div>

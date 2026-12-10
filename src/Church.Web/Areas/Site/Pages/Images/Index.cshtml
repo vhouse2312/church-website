@@ -1,0 +1,27 @@
+@page
+@model Church.Web.Areas.Site.Pages.Images.IndexModel
+@{
+    ViewData["Title"] = "Images";
+}
+<h1 class="h3">Images</h1>
+<p class="text-body-secondary">
+    Pictures used across the site. Until you upload one, a gray placeholder shows the size it needs.
+    Uploads are cropped or fitted to size and saved as WebP; location data in photos is removed.
+    See <a asp-page="/ImageSizes/Index">Image sizes</a> for every image spot.
+</p>
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    @foreach (var slot in Model.Slots)
+    {
+        <div class="col">
+            <div class="card h-100">
+                <img class="card-img-top slot-img image-slot-preview" src="@Model.Images.Url(slot)" width="@slot.Width" height="@slot.Height"
+                     alt="@(Model.Images.Alt(slot) ?? "")" loading="lazy" />
+                <div class="card-body">
+                    <h2 class="h6 card-title mb-1">@slot.Name</h2>
+                    <p class="small text-body-secondary mb-2">@slot.SizeLabel · @slot.Usage</p>
+                    <a class="btn btn-outline-primary" asp-page="Edit" asp-route-slot="@slot.Key">@(Model.Images.Has(slot) ? "Change" : "Upload")</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,78 @@
+@page
+@model Church.Web.Pages.Events.IndexModel
+@{
+    ViewData["Title"] = "Events";
+    var hasAny = Model.Dates.Any(d => Model.ByDate[d].Any());
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Events</h1>
+    @if (Model.Viewer.CanManageContent)
+    {
+        <a class="btn btn-outline-primary" asp-area="Content" asp-page="/Events/Index">Manage events</a>
+    }
+</div>
+
+<nav class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="Choose weeks">
+    <a class="btn btn-outline-secondary" asp-route-start="@ContentPages.IsoDate(Model.Start.AddDays(-14))" aria-label="Previous two weeks">&larr; Earlier</a>
+    <span class="fw-semibold mx-auto text-center" aria-live="polite">@Model.RangeLabel</span>
+    @if (Model.Start > Model.Today || Model.Start.AddDays(13) < Model.Today)
+    {
+        <a class="btn btn-outline-secondary" asp-route-start="">This week</a>
+    }
+    <a class="btn btn-outline-secondary" asp-route-start="@ContentPages.IsoDate(Model.Start.AddDays(14))" aria-label="Next two weeks">Later &rarr;</a>
+</nav>
+
+@* Phones: agenda list of days that have events. *@
+<div class="d-md-none">
+    @if (!hasAny)
+    {
+        <p class="text-body-secondary">No events in these two weeks.</p>
+    }
+    @foreach (var date in Model.Dates.Where(d => Model.ByDate[d].Any()))
+    {
+        <section class="agenda-day" aria-label="@ChurchTime.FormatLongDate(date)">
+            <h2 class="h6 agenda-date @(date == Model.Today ? "is-today" : "")">
+                @ChurchTime.FormatLongDate(date)@(date == Model.Today ? " · Today" : "")
+            </h2>
+            <ul class="list-group mb-3">
+                @foreach (var o in Model.ByDate[date])
+                {
+                    <li class="list-group-item list-group-item-action position-relative d-flex gap-3">
+                        <span class="agenda-time text-body-secondary">@Church.Web.Pages.Events.IndexModel.TimeLabel(o)</span>
+                        <span>
+                            <a class="stretched-link fw-semibold text-decoration-none" asp-page="Detail" asp-route-id="@o.Id" asp-route-date="@ContentPages.IsoDate(o.Date)">@o.Title</a>
+                            @if (!string.IsNullOrWhiteSpace(o.Location)) { <span class="d-block small text-body-secondary">@o.Location</span> }
+                        </span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+@* Tablets and computers: two weeks as a 2 × 7 grid. *@
+<div class="d-none d-md-block">
+    <div class="cal-grid" role="grid" aria-label="@Model.RangeLabel">
+        @foreach (var name in new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" })
+        {
+            <div class="cal-head" role="columnheader">@name</div>
+        }
+        @foreach (var date in Model.Dates)
+        {
+            <div class="cal-day @(date == Model.Today ? "is-today" : "") @(date < Model.Today ? "is-past" : "")" role="gridcell" aria-label="@ChurchTime.FormatLongDate(date)">
+                <div class="cal-date">@(date.Day == 1 || date == Model.Start ? date.ToString("MMM d", ChurchTime.Culture) : date.Day.ToString())</div>
+                @foreach (var o in Model.ByDate[date])
+                {
+                    <a class="cal-event" asp-page="Detail" asp-route-id="@o.Id" asp-route-date="@ContentPages.IsoDate(o.Date)">
+                        <span class="cal-time">@Church.Web.Pages.Events.IndexModel.TimeLabel(o)</span>
+                        <span class="cal-title">@o.Title</span>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+    @if (!hasAny)
+    {
+        <p class="text-body-secondary mt-3">No events in these two weeks.</p>
+    }
+</div>
