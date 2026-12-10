@@ -94,6 +94,9 @@ All image spots are defined in one ImageSlots list (name, width, height, usage).
 - Production (SmarterASP.NET, SQL Server on site4now.net): a server-only appsettings.Production.json uploaded by hand, listed in .gitignore, never committed.
 - Production schema changes: generate an idempotent script and review it before running: `dotnet ef migrations script --idempotent -p src/Church.Data -s src/Church.Web -o migrate.sql`. Do NOT call Database.Migrate() at app startup.
 - Same pattern for YouTube:ApiKey and future Email:* settings.
+- First Administrator: set `Bootstrap:AdminEmail` (user-secrets locally, server config in production). While no Administrator exists, the confirmed account with that email becomes Administrator (audited as "System"); once any Administrator exists the setting does nothing.
+- Dev email: until a provider is chosen, emails are written as .html files to `App_Data/mail` (git-ignored). Uploads go to `App_Data/uploads` (outside wwwroot).
+- `dotnet-ef` is a local tool: run `dotnet tool restore` once.
 
 ## Commands
 - Build: `dotnet build -warnaserror`

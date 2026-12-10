@@ -1,0 +1,27 @@
+using Church.Core.Abstractions;
+using Church.Data.Auditing;
+using Church.Data.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Church.Data;
+
+public static class DataServiceCollectionExtensions
+{
+    public static IServiceCollection AddChurchData(this IServiceCollection services, string connectionString, string photoFolder)
+    {
+        services.AddScoped<AuditSaveChangesInterceptor>();
+        services.AddDbContext<ChurchDbContext>((provider, options) => options
+            .UseSqlServer(connectionString)
+            .AddInterceptors(provider.GetRequiredService<AuditSaveChangesInterceptor>()));
+
+        services.AddMemoryCache();
+        services.AddSingleton<IPhotoStore>(new FileSystemPhotoStore(photoFolder));
+        services.AddScoped<AuditService>();
+        services.AddScoped<SiteSettingsService>();
+        services.AddScoped<UserAdminService>();
+        services.AddScoped<ProfileService>();
+        services.AddScoped<RegistrationService>();
+        return services;
+    }
+}

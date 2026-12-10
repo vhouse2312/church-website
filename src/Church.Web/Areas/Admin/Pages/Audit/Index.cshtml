@@ -1,0 +1,64 @@
+@page
+@model Church.Web.Areas.Admin.Pages.Audit.IndexModel
+@{
+    ViewData["Title"] = "Audit log";
+}
+<h1 class="h3">Audit log</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-4">
+        <label for="entity" class="form-label small">Record type</label>
+        <select id="entity" name="entity" class="form-select">
+            <option value="">All</option>
+            @foreach (var type in Model.EntityTypes)
+            {
+                <option value="@type" selected="@(type == Model.Entity)">@type</option>
+            }
+        </select>
+    </div>
+    <div class="col-12 col-md-3">
+        <label for="key" class="form-label small">Record key</label>
+        <input id="key" name="key" value="@Model.Key" class="form-control" />
+    </div>
+    <div class="col-12 col-md-3">
+        <label for="user" class="form-label small">Changed by</label>
+        <input id="user" name="user" value="@Model.UserName" class="form-control" />
+    </div>
+    <div class="col-12 col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+    </div>
+</form>
+<p class="small text-body-secondary">@Model.Result.TotalCount entr@(Model.Result.TotalCount == 1 ? "y" : "ies"). Times are in the church's time zone.</p>
+<div class="table-responsive">
+    <table class="table table-sm table-stack align-top">
+        <thead>
+            <tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Record</th><th scope="col">Field</th><th scope="col">Old</th><th scope="col">New</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Result.Items)
+            {
+                <tr>
+                    <td data-label="When" class="text-nowrap">@ChurchTime.Format(row.UtcTime, Model.Zone)</td>
+                    <td data-label="Who">@(row.UserName ?? "System")</td>
+                    <td data-label="Record"><a asp-route-entity="@row.EntityType" asp-route-key="@row.EntityKey">@row.EntityType</a> <span class="small text-body-secondary text-break-all">@row.EntityKey</span></td>
+                    <td data-label="Field">@row.Field</td>
+                    <td data-label="Old" class="text-break">@row.OldValue</td>
+                    <td data-label="New" class="text-break">@row.NewValue</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (Model.Result.TotalPages > 1)
+{
+    <nav aria-label="Pages">
+        <ul class="pagination">
+            <li class="page-item @(Model.Result.HasPrevious ? "" : "disabled")">
+                <a class="page-link" asp-route-entity="@Model.Entity" asp-route-key="@Model.Key" asp-route-user="@Model.UserName" asp-route-page="@(Model.Result.Page - 1)">Previous</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Page @Model.Result.Page of @Model.Result.TotalPages</span></li>
+            <li class="page-item @(Model.Result.HasNext ? "" : "disabled")">
+                <a class="page-link" asp-route-entity="@Model.Entity" asp-route-key="@Model.Key" asp-route-user="@Model.UserName" asp-route-page="@(Model.Result.Page + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

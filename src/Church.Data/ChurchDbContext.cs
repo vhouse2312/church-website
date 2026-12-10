@@ -1,0 +1,64 @@
+using Church.Core.Entities;
+using RoleNames = Church.Core.Security.Roles;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace Church.Data;
+
+public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : IdentityDbContext<ApplicationUser>(options)
+{
+    /// <summary>Fixed role ids so seeding is stable across migrations.</summary>
+    public static readonly IReadOnlyDictionary<string, string> RoleIds = new Dictionary<string, string>
+    {
+        [RoleNames.Guest] = "0b7f6d1e-0001-4c2a-9a51-5c1d2f0a0001",
+        [RoleNames.Member] = "0b7f6d1e-0002-4c2a-9a51-5c1d2f0a0002",
+        [RoleNames.AttendanceRecorder] = "0b7f6d1e-0003-4c2a-9a51-5c1d2f0a0003",
+        [RoleNames.Finance] = "0b7f6d1e-0004-4c2a-9a51-5c1d2f0a0004",
+        [RoleNames.SuperUser] = "0b7f6d1e-0005-4c2a-9a51-5c1d2f0a0005",
+        [RoleNames.Pastor] = "0b7f6d1e-0006-4c2a-9a51-5c1d2f0a0006",
+        [RoleNames.Administrator] = "0b7f6d1e-0007-4c2a-9a51-5c1d2f0a0007",
+    };
+
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+
+    public DbSet<SiteSettings> SiteSettings => Set<SiteSettings>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.Entity<ApplicationUser>(user =>
+        {
+            user.Ignore(u => u.FullName);
+
+            // Identity's default email index is not unique; one account per email is enforced in SQL.
+            user.HasIndex(u => u.NormalizedEmail)
+                .HasDatabaseName("EmailIndex")
+                .IsUnique()
+                .HasFilter("[NormalizedEmail] IS NOT NULL");
+            user.HasIndex(u => new { u.ApprovalStatus, u.EmailConfirmed });
+        });
+
+        builder.Entity<IdentityRole>().HasData(RoleNames.All.Select(name => new IdentityRole
+        {
+            Id = RoleIds[name],
+            Name = name,
+            NormalizedName = name.ToUpperInvariant(),
+            ConcurrencyStamp = RoleIds[name],
+        }));
+
+        builder.Entity<AuditEntry>(audit =>
+        {
+            audit.HasIndex(a => new { a.EntityType, a.EntityKey, a.Field, a.UtcTime });
+            audit.HasIndex(a => a.UtcTime);
+        });
+
+        builder.Entity<SiteSettings>(settings =>
+        {
+            settings.Property(s => s.Id).ValueGeneratedNever();
+            settings.ToTable(t => t.HasCheckConstraint("CK_SiteSettings_Singleton", "[Id] = 1"));
+            settings.HasData(new SiteSettings { Id = Core.Entities.SiteSettings.SingletonId });
+        });
+    }
+}

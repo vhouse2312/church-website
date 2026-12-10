@@ -1,31 +1,242 @@
+/* Mobile-first: base rules target ~375px phones, then md/lg breakpoints. */
+
 html {
-  font-size: 14px;
+  font-size: 16px;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1080;
+  padding: 0.5rem 1rem;
+  background: var(--bs-body-bg);
+}
+
+/* Touch targets ≥ 44px. */
+.navbar .nav-link,
+.dropdown-item,
+.btn:not(.btn-sm):not(.btn-close),
+.form-control,
+.form-select,
+.page-link,
+.list-group-item-action {
+  min-height: 44px;
+}
+
+.navbar .nav-link,
+.dropdown-item {
+  display: flex;
+  align-items: center;
+}
+
+.btn:not(.btn-sm):not(.btn-close) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.form-control-color {
+  min-width: 4rem;
+}
+
+.form-check {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0;
+}
+
+.form-check .form-check-input {
+  width: 1.4em;
+  height: 1.4em;
+  margin: 0;
+  float: none;
+  flex-shrink: 0;
+}
+
+.form-check.form-switch .form-check-input {
+  width: 2.5em;
+}
+
+.btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem var(--bs-body-bg), 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.6);
+}
+
+/* ---------- Home ---------- */
+
+.hero {
+  position: relative;
+  background: var(--bs-secondary-bg);
+}
+
+.hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+  object-fit: cover;
+}
+
+.hero-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.5rem 1rem;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+}
+
+.hero-caption h1 {
+  font-size: 1.75rem;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
+  .hero-caption {
+    padding: 3rem 2rem;
+  }
+
+  .hero-caption h1 {
+    font-size: 2.75rem;
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+.slot-img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+.pastor-portrait {
+  max-width: 320px;
 }
 
-body {
-  margin-bottom: 60px;
+.site-footer {
+  background: var(--bs-tertiary-bg);
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+/* ---------- Profile photos ---------- */
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.avatar-lg {
+  width: 160px;
+  height: 160px;
+}
+
+.avatar-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bs-secondary-bg);
   color: var(--bs-secondary-color);
-  text-align: end;
+  font-weight: 600;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* ---------- Field-change tracker ---------- */
+
+.field-changed,
+.form-check.field-changed .form-check-input {
+  border-color: var(--bs-info);
+  background-color: rgba(var(--bs-info-rgb), 0.08);
+}
+
+.form-check.field-changed {
+  border-left: 3px solid var(--bs-info);
+  padding-left: 0.5rem;
+}
+
+.field-conflict,
+.form-check.field-conflict .form-check-input {
+  border-color: var(--bs-warning);
+  background-color: rgba(var(--bs-warning-rgb), 0.15);
+}
+
+.form-check.field-conflict {
+  border-left: 3px solid var(--bs-warning);
+  padding-left: 0.5rem;
+}
+
+.form-check-input.field-changed:checked,
+.form-check.field-changed .form-check-input:checked {
+  background-color: var(--bs-info);
+}
+
+/* Phones: action bar fixed to the bottom; pad the form so nothing hides behind it. */
+.change-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+  padding: 0 1rem;
+  background: var(--bs-body-bg);
+  border-top: 1px solid var(--bs-border-color);
+  box-shadow: 0 -0.25rem 0.75rem rgba(0, 0, 0, 0.06);
+}
+
+form[data-change-tracker] {
+  padding-bottom: 5rem;
+}
+
+@media (min-width: 768px) {
+  .change-bar {
+    position: sticky;
+    padding: 0;
+    margin-top: 1rem;
+    box-shadow: none;
+  }
+
+  form[data-change-tracker] {
+    padding-bottom: 0;
+  }
+}
+
+.change-count.has-changes {
+  font-weight: 600;
+  color: var(--bs-info-text-emphasis);
+}
+
+/* ---------- Tables become stacked rows on phones ---------- */
+
+@media (max-width: 767.98px) {
+  .table-stack thead {
+    display: none;
+  }
+
+  .table-stack tr {
+    display: block;
+    border-bottom: 1px solid var(--bs-border-color);
+    padding: 0.5rem 0;
+  }
+
+  .table-stack td {
+    display: block;
+    border: 0;
+    padding: 0.15rem 0;
+  }
+
+  .table-stack td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+  }
+}
+
+.text-break-all {
+  word-break: break-all;
+}
+
+/* Hide validation summaries that have nothing to report. */
+.validation-summary-valid {
+  display: none;
+}
+
+.validation-summary-errors ul {
+  margin-bottom: 0;
 }

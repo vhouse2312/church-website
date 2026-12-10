@@ -1,0 +1,126 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Church.Core.Abstractions;
+using Church.Core.Imaging;
+using Church.Core.Security;
+using Church.Data.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Net.Http.Headers;
+
+namespace Church.Web.Infrastructure;
+
+/// <summary>Resolves the URL for an image slot. Until uploads exist (Content phase) every slot is a placeholder.</summary>
+public static class SlotImages
+{
+    public static string Url(ImageSlot slot) => $"/placeholder/{slot.Key}.svg";
+}
+
+public static partial class Endpoints
+{
+    public static void MapChurchEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapGet("/placeholder/{key}.svg", (string key, HttpContext context) =>
+        {
+            var slot = ImageSlots.Find(key);
+            if (slot is null)
+            {
+                return Results.NotFound();
+            }
+
+            context.Response.Headers.CacheControl = "public, max-age=86400";
+            return Results.Text(PlaceholderSvg.Render(slot), "image/svg+xml");
+        });
+
+        app.MapGet("/site-theme.css", async (SiteSettingsService settings, HttpContext context, CancellationToken ct) =>
+        {
+            var site = await settings.GetAsync(ct);
+            context.Response.Headers.CacheControl = "public, max-age=300";
+            return Results.Text(ThemeCss(site.PrimaryColor, site.SecondaryColor), "text/css");
+        });
+
+        app.MapGet("/photos/profile/{userId}", async (
+            string userId,
+            string? size,
+            HttpContext context,
+            ProfileService profiles,
+            IPhotoStore store,
+            IAuthorizationService authorization,
+            CancellationToken ct) =>
+        {
+            var viewer = context.User;
+            var isMember = (await authorization.AuthorizeAsync(viewer, Permissions.ViewMembersArea)).Succeeded;
+            var managesUsers = (await authorization.AuthorizeAsync(viewer, Permissions.ManageUsers)).Succeeded;
+            var key = await profiles.VisiblePhotoKeyAsync(userId, viewer.UserId() ?? "", isMember, managesUsers, ct);
+            var stream = key is null ? null : store.OpenRead(key, thumbnail: size == "thumb");
+            if (stream is null)
+            {
+                return Results.NotFound();
+            }
+
+            context.Response.Headers.CacheControl = "private, max-age=3600";
+            return Results.Stream(stream, "image/webp", entityTag: new EntityTagHeaderValue($"\"{key}-{size}\""));
+        }).RequireAuthorization();
+    }
+
+    /// <summary>Brand colors as CSS custom properties (served as a file, so the CSP needs no inline styles).</summary>
+    public static string ThemeCss(string primary, string secondary)
+    {
+        primary = HexColor().IsMatch(primary) ? primary : "#0d6efd";
+        secondary = HexColor().IsMatch(secondary) ? secondary : "#6c757d";
+        var (pr, pg, pb) = Rgb(primary);
+        var (sr, sg, sb) = Rgb(secondary);
+        var primaryHover = Darken(primary, 0.15);
+        var onPrimary = Luminance(pr, pg, pb) > 0.55 ? "#000" : "#fff";
+        return $$"""
+            :root {
+              --bs-primary: {{primary}};
+              --bs-primary-rgb: {{pr}}, {{pg}}, {{pb}};
+              --bs-secondary: {{secondary}};
+              --bs-secondary-rgb: {{sr}}, {{sg}}, {{sb}};
+              --bs-link-color: {{primary}};
+              --bs-link-color-rgb: {{pr}}, {{pg}}, {{pb}};
+              --bs-link-hover-color: {{primaryHover}};
+              --church-primary: {{primary}};
+              --church-on-primary: {{onPrimary}};
+              --church-secondary: {{secondary}};
+            }
+            .btn-primary {
+              --bs-btn-color: {{onPrimary}};
+              --bs-btn-bg: {{primary}};
+              --bs-btn-border-color: {{primary}};
+              --bs-btn-hover-color: {{onPrimary}};
+              --bs-btn-hover-bg: {{primaryHover}};
+              --bs-btn-hover-border-color: {{primaryHover}};
+              --bs-btn-active-bg: {{primaryHover}};
+              --bs-btn-active-border-color: {{primaryHover}};
+              --bs-btn-disabled-bg: {{primary}};
+              --bs-btn-disabled-border-color: {{primary}};
+            }
+            .btn-outline-primary {
+              --bs-btn-color: {{primary}};
+              --bs-btn-border-color: {{primary}};
+              --bs-btn-hover-bg: {{primary}};
+              --bs-btn-hover-border-color: {{primary}};
+              --bs-btn-hover-color: {{onPrimary}};
+              --bs-btn-active-bg: {{primary}};
+            }
+            """;
+    }
+
+    private static (int R, int G, int B) Rgb(string hex) =>
+        (int.Parse(hex.AsSpan(1, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture),
+         int.Parse(hex.AsSpan(3, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture),
+         int.Parse(hex.AsSpan(5, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+
+    private static string Darken(string hex, double amount)
+    {
+        var (r, g, b) = Rgb(hex);
+        int D(int c) => (int)Math.Round(c * (1 - amount));
+        return $"#{D(r):x2}{D(g):x2}{D(b):x2}";
+    }
+
+    private static double Luminance(int r, int g, int b) => ((0.299 * r) + (0.587 * g) + (0.114 * b)) / 255;
+
+    [GeneratedRegex("^#[0-9a-fA-F]{6}$")]
+    public static partial Regex HexColor();
+}

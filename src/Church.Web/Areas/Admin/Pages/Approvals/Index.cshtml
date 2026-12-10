@@ -1,0 +1,45 @@
+@page
+@model Church.Web.Areas.Admin.Pages.Approvals.IndexModel
+@{
+    ViewData["Title"] = "Approval queue";
+}
+<h1 class="h3">Approval queue</h1>
+<p class="text-body-secondary">People who registered and confirmed their email. Approving makes them a Member.</p>
+@if (Model.Pending.Count == 0)
+{
+    <div class="alert alert-light border">Nobody is waiting for approval.</div>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var user in Model.Pending)
+        {
+            <li class="list-group-item">
+                <div class="d-flex flex-column flex-md-row gap-3 align-items-md-center">
+                    <div class="d-flex gap-3 align-items-center flex-grow-1">
+                        <partial name="Shared/_UserAvatar" model="user" />
+                        <div>
+                            <div class="fw-semibold">@user.FullName</div>
+                            <div class="small text-break-all">@user.Email</div>
+                            <div class="small text-body-secondary">Registered @ChurchTime.Format(user.CreatedUtc, Model.Zone)</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <form method="post" asp-page-handler="Approve" class="flex-fill">
+                            <input type="hidden" name="id" value="@user.Id" />
+                            <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(user.RowVersion)" />
+                            <input type="hidden" name="name" value="@user.FullName" />
+                            <button type="submit" class="btn btn-primary w-100">Approve</button>
+                        </form>
+                        <form method="post" asp-page-handler="Decline" class="flex-fill">
+                            <input type="hidden" name="id" value="@user.Id" />
+                            <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(user.RowVersion)" />
+                            <input type="hidden" name="name" value="@user.FullName" />
+                            <button type="submit" class="btn btn-outline-secondary w-100" data-confirm="Decline @user.FullName? They will stay a Guest.">Decline</button>
+                        </form>
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+}

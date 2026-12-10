@@ -1,51 +1,185 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Authorization
+@inject Church.Data.Services.SiteSettingsService SiteSettingsService
+@inject IAuthorizationService Authorization
+@inject TimeProvider Clock
+@{
+    var site = await SiteSettingsService.GetAsync(Context.RequestAborted);
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    async Task<bool> Can(string permission) => signedIn && (await Authorization.AuthorizeAsync(User, permission)).Succeeded;
+    var canSite = await Can(Permissions.ManageSite);
+    var canUsers = await Can(Permissions.ManageUsers);
+    var canAudit = await Can(Permissions.ViewAuditLog);
+    var title = ViewData["Title"] as string;
+    var serviceTimes = (site.ServiceTimes ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var cityLine = string.Join(" ", new[] { string.Join(", ", new[] { site.City, site.State }.Where(s => !string.IsNullOrWhiteSpace(s))), site.PostalCode }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    var status = TempData["StatusMessage"] as string;
+    var error = TempData["ErrorMessage"] as string;
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Church.Web</title>
-    <script type="importmap"></script>
+    <title>@(string.IsNullOrEmpty(title) ? site.ChurchName : $"{title} — {site.ChurchName}")</title>
+    @if (!string.IsNullOrWhiteSpace(site.Tagline))
+    {
+        <meta name="description" content="@site.Tagline" />
+    }
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Church.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/site-theme.css?v=@(site.UpdatedUtc?.Ticks ?? 0)" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable skip-link" href="#main">Skip to main content</a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-lg bg-body border-bottom" aria-label="Main">
             <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">Church.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <a class="navbar-brand fw-semibold text-wrap" asp-area="" asp-page="/Index">@site.ChurchName</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Index">Home</a></li>
+                        @if (canSite)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Site</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="Site" asp-page="/Settings/Index">Site settings</a></li>
+                                    <li><a class="dropdown-item" asp-area="Site" asp-page="/ImageSizes/Index">Image sizes</a></li>
+                                </ul>
+                            </li>
+                        }
+                        @if (canUsers || canAudit)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
+                                <ul class="dropdown-menu">
+                                    @if (canUsers)
+                                    {
+                                        <li><a class="dropdown-item" asp-area="Admin" asp-page="/Approvals/Index">Approval queue</a></li>
+                                        <li><a class="dropdown-item" asp-area="Admin" asp-page="/Users/Index">Users</a></li>
+                                    }
+                                    @if (canAudit)
+                                    {
+                                        <li><a class="dropdown-item" asp-area="Admin" asp-page="/Audit/Index">Audit log</a></li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                        @if (!string.IsNullOrWhiteSpace(site.GivingUrl))
+                        {
+                            <li class="nav-item my-2 my-lg-0"><a class="btn btn-primary" href="@site.GivingUrl" target="_blank" rel="noopener">Give</a></li>
+                        }
+                        @if (signedIn)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">@User.DisplayName()</a>
+                                <ul class="dropdown-menu dropdown-menu-lg-end">
+                                    <li><a class="dropdown-item" asp-area="" asp-page="/Account/Manage/Index">Profile</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-page="/Account/Manage/ChangePassword">Password</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-page="/Account/Manage/TwoFactor">Two-factor authentication</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form method="post" asp-area="" asp-page="/Account/Logout">
+                                            <button type="submit" class="dropdown-item">Log out</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Account/Login">Log in</a></li>
+                            @if (site.AllowRegistration)
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Account/Register">Register</a></li>
+                            }
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
+    <main id="main" class="flex-grow-1">
+        @if (status is not null || error is not null)
+        {
+            <div class="container pt-3">
+                @if (status is not null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="status">
+                        @status
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (error is not null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @error
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+            </div>
+        }
+        @if (ViewData["FullWidth"] is true)
+        {
+            @RenderBody()
+        }
+        else
+        {
+            <div class="container py-3 py-md-4">
+                @RenderBody()
+            </div>
+        }
+    </main>
+
+    <footer class="site-footer border-top mt-auto py-4">
         <div class="container">
-            &copy; 2026 - Church.Web - <a asp-area="" asp-page="/Privacy">Privacy</a>
+            <div class="row g-4">
+                <div class="col-12 col-md-4">
+                    <h2 class="h6">@site.ChurchName</h2>
+                    <address class="mb-0">
+                        @if (!string.IsNullOrWhiteSpace(site.AddressLine1)) { @site.AddressLine1<br /> }
+                        @if (!string.IsNullOrWhiteSpace(site.AddressLine2)) { @site.AddressLine2<br /> }
+                        @if (!string.IsNullOrWhiteSpace(cityLine)) { @cityLine<br /> }
+                        @if (!string.IsNullOrWhiteSpace(site.Phone)) { <a href="tel:@site.Phone">@site.Phone</a><br /> }
+                        @if (!string.IsNullOrWhiteSpace(site.Email)) { <a href="mailto:@site.Email">@site.Email</a> }
+                    </address>
+                </div>
+                @if (serviceTimes.Length > 0)
+                {
+                    <div class="col-12 col-md-4">
+                        <h2 class="h6">Service times</h2>
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var line in serviceTimes)
+                            {
+                                <li>@line</li>
+                            }
+                        </ul>
+                    </div>
+                }
+                <div class="col-12 col-md-4">
+                    <h2 class="h6">Connect</h2>
+                    <ul class="list-unstyled mb-0">
+                        @if (!string.IsNullOrWhiteSpace(site.FacebookUrl)) { <li><a href="@site.FacebookUrl" target="_blank" rel="noopener">Facebook</a></li> }
+                        @if (!string.IsNullOrWhiteSpace(site.InstagramUrl)) { <li><a href="@site.InstagramUrl" target="_blank" rel="noopener">Instagram</a></li> }
+                        @if (!string.IsNullOrWhiteSpace(site.YouTubeUrl)) { <li><a href="@site.YouTubeUrl" target="_blank" rel="noopener">YouTube</a></li> }
+                        <li><a asp-area="" asp-page="/Privacy">Privacy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <p class="small text-body-secondary mt-4 mb-0">&copy; @Clock.GetUtcNow().Year @site.ChurchName</p>
         </div>
     </footer>
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-
+    <script type="module" src="~/js/field-change-tracker.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,52 @@
+@page
+@model TwoFactorModel
+@{
+    ViewData["Title"] = "Two-factor authentication";
+    ViewData["ManageNav"] = "TwoFactor";
+}
+<h1 class="h3 mb-3">Your account</h1>
+<div class="row g-4">
+    <div class="col-12 col-md-3">
+        <partial name="_ManageNav" />
+    </div>
+    <div class="col-12 col-md-9 col-lg-7">
+        <h2 class="h5">Two-factor authentication</h2>
+        @if (Model.IsRequired)
+        {
+            <p class="text-body-secondary">Your role requires two-factor authentication.</p>
+        }
+        @if (Model.IsEnabled)
+        {
+            <div class="alert alert-success">Two-factor authentication is on.</div>
+            @if (Model.RecoveryCodesLeft <= 3)
+            {
+                <div class="alert alert-warning">You have @Model.RecoveryCodesLeft recovery code(s) left. Generate new ones.</div>
+            }
+            <div class="d-flex flex-column flex-sm-row flex-wrap gap-2">
+                <form method="post" asp-page-handler="GenerateRecoveryCodes">
+                    <button type="submit" class="btn btn-outline-primary w-100" data-confirm="Generate new recovery codes? Your old codes will stop working.">New recovery codes</button>
+                </form>
+                @if (Model.IsMachineRemembered)
+                {
+                    <form method="post" asp-page-handler="ForgetBrowser">
+                        <button type="submit" class="btn btn-outline-secondary w-100">Forget this browser</button>
+                    </form>
+                }
+                <form method="post" asp-page-handler="ResetAuthenticator">
+                    <button type="submit" class="btn btn-outline-secondary w-100" data-confirm="Reset your authenticator app? You'll need to set it up again.">Reset authenticator app</button>
+                </form>
+                @if (!Model.IsRequired)
+                {
+                    <form method="post" asp-page-handler="Disable">
+                        <button type="submit" class="btn btn-outline-danger w-100" data-confirm="Turn off two-factor authentication?">Turn off</button>
+                    </form>
+                }
+            </div>
+        }
+        else
+        {
+            <p>Add a second step to log in: a 6-digit code from an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password and others).</p>
+            <a class="btn btn-primary" asp-page="./EnableAuthenticator">Set up authenticator app</a>
+        }
+    </div>
+</div>

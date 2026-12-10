@@ -1,0 +1,9 @@
+@model Church.Data.Services.UserListItem
+@if (Model.HasPhoto)
+{
+    <img class="avatar" src="/photos/profile/@Model.Id?size=thumb" alt="" width="48" height="48" loading="lazy" />
+}
+else
+{
+    <span class="avatar avatar-initials" aria-hidden="true">@($"{Model.FirstName.FirstOrDefault()}{Model.LastName.FirstOrDefault()}".ToUpperInvariant())</span>
+}

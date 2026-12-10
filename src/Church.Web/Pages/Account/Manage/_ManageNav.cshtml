@@ -1,0 +1,11 @@
+@{
+    var active = ViewData["ManageNav"] as string;
+    string Css(string page) => page == active ? "nav-link active" : "nav-link";
+}
+<nav aria-label="Account">
+    <ul class="nav nav-pills flex-row flex-md-column gap-1 mb-3">
+        <li class="nav-item"><a class="@Css("Profile")" asp-page="./Index" aria-current="@(active == "Profile" ? "page" : null)">Profile</a></li>
+        <li class="nav-item"><a class="@Css("Password")" asp-page="./ChangePassword" aria-current="@(active == "Password" ? "page" : null)">Password</a></li>
+        <li class="nav-item"><a class="@Css("TwoFactor")" asp-page="./TwoFactor" aria-current="@(active == "TwoFactor" ? "page" : null)">Two-factor</a></li>
+    </ul>
+</nav>

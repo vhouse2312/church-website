@@ -1,0 +1,9 @@
+@model string
+@* Sticky action bar for edit forms: unsaved-change counter, Reset and Save. Fixed to the bottom on phones. *@
+<div class="change-bar">
+    <div class="d-flex align-items-center gap-2 py-2">
+        <span class="change-count me-auto small" data-change-count aria-live="polite">No unsaved changes</span>
+        <button type="button" class="btn btn-outline-secondary" data-change-reset disabled>Reset</button>
+        <button type="submit" class="btn btn-primary">@Model</button>
+    </div>
+</div>
