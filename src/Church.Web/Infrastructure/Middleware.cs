@@ -1,5 +1,3 @@
-using Church.Core.Security;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Church.Web.Infrastructure;
 
@@ -34,33 +32,4 @@ public static class SecurityHeaders
             await next();
         });
     }
-}
-
-/// <summary>
-/// Finance, SuperUser, Pastor and Administrator must use an authenticator app. Until they enable it,
-/// every page except the account pages redirects to the setup page.
-/// </summary>
-public static class TwoFactorEnforcement
-{
-    public const string SetupPath = "/Account/Manage/EnableAuthenticator";
-
-    private static readonly PathString[] AllowedPrefixes = ["/Account", "/Error"];
-
-    /// <summary>Only page requests are redirected; CSS, JS, images and endpoints are left alone.</summary>
-    public static IApplicationBuilder UseTwoFactorEnforcement(this IApplicationBuilder app) =>
-        app.Use(async (context, next) =>
-        {
-            var user = context.User;
-            if (user.Identity?.IsAuthenticated == true
-                && !user.HasTwoFactor()
-                && Roles.RequireTwoFactor.Any(user.IsInRole)
-                && context.GetEndpoint()?.Metadata.GetMetadata<PageActionDescriptor>() is not null
-                && !AllowedPrefixes.Any(p => context.Request.Path.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase)))
-            {
-                context.Response.Redirect($"{SetupPath}?required=true");
-                return;
-            }
-
-            await next();
-        });
 }

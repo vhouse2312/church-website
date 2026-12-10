@@ -17,9 +17,6 @@ public class EnableAuthenticatorModel(
     [Required, StringLength(9, MinimumLength = 6), Display(Name = "Verification code")]
     public string Code { get; set; } = "";
 
-    [BindProperty(SupportsGet = true)]
-    public bool Required { get; set; }
-
     public string SharedKey { get; private set; } = "";
 
     public string AuthenticatorUri { get; private set; } = "";

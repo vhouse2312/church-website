@@ -11,10 +11,6 @@
     </div>
     <div class="col-12 col-md-9 col-lg-7">
         <h2 class="h5">Two-factor authentication</h2>
-        @if (Model.IsRequired)
-        {
-            <p class="text-body-secondary">Your role requires two-factor authentication.</p>
-        }
         @if (Model.IsEnabled)
         {
             <div class="alert alert-success">Two-factor authentication is on.</div>
@@ -35,17 +31,14 @@
                 <form method="post" asp-page-handler="ResetAuthenticator">
                     <button type="submit" class="btn btn-outline-secondary w-100" data-confirm="Reset your authenticator app? You'll need to set it up again.">Reset authenticator app</button>
                 </form>
-                @if (!Model.IsRequired)
-                {
-                    <form method="post" asp-page-handler="Disable">
-                        <button type="submit" class="btn btn-outline-danger w-100" data-confirm="Turn off two-factor authentication?">Turn off</button>
-                    </form>
-                }
+                <form method="post" asp-page-handler="Disable">
+                    <button type="submit" class="btn btn-outline-danger w-100" data-confirm="Turn off two-factor authentication?">Turn off</button>
+                </form>
             </div>
         }
         else
         {
-            <p>Add a second step to log in: a 6-digit code from an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password and others).</p>
+            <p>Optional: add a second step to log in for extra protection: a 6-digit code from an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password and others).</p>
             <a class="btn btn-primary" asp-page="./EnableAuthenticator">Set up authenticator app</a>
         }
     </div>

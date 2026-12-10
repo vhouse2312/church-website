@@ -46,7 +46,7 @@ Role-grant rules (enforce in Core service + unit tests):
 ## Accounts and security
 - Register with email → confirm email → Guest → appears in leaders' approval queue.
 - Passwords ≥ 12 chars; reject known-breached passwords; lockout after repeated failures.
-- 2FA (authenticator app) REQUIRED for Finance, Pastor, SuperUser, Admin.
+- 2FA (authenticator app) is OPTIONAL for every account (turned on in Account → Two-factor). Not required for any role: many members are older or not tech-savvy. Revisit email-code 2FA once an email provider is chosen.
 - Rate-limit register/login/contact forms (built-in RateLimiter).
 - Security headers: strict CSP (self only; frame-src youtube-nocookie.com; img-src self data: i.ytimg.com), HSTS, nosniff, Referrer-Policy, frame-ancestors none. Antiforgery on all POSTs.
 - Generic error pages; no stack traces outside Development. Secrets (connection string, YouTube API key, SMTP) never in source control — user-secrets locally, server-only config on SmarterASP.NET.

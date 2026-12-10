@@ -30,12 +30,4 @@ public class PermissionsTests
     [InlineData(Roles.Administrator, Permissions.ManageSystemSettings, true)]
     public void Role_permission_matrix(string role, string permission, bool expected) =>
         Assert.Equal(expected, Permissions.Grants([role], permission));
-
-    [Fact]
-    public void Two_factor_required_for_privileged_roles()
-    {
-        Assert.Equal(
-            new[] { Roles.Administrator, Roles.Finance, Roles.Pastor, Roles.SuperUser },
-            Roles.RequireTwoFactor.Order());
-    }
 }
