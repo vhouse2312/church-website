@@ -24,6 +24,14 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
 
     public DbSet<SiteSettings> SiteSettings => Set<SiteSettings>();
 
+    public DbSet<SiteImage> SiteImages => Set<SiteImage>();
+
+    public DbSet<NewsPost> NewsPosts => Set<NewsPost>();
+
+    public DbSet<ChurchEvent> ChurchEvents => Set<ChurchEvent>();
+
+    public DbSet<ScriptureVerse> ScriptureVerses => Set<ScriptureVerse>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -59,6 +67,26 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
             settings.Property(s => s.Id).ValueGeneratedNever();
             settings.ToTable(t => t.HasCheckConstraint("CK_SiteSettings_Singleton", "[Id] = 1"));
             settings.HasData(new SiteSettings { Id = Core.Entities.SiteSettings.SingletonId });
+        });
+
+        builder.Entity<SiteImage>(image => image.HasIndex(i => i.SlotKey).IsUnique());
+
+        builder.Entity<NewsPost>(news =>
+        {
+            news.HasIndex(n => n.RequestId).IsUnique();
+            news.HasIndex(n => new { n.IsDraft, n.PublishUtc });
+        });
+
+        builder.Entity<ChurchEvent>(ev =>
+        {
+            ev.HasIndex(e => e.RequestId).IsUnique();
+            ev.HasIndex(e => e.StartUtc);
+        });
+
+        builder.Entity<ScriptureVerse>(verse =>
+        {
+            verse.HasIndex(v => v.RequestId).IsUnique();
+            verse.HasIndex(v => v.StartDate).IsUnique();
         });
     }
 }
