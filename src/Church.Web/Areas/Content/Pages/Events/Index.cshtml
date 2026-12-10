@@ -1,0 +1,29 @@
+@page
+@model Church.Web.Areas.Content.Pages.Events.IndexModel
+@{
+    ViewData["Title"] = "Manage events";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Events</h1>
+    <a class="btn btn-outline-secondary" asp-area="" asp-page="/Events/Index">Calendar</a>
+    <a class="btn btn-primary" asp-page="Edit">New event</a>
+</div>
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">No events yet. Use <strong>New event</strong> to add one — weekly services can be one repeating event.</p>
+}
+<div class="list-group mb-3">
+    @foreach (var ev in Model.Result.Items)
+    {
+        <a class="list-group-item list-group-item-action" asp-page="Edit" asp-route-id="@ev.Id">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="fw-semibold me-auto">@ev.Title</span>
+                @if (ev.Visibility == ContentVisibility.Members) { <span class="badge text-bg-dark">Members</span> }
+            </div>
+            <div class="small text-body-secondary">
+                @(ev.Recurrence == EventRecurrence.None ? Model.When(ev) : $"{ev.Schedule} · starting {Model.When(ev)}")
+            </div>
+        </a>
+    }
+</div>
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages))" />

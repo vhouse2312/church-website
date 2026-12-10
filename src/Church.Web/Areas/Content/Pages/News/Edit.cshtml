@@ -1,0 +1,89 @@
+@page "{id:int?}"
+@model Church.Web.Areas.Content.Pages.News.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "New post" : "Edit post";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">News</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">@ViewData["Title"]</h1>
+    @if (!Model.IsNew)
+    {
+        <a class="btn btn-outline-secondary" asp-area="" asp-page="/News/Detail" asp-route-id="@Model.Id">View on site</a>
+    }
+</div>
+
+<form method="post" enctype="multipart/form-data" data-change-tracker novalidate>
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="RequestId" />
+
+    <div class="row g-3">
+        <div class="col-12">
+            <label asp-for="Input.Title" class="form-label"></label>
+            <input asp-for="Input.Title" class="form-control" />
+            <span asp-validation-for="Input.Title" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.Summary" class="form-label"></label>
+            <input asp-for="Input.Summary" class="form-control" />
+            <div class="form-text">Shown on the news list and home page. Leave blank to use the start of the article.</div>
+            <span asp-validation-for="Input.Summary" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.Body" class="form-label"></label>
+            <textarea asp-for="Input.Body" class="form-control" rows="10"></textarea>
+            <div class="form-text">Leave a blank line between paragraphs. Web addresses become links.</div>
+            <span asp-validation-for="Input.Body" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.PublishLocal" class="form-label"></label>
+            <input asp-for="Input.PublishLocal" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+            <div class="form-text">Set a future time to schedule the post.</div>
+            <span asp-validation-for="Input.PublishLocal" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.ExpireLocal" class="form-label"></label>
+            <input asp-for="Input.ExpireLocal" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+            <div class="form-text">Good for announcements that stop mattering after a date.</div>
+            <span asp-validation-for="Input.ExpireLocal" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Visibility" class="form-label"></label>
+            <select asp-for="Input.Visibility" asp-items="Html.GetEnumSelectList<ContentVisibility>()" class="form-select"></select>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-check form-switch">
+                <input asp-for="Input.IsPinned" class="form-check-input" role="switch" />
+                <label asp-for="Input.IsPinned" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-switch">
+                <input asp-for="Input.IsDraft" class="form-check-input" role="switch" />
+                <label asp-for="Input.IsDraft" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+
+    <partial name="_CardImageFields" model="@(new CardImageFields(Model.ImageKey))" />
+    <div class="mt-3">
+        <label asp-for="Input.ImageAlt" class="form-label"></label>
+        <input asp-for="Input.ImageAlt" class="form-control" />
+        <div class="form-text">A few words describing the picture, for people using screen readers.</div>
+        <span asp-validation-for="Input.ImageAlt" class="text-danger small"></span>
+    </div>
+
+    <partial name="_ChangeTrackerBar" model="@("Save post")" />
+</form>
+
+@if (!Model.IsNew)
+{
+    <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" class="mt-4">
+        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+        <button type="submit" class="btn btn-outline-danger" data-confirm="Delete this post? This can't be undone.">Delete post</button>
+    </form>
+}

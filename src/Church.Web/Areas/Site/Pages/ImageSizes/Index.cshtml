@@ -1,9 +1,14 @@
 @page
+@inject Church.Data.Services.SiteImageService SiteImages
 @{
     ViewData["Title"] = "Image sizes";
+    var images = await SiteImages.GetMapAsync(HttpContext.RequestAborted);
 }
 <h1 class="h3">Image sizes</h1>
-<p class="text-body-secondary">Every image spot on the site and the size to prepare. Until an image is uploaded, a placeholder of the right shape is shown. Uploads arrive in the Content phase.</p>
+<p class="text-body-secondary">
+    Every image spot on the site and the size to prepare. Until an image is uploaded, a placeholder of the right shape is shown.
+    Site-wide images are uploaded on the <a asp-page="/Images/Index">Images</a> page; news and event pictures are added on each item.
+</p>
 <div class="table-responsive">
     <table class="table align-middle table-stack">
         <thead>
@@ -13,8 +18,17 @@
             @foreach (var slot in ImageSlots.All)
             {
                 <tr>
-                    <td><img src="@SlotImages.Url(slot)" alt="" width="120" height="@(120 * slot.Height / slot.Width)" loading="lazy" /></td>
-                    <td data-label="Image" class="fw-semibold">@slot.Name</td>
+                    <td><img src="@images.Url(slot)" alt="" width="120" height="@(120 * slot.Height / slot.Width)" loading="lazy" /></td>
+                    <td data-label="Image" class="fw-semibold">
+                        @if (slot.SiteWide)
+                        {
+                            <a asp-page="/Images/Edit" asp-route-slot="@slot.Key">@slot.Name</a>
+                        }
+                        else
+                        {
+                            @slot.Name
+                        }
+                    </td>
                     <td data-label="Size">@slot.SizeLabel</td>
                     <td data-label="Used">@slot.Usage</td>
                 </tr>

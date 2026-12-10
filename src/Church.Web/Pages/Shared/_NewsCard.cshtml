@@ -1,0 +1,19 @@
+@model NewsCardView
+@{
+    var post = Model.Post;
+}
+<article class="card h-100 news-card">
+    <img class="card-img-top slot-img" src="@Model.Images.CardUrl(post.ImageKey)" width="@ImageSlots.Card.Width" height="@ImageSlots.Card.Height"
+         alt="@(post.ImageAlt ?? "")" loading="lazy" />
+    <div class="card-body d-flex flex-column">
+        <div class="small text-body-secondary mb-1">
+            <time datetime="@post.PublishUtc.ToString("O")">@ChurchTime.ToLocal(post.PublishUtc, Model.Zone).ToString("MMMM d, yyyy", ChurchTime.Culture)</time>
+            @if (post.IsPinned) { <span class="badge text-bg-warning ms-1">Pinned</span> }
+            @if (post.Visibility == ContentVisibility.Members) { <span class="badge text-bg-dark ms-1">Members</span> }
+        </div>
+        <h3 class="h5 card-title">
+            <a class="stretched-link link-body-emphasis text-decoration-none" asp-page="/News/Detail" asp-route-id="@post.Id" asp-route-slug="@Endpoints.FileName(post.Title)">@post.Title</a>
+        </h3>
+        <p class="card-text text-body-secondary mb-0">@post.Excerpt</p>
+    </div>
+</article>

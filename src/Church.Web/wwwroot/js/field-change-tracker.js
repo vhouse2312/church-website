@@ -131,6 +131,9 @@ function initForm(form) {
     fields.push(createField(el));
   }
 
+  // A chosen file (e.g. a new image) counts as one unsaved change; Reset clears it.
+  const fileInputs = [...form.querySelectorAll('input[type="file"]')];
+
   const counter = form.querySelector('[data-change-count]');
   const reset = form.querySelector('[data-change-reset]');
   let submitting = false;
@@ -138,6 +141,8 @@ function initForm(form) {
 
   const refresh = () => {
     dirty = fields.reduce((n, f) => n + (evaluate(f) ? 1 : 0), 0);
+    dirty += fileInputs.filter((f) => f.files.length > 0).length;
+    fileInputs.forEach((f) => f.classList.toggle('field-changed', f.files.length > 0));
     if (counter) {
       counter.textContent = dirty === 0 ? 'No unsaved changes' : `${dirty} unsaved change${dirty === 1 ? '' : 's'}`;
       counter.classList.toggle('has-changes', dirty > 0);
@@ -149,7 +154,9 @@ function initForm(form) {
   form.addEventListener('change', refresh);
   reset?.addEventListener('click', () => {
     fields.forEach((f) => writeValue(f.el, f.original));
+    fileInputs.forEach((f) => { f.value = ''; });
     refresh();
+    form.dispatchEvent(new Event('change', { bubbles: true })); // let dependent UI (show-when blocks) catch up
   });
   form.addEventListener('submit', (event) => {
     if (!event.defaultPrevented) submitting = true;

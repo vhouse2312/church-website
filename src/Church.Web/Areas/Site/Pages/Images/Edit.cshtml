@@ -1,0 +1,59 @@
+@page "{slot}"
+@model Church.Web.Areas.Site.Pages.Images.EditModel
+@{
+    ViewData["Title"] = Model.Slot.Name;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Images</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Slot.Name</li>
+    </ol>
+</nav>
+<h1 class="h3">@Model.Slot.Name</h1>
+<p class="text-body-secondary">@Model.Slot.Usage Size: <strong>@Model.Slot.SizeLabel</strong> pixels.
+    @if (Model.Slot.Fit == ImageFit.Contain)
+    {
+        <text>The whole image is kept and fitted inside; a PNG with a transparent background works best.</text>
+    }
+    else
+    {
+        <text>Larger images are cropped from the center to this shape.</text>
+    }
+</p>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <img class="slot-img rounded border image-slot-preview" src="@(Model.Current is null ? $"/placeholder/{Model.Slot.Key}.svg" : Church.Data.Services.ContentImages.Url(Model.Current.FileKey))"
+             width="@Model.Slot.Width" height="@Model.Slot.Height" alt="@(Model.Current?.AltText ?? "")" />
+        @if (Model.Current is not null)
+        {
+            <p class="small text-body-secondary mt-2">Uploaded @(Model.Current.UpdatedByName is null ? "" : $"by {Model.Current.UpdatedByName}")</p>
+        }
+    </div>
+    <div class="col-12 col-lg-6">
+        <form method="post" enctype="multipart/form-data" data-change-tracker novalidate>
+            <partial name="_ConflictNotice" />
+            <partial name="_ErrorSummary" />
+            <input type="hidden" asp-for="RowVersion" />
+            <div class="mb-3">
+                <label asp-for="Upload" class="form-label"></label>
+                <input asp-for="Upload" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" />
+                <div class="form-text">JPEG, PNG or WebP, up to 10 MB.</div>
+                <span asp-validation-for="Upload" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.AltText" class="form-label"></label>
+                <input asp-for="Input.AltText" class="form-control" />
+                <div class="form-text">A few words describing the picture, e.g. "Church building at sunrise". Leave blank for decoration.</div>
+                <span asp-validation-for="Input.AltText" class="text-danger small"></span>
+            </div>
+            <partial name="_ChangeTrackerBar" model="@("Save image")" />
+        </form>
+        @if (Model.Current is not null)
+        {
+            <form method="post" asp-page-handler="Remove" asp-route-slot="@Model.Slot.Key" class="mt-3">
+                <button type="submit" class="btn btn-outline-danger" data-confirm="Remove this image? The placeholder will show instead.">Remove image</button>
+            </form>
+        }
+    </div>
+</div>

@@ -1,0 +1,25 @@
+@model string?
+@* Plain text typed by leaders → paragraphs, line breaks and links. Everything is HTML-encoded. *@
+@foreach (var paragraph in Church.Core.Content.TextFormatter.Format(Model))
+{
+    <p>
+        @for (var i = 0; i < paragraph.Count; i++)
+        {
+            if (i > 0)
+            {
+                <br />
+            }
+            foreach (var segment in paragraph[i])
+            {
+                if (segment.Url is null)
+                {
+                    @segment.Text
+                }
+                else
+                {
+                    <a href="@segment.Url" target="_blank" rel="noopener nofollow">@segment.Text</a>
+                }
+            }
+        }
+    </p>
+}

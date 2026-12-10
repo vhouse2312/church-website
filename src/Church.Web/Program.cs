@@ -92,6 +92,7 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeAreaFolder("Admin", "/", Permissions.ManageUsers);
     options.Conventions.AuthorizeAreaFolder("Admin", "/Audit", Permissions.ViewAuditLog);
     options.Conventions.AuthorizeAreaFolder("Site", "/", Permissions.ManageSite);
+    options.Conventions.AuthorizeAreaFolder("Content", "/", Permissions.ManageContent);
 });
 
 var app = builder.Build();

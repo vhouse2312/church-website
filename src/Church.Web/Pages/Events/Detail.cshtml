@@ -1,0 +1,58 @@
+@page "{id:int}"
+@model Church.Web.Pages.Events.DetailModel
+@{
+    var ev = Model.Event;
+    ViewData["Title"] = ev.Title;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index" asp-route-start="@(Model.Start is { } s ? ContentPages.IsoDate(DateOnly.FromDateTime(s)) : null)">Events</a></li>
+        <li class="breadcrumb-item active text-truncate" aria-current="page">@ev.Title</li>
+    </ol>
+</nav>
+<article class="article">
+    <header class="mb-3">
+        <h1 class="h2">@ev.Title</h1>
+        <p class="fs-5 mb-1">@Model.WhenLabel</p>
+        @if (Model.Schedule.Length > 0)
+        {
+            <p class="text-body-secondary mb-1">@Model.Schedule</p>
+        }
+        @if (ev.Visibility == ContentVisibility.Members) { <span class="badge text-bg-dark">Members only</span> }
+    </header>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-primary" href="/events/@(ev.Id).ics" download>Add to my calendar</a>
+        @if (Model.MapUrl is not null)
+        {
+            <a class="btn btn-outline-primary" href="@Model.MapUrl" target="_blank" rel="noopener">Directions</a>
+        }
+        @if (Model.Viewer.CanManageContent)
+        {
+            <a class="btn btn-outline-secondary" asp-area="Content" asp-page="/Events/Edit" asp-route-id="@ev.Id">Edit</a>
+        }
+    </div>
+    @if (!string.IsNullOrWhiteSpace(ev.Location))
+    {
+        <p><strong>Where:</strong> @ev.Location</p>
+    }
+    @if (ev.ImageKey is not null)
+    {
+        <img class="slot-img rounded mb-3" src="@ContentImages.Url(ev.ImageKey)" width="@ImageSlots.Card.Width" height="@ImageSlots.Card.Height" alt="@(ev.ImageAlt ?? "")" />
+    }
+    <div class="article-body">
+        <partial name="_FormattedText" model="ev.Description" />
+    </div>
+    @if (Model.NextDates.Count > 0)
+    {
+        <h2 class="h6 mt-4">Coming up</h2>
+        <ul class="list-unstyled">
+            @foreach (var next in Model.NextDates)
+            {
+                <li class="py-1">
+                    <a asp-route-id="@ev.Id" asp-route-date="@ContentPages.IsoDate(DateOnly.FromDateTime(next))">@ChurchTime.FormatLongDate(DateOnly.FromDateTime(next))</a>
+                    @if (!ev.AllDay) { <span class="text-body-secondary">· @ChurchTime.FormatTime(next)</span> }
+                </li>
+            }
+        </ul>
+    }
+</article>

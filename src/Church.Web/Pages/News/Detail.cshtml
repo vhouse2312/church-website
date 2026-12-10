@@ -1,0 +1,41 @@
+@page "/News/{id:int}/{slug?}"
+@model Church.Web.Pages.News.DetailModel
+@{
+    var post = Model.Post;
+    ViewData["Title"] = post.Title;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">News</a></li>
+        <li class="breadcrumb-item active text-truncate" aria-current="page">@post.Title</li>
+    </ol>
+</nav>
+@if (Model.PreviewNote is not null)
+{
+    <div class="alert alert-info" role="status">@Model.PreviewNote</div>
+}
+<article class="article">
+    <header class="mb-3">
+        <h1 class="h2">@post.Title</h1>
+        <div class="text-body-secondary">
+            <time datetime="@post.PublishUtc.ToString("O")">@ChurchTime.ToLocal(post.PublishUtc, Model.Zone).ToString("dddd, MMMM d, yyyy", ChurchTime.Culture)</time>
+            @if (post.Visibility == ContentVisibility.Members) { <span class="badge text-bg-dark ms-1">Members only</span> }
+        </div>
+        @if (Model.Viewer.CanManageContent)
+        {
+            <a class="btn btn-sm btn-outline-primary mt-2" asp-area="Content" asp-page="/News/Edit" asp-route-id="@post.Id">Edit</a>
+        }
+    </header>
+    @if (post.ImageKey is not null)
+    {
+        <img class="slot-img rounded mb-3" src="@ContentImages.Url(post.ImageKey)" width="@ImageSlots.Card.Width" height="@ImageSlots.Card.Height" alt="@(post.ImageAlt ?? "")" />
+    }
+    @if (!string.IsNullOrWhiteSpace(post.Summary))
+    {
+        <p class="lead">@post.Summary</p>
+    }
+    <div class="article-body">
+        <partial name="_FormattedText" model="post.Body" />
+    </div>
+</article>
+<a class="btn btn-outline-secondary mt-3" asp-page="Index">All news</a>

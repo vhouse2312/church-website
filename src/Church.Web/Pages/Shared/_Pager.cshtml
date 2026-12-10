@@ -1,0 +1,15 @@
+@model PagerModel
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Pages">
+        <ul class="pagination">
+            <li class="page-item @(Model.Page > 1 ? "" : "disabled")">
+                <a class="page-link" asp-all-route-data="Model.For(Model.Page - 1)">Previous</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link">Page @Model.Page of @Model.TotalPages</span></li>
+            <li class="page-item @(Model.Page < Model.TotalPages ? "" : "disabled")">
+                <a class="page-link" asp-all-route-data="Model.For(Model.Page + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

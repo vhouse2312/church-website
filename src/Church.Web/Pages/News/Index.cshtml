@@ -1,0 +1,25 @@
+@page
+@model Church.Web.Pages.News.IndexModel
+@{
+    ViewData["Title"] = "News";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">News</h1>
+    @if (Model.Viewer.CanManageContent)
+    {
+        <a class="btn btn-outline-primary" asp-area="Content" asp-page="/News/Index">Manage news</a>
+    }
+</div>
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">There's no news right now. Please check back soon.</p>
+}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+    @foreach (var post in Model.Result.Items)
+    {
+        <div class="col">
+            <partial name="_NewsCard" model="@(new NewsCardView(post, Model.Images, Model.Zone))" />
+        </div>
+    }
+</div>
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages))" />

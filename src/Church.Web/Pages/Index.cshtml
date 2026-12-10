@@ -4,11 +4,13 @@
     ViewData["Title"] = "";
     ViewData["FullWidth"] = true;
     var site = Model.Site;
+    var images = Model.Images;
 }
 <section class="hero" aria-label="Welcome">
     <picture>
-        <source media="(min-width: 768px)" srcset="@SlotImages.Url(ImageSlots.HomeHeroDesktop)" width="@ImageSlots.HomeHeroDesktop.Width" height="@ImageSlots.HomeHeroDesktop.Height" />
-        <img src="@SlotImages.Url(ImageSlots.HomeHeroPhone)" width="@ImageSlots.HomeHeroPhone.Width" height="@ImageSlots.HomeHeroPhone.Height" alt="" />
+        <source media="(min-width: 768px)" srcset="@images.Url(ImageSlots.HomeHeroDesktop)" width="@ImageSlots.HomeHeroDesktop.Width" height="@ImageSlots.HomeHeroDesktop.Height" />
+        <img src="@images.Url(ImageSlots.HomeHeroPhone)" width="@ImageSlots.HomeHeroPhone.Width" height="@ImageSlots.HomeHeroPhone.Height"
+             alt="@(images.Alt(ImageSlots.HomeHeroPhone) ?? images.Alt(ImageSlots.HomeHeroDesktop) ?? "")" fetchpriority="high" />
     </picture>
     <div class="hero-caption">
         <div class="container">
@@ -22,15 +24,23 @@
 </section>
 
 <div class="container py-4 py-md-5">
+    @if (Model.Verse is { } verse)
+    {
+        <section class="scripture-card card mb-4" aria-labelledby="verseHeading">
+            <div class="card-body">
+                <h2 id="verseHeading" class="h6 text-uppercase scripture-label mb-2">@(site.ScriptureMode == ScriptureMode.Weekly ? "Verse of the week" : "Verse of the day")</h2>
+                <blockquote class="scripture-text mb-2">@verse.Text</blockquote>
+                <div class="fw-semibold">@verse.Reference <span class="fw-normal text-body-secondary">KJV</span></div>
+            </div>
+        </section>
+    }
+
     <div class="row g-4">
         <section class="col-12 col-lg-7" aria-labelledby="welcomeHeading">
             <h2 id="welcomeHeading" class="h3">@(string.IsNullOrWhiteSpace(site.WelcomeHeading) ? "Welcome" : site.WelcomeHeading)</h2>
             @if (!string.IsNullOrWhiteSpace(site.WelcomeText))
             {
-                @foreach (var paragraph in site.WelcomeText.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                {
-                    <p>@paragraph</p>
-                }
+                <partial name="_FormattedText" model="site.WelcomeText" />
             }
             else
             {
@@ -73,34 +83,60 @@
         </div>
     </div>
 
-    <section class="row g-4 align-items-center mt-2" aria-labelledby="pastorHeading">
+    @if (Model.Upcoming is { } upcoming)
+    {
+        <section class="mt-5" aria-labelledby="eventsHeading">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <h2 id="eventsHeading" class="h3 mb-0 me-auto">Coming up</h2>
+                <a class="btn btn-outline-primary" asp-page="/Events/Index">All events</a>
+            </div>
+            @if (upcoming.Count == 0)
+            {
+                <p class="text-body-secondary">No events in the next two weeks.</p>
+            }
+            else
+            {
+                <div class="list-group">
+                    @foreach (var o in upcoming)
+                    {
+                        <a class="list-group-item list-group-item-action d-flex flex-column flex-sm-row gap-sm-3" asp-page="/Events/Detail" asp-route-id="@o.Id" asp-route-date="@ContentPages.IsoDate(o.Date)">
+                            <span class="home-event-when text-body-secondary">@Model.WhenLabel(o)</span>
+                            <span class="fw-semibold">@o.Title</span>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+    }
+
+    @if (Model.News is { Count: > 0 } newsItems)
+    {
+        <section class="mt-5" aria-labelledby="newsHeading">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <h2 id="newsHeading" class="h3 mb-0 me-auto">News</h2>
+                <a class="btn btn-outline-primary" asp-page="/News/Index">All news</a>
+            </div>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                @foreach (var post in newsItems)
+                {
+                    <div class="col">
+                        <partial name="_NewsCard" model="@(new NewsCardView(post, images, Model.Zone))" />
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="row g-4 align-items-center mt-4" aria-labelledby="pastorHeading">
         <div class="col-12 col-md-4">
-            <img class="slot-img pastor-portrait rounded mx-auto" src="@SlotImages.Url(ImageSlots.PastorPortrait)"
-                 width="@ImageSlots.PastorPortrait.Width" height="@ImageSlots.PastorPortrait.Height" alt="@(site.PastorName ?? "Pastor")" />
+            <img class="slot-img pastor-portrait rounded mx-auto" src="@images.Url(ImageSlots.PastorPortrait)"
+                 width="@ImageSlots.PastorPortrait.Width" height="@ImageSlots.PastorPortrait.Height" alt="@(images.Alt(ImageSlots.PastorPortrait) ?? site.PastorName ?? "Pastor")" loading="lazy" />
         </div>
         <div class="col-12 col-md-8">
             <h2 id="pastorHeading" class="h3">@(string.IsNullOrWhiteSpace(site.PastorName) ? "Our pastor" : site.PastorName)</h2>
             @if (!string.IsNullOrWhiteSpace(site.PastorTitle))
             {
                 <p class="text-body-secondary">@site.PastorTitle</p>
-            }
-        </div>
-    </section>
-
-    <section class="mt-5" aria-labelledby="moreHeading">
-        <h2 id="moreHeading" class="visually-hidden">More</h2>
-        <div class="row row-cols-1 row-cols-md-3 g-4">
-            @foreach (var title in new[] { "Watch", "Upcoming events", "News" })
-            {
-                <div class="col">
-                    <div class="card h-100">
-                        <img class="card-img-top slot-img" src="@SlotImages.Url(ImageSlots.Card)" width="@ImageSlots.Card.Width" height="@ImageSlots.Card.Height" alt="" />
-                        <div class="card-body">
-                            <h3 class="h5 card-title">@title</h3>
-                            <p class="card-text text-body-secondary">Coming soon.</p>
-                        </div>
-                    </div>
-                </div>
             }
         </div>
     </section>

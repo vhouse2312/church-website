@@ -1,0 +1,26 @@
+@model CardImageFields
+@* Picture upload for news and events. Field names bind to the page's Upload and RemoveImage properties. *@
+<div class="card mt-3">
+    <div class="card-body">
+        <h2 class="h6 card-title">Picture</h2>
+        <div class="row g-3 align-items-start">
+            <div class="col-12 col-md-4">
+                <img class="slot-img rounded border" src="@(Model.ImageKey is null ? $"/placeholder/{ImageSlots.Card.Key}.svg" : Church.Data.Services.ContentImages.Url(Model.ImageKey))"
+                     width="@ImageSlots.Card.Width" height="@ImageSlots.Card.Height" alt="" />
+            </div>
+            <div class="col-12 col-md-8">
+                <label for="Upload" class="form-label">@(Model.ImageKey is null ? "Add a picture (optional)" : "Replace the picture")</label>
+                <input id="Upload" name="Upload" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" />
+                <div class="form-text">JPEG, PNG or WebP, at least @ImageSlots.Card.SizeLabel pixels, up to 10 MB. It is cropped to a wide shape from the center.</div>
+                <span class="text-danger small" data-valmsg-for="Upload">@ViewData.ModelState["Upload"]?.Errors.FirstOrDefault()?.ErrorMessage</span>
+                @if (Model.ImageKey is not null)
+                {
+                    <div class="form-check mt-2">
+                        <input id="RemoveImage" name="RemoveImage" type="checkbox" value="true" class="form-check-input" data-original-value="false" />
+                        <label for="RemoveImage" class="form-check-label">Remove the picture</label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

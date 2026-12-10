@@ -1,12 +1,15 @@
 ﻿@using Microsoft.AspNetCore.Authorization
 @inject Church.Data.Services.SiteSettingsService SiteSettingsService
+@inject Church.Data.Services.SiteImageService SiteImageService
 @inject IAuthorizationService Authorization
 @inject TimeProvider Clock
 @{
     var site = await SiteSettingsService.GetAsync(Context.RequestAborted);
+    var siteImages = await SiteImageService.GetMapAsync(Context.RequestAborted);
     var signedIn = User.Identity?.IsAuthenticated == true;
     async Task<bool> Can(string permission) => signedIn && (await Authorization.AuthorizeAsync(User, permission)).Succeeded;
     var canSite = await Can(Permissions.ManageSite);
+    var canContent = await Can(Permissions.ManageContent);
     var canUsers = await Can(Permissions.ManageUsers);
     var canAudit = await Can(Permissions.ViewAuditLog);
     var title = ViewData["Title"] as string;
@@ -28,13 +31,30 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="/site-theme.css?v=@(site.UpdatedUtc?.Ticks ?? 0)" />
+    @if (siteImages.Has(ImageSlots.AppIcon))
+    {
+        <link rel="icon" type="image/webp" href="@siteImages.Url(ImageSlots.AppIcon)" />
+    }
+    <meta property="og:title" content="@(string.IsNullOrEmpty(title) ? site.ChurchName : title)" />
+    <meta property="og:site_name" content="@site.ChurchName" />
+    @if (siteImages.Has(ImageSlots.SocialShare))
+    {
+        <meta property="og:image" content="@($"{Context.Request.Scheme}://{Context.Request.Host}{siteImages.Url(ImageSlots.SocialShare)}")" />
+    }
 </head>
 <body class="d-flex flex-column min-vh-100">
     <a class="visually-hidden-focusable skip-link" href="#main">Skip to main content</a>
     <header>
         <nav class="navbar navbar-expand-lg bg-body border-bottom" aria-label="Main">
             <div class="container">
-                <a class="navbar-brand fw-semibold text-wrap" asp-area="" asp-page="/Index">@site.ChurchName</a>
+                @if (siteImages.Has(ImageSlots.Logo))
+                {
+                    <a class="navbar-brand" asp-area="" asp-page="/Index"><img class="brand-logo" src="@siteImages.Url(ImageSlots.Logo)" width="@ImageSlots.Logo.Width" height="@ImageSlots.Logo.Height" alt="@site.ChurchName" /></a>
+                }
+                else
+                {
+                    <a class="navbar-brand fw-semibold text-wrap" asp-area="" asp-page="/Index">@site.ChurchName</a>
+                }
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -42,12 +62,26 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Events/Index">Events</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/News/Index">News</a></li>
+                        @if (canContent)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Content</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="Content" asp-page="/News/Index">News</a></li>
+                                    <li><a class="dropdown-item" asp-area="Content" asp-page="/Events/Index">Events</a></li>
+                                    <li><a class="dropdown-item" asp-area="Content" asp-page="/Scripture/Index">Scripture</a></li>
+                                </ul>
+                            </li>
+                        }
                         @if (canSite)
                         {
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Site</a>
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" asp-area="Site" asp-page="/Settings/Index">Site settings</a></li>
+                                    <li><a class="dropdown-item" asp-area="Site" asp-page="/Images/Index">Images</a></li>
                                     <li><a class="dropdown-item" asp-area="Site" asp-page="/ImageSizes/Index">Image sizes</a></li>
                                 </ul>
                             </li>

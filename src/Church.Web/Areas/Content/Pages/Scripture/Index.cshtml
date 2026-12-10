@@ -1,0 +1,40 @@
+@page
+@model Church.Web.Areas.Content.Pages.Scripture.IndexModel
+@{
+    ViewData["Title"] = "Scripture";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Scripture</h1>
+    <a class="btn btn-primary" asp-page="Edit">Schedule a verse</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h6 text-body-secondary">Showing now (@(Model.Current.Scheduled ? "scheduled" : "from the built-in list"))</h2>
+        <blockquote class="mb-1">@Model.Current.Text</blockquote>
+        <div class="fw-semibold">@Model.Current.Reference <span class="fw-normal text-body-secondary">KJV</span></div>
+        <p class="small text-body-secondary mt-2 mb-0">
+            Changes @(Model.Mode == ScriptureMode.Weekly ? "every week, on Sunday" : "every day").
+            Change this, or hide the verse from the home page, in <a asp-area="Site" asp-page="/Settings/Index">Site settings</a>.
+        </p>
+    </div>
+</div>
+
+<h2 class="h5">Scheduled verses</h2>
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">None yet. Schedule a verse for a sermon series or a special Sunday; other days use the built-in list.</p>
+}
+<div class="list-group mb-3">
+    @foreach (var verse in Model.Result.Items)
+    {
+        <a class="list-group-item list-group-item-action" asp-page="Edit" asp-route-id="@verse.Id">
+            <div class="d-flex flex-wrap gap-2">
+                <span class="fw-semibold me-auto">@verse.Reference</span>
+                <span class="small @(verse.StartDate < Model.Today ? "text-body-secondary" : "")">@ChurchTime.FormatLongDate(verse.StartDate), @verse.StartDate.Year</span>
+            </div>
+            <div class="small text-body-secondary text-truncate">@verse.Text</div>
+        </a>
+    }
+</div>
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages))" />
