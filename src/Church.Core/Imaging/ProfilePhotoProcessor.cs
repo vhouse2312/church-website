@@ -10,7 +10,7 @@ public sealed record PhotoProcessingResult(ProcessedPhoto? Photo, string? Error)
 }
 
 /// <summary>
-/// Validates an uploaded photo (JPEG/PNG/WebP by magic bytes, size limit, minimum dimensions),
+/// Validates an uploaded photo (JPEG/PNG/WebP by magic bytes, size limit, a tiny-image floor; smaller photos are enlarged),
 /// applies EXIF orientation, crops a centered square and re-encodes as WebP. Re-encoding drops all
 /// metadata, so EXIF/GPS never survives.
 /// </summary>
@@ -18,6 +18,9 @@ public static class ProfilePhotoProcessor
 {
     public const long MaxBytes = 5 * 1024 * 1024;
     public const int ThumbnailSize = 160;
+
+    /// <summary>Shortest side below this is refused: enlarging it any further would only show a blur.</summary>
+    public const int MinSide = 100;
     private const int WebPQuality = 85;
 
     public static async Task<PhotoProcessingResult> ProcessAsync(Stream upload, CancellationToken cancellationToken)
@@ -63,10 +66,11 @@ public static class ProfilePhotoProcessor
         using var oriented = ApplyOrigin(decoded, codec.EncodedOrigin);
         var slot = ImageSlots.ProfilePhoto;
         var side = Math.Min(oriented.Width, oriented.Height);
-        if (side < slot.Width)
+        // Smaller photos are enlarged to fit; only tiny images (icons, thumbnails) are refused.
+        if (side < MinSide)
         {
             return PhotoProcessingResult.Fail(
-                $"The photo is too small. It needs to be at least {slot.Width} × {slot.Height} pixels.");
+                $"The photo is too small to use. Please choose one at least {MinSide} pixels on each side.");
         }
 
         using var image = SKImage.FromBitmap(oriented);
