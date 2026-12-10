@@ -3,7 +3,15 @@ using System.Security;
 
 namespace Church.Core.Imaging;
 
-public sealed record ImageSlot(string Key, string Name, int Width, int Height, string Usage)
+/// <summary>How an upload is fitted: Cover crops to fill; Contain fits inside with transparent padding (logos, icons).</summary>
+public enum ImageFit
+{
+    Cover,
+    Contain,
+}
+
+/// <param name="SiteWide">True for one-per-site images uploaded on the Images page; false for per-item images.</param>
+public sealed record ImageSlot(string Key, string Name, int Width, int Height, string Usage, ImageFit Fit = ImageFit.Cover, bool SiteWide = true)
 {
     public string SizeLabel => $"{Width} × {Height}";
 }
@@ -13,14 +21,14 @@ public static class ImageSlots
 {
     public static readonly ImageSlot HomeHeroDesktop = new("home-hero-desktop", "Home hero (desktop)", 1920, 800, "Top of the home page on tablets and computers.");
     public static readonly ImageSlot HomeHeroPhone = new("home-hero-phone", "Home hero (phone)", 800, 1000, "Top of the home page on phones.");
-    public static readonly ImageSlot Logo = new("logo", "Logo", 400, 120, "Navigation bar and footer.");
+    public static readonly ImageSlot Logo = new("logo", "Logo", 400, 120, "Navigation bar and footer.", ImageFit.Contain);
     public static readonly ImageSlot PastorPortrait = new("pastor-portrait", "Pastor portrait", 800, 1000, "Home page pastor section.");
-    public static readonly ImageSlot StaffPhoto = new("staff-photo", "Staff photo", 600, 600, "Staff and leadership listings.");
-    public static readonly ImageSlot ProfilePhoto = new("profile-photo", "Profile photo", 600, 600, "Member profiles and directory.");
-    public static readonly ImageSlot Card = new("card", "Event / ministry / news card", 1200, 675, "Cards for events, ministries and news.");
-    public static readonly ImageSlot SermonSeries = new("sermon-series", "Sermon series art", 1280, 720, "Sermon series pages.");
+    public static readonly ImageSlot StaffPhoto = new("staff-photo", "Staff photo", 600, 600, "Staff and leadership listings.", SiteWide: false);
+    public static readonly ImageSlot ProfilePhoto = new("profile-photo", "Profile photo", 600, 600, "Member profiles and directory.", SiteWide: false);
+    public static readonly ImageSlot Card = new("card", "Event / ministry / news card", 1200, 675, "Default picture for event and news cards without their own image.");
+    public static readonly ImageSlot SermonSeries = new("sermon-series", "Sermon series art", 1280, 720, "Sermon series pages.", SiteWide: false);
     public static readonly ImageSlot SocialShare = new("social-share", "Social share", 1200, 630, "Preview image when a link is shared.");
-    public static readonly ImageSlot AppIcon = new("app-icon", "App icon", 512, 512, "Home-screen icon and favicon source.");
+    public static readonly ImageSlot AppIcon = new("app-icon", "App icon", 512, 512, "Home-screen icon and favicon source.", ImageFit.Contain);
 
     public static readonly IReadOnlyList<ImageSlot> All =
     [

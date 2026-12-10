@@ -90,7 +90,7 @@ public static class ProfilePhotoProcessor
         return data.ToArray();
     }
 
-    private static SKBitmap ApplyOrigin(SKBitmap source, SKEncodedOrigin origin)
+    internal static SKBitmap ApplyOrigin(SKBitmap source, SKEncodedOrigin origin)
     {
         float w = source.Width;
         float h = source.Height;
@@ -123,7 +123,7 @@ public static class ProfilePhotoProcessor
         return result;
     }
 
-    private static async Task<byte[]?> ReadLimitedAsync(Stream stream, long limit, CancellationToken cancellationToken)
+    internal static async Task<byte[]?> ReadLimitedAsync(Stream stream, long limit, CancellationToken cancellationToken)
     {
         using var buffer = new MemoryStream();
         var chunk = new byte[81920];
