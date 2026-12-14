@@ -1,0 +1,47 @@
+@page
+@model Church.Web.Areas.Site.Pages.Gallery.UploadModel
+@{
+    ViewData["Title"] = "Add photos";
+    var slot = ImageSlots.GalleryPhoto;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Photo gallery</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add photos</li>
+    </ol>
+</nav>
+<h1 class="h3">Add photos</h1>
+<p class="text-body-secondary">
+    Photos are cropped from the center to @slot.SizeLabel and saved as WebP; location data is removed.
+</p>
+
+<form method="post" enctype="multipart/form-data" data-change-tracker novalidate>
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RequestId" />
+    <div class="row g-3">
+        <div class="col-12">
+            <label for="Uploads" class="form-label">Photos</label>
+            <input id="Uploads" name="Uploads" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" multiple
+                   data-max-files="@UploadModel.MaxFiles" data-max-bytes="@UploadModel.MaxRequestBytes" aria-describedby="uploadsHelp uploadsCheck" />
+            <div id="uploadsHelp" class="form-text">
+                Choose one photo or several (up to @UploadModel.MaxFiles at a time, 28 MB in total). JPEG, PNG or WebP,
+                at least @slot.SizeLabel pixels, up to 10 MB each.
+            </div>
+            <div id="uploadsCheck" class="small" data-upload-summary aria-live="polite"></div>
+        </div>
+        <div class="col-12 col-md-9">
+            <label asp-for="Input.Caption" class="form-label"></label>
+            <input asp-for="Input.Caption" class="form-control" />
+            <div class="form-text">You can give each photo its own caption afterwards with Edit.</div>
+            <span asp-validation-for="Input.Caption" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-3">
+            <label asp-for="Input.SortOrder" class="form-label"></label>
+            <input asp-for="Input.SortOrder" type="number" min="0" max="999" class="form-control" />
+            <div class="form-text">Lower shows first.</div>
+            <span asp-validation-for="Input.SortOrder" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <partial name="_ChangeTrackerBar" model="@("Upload photos")" />
+</form>

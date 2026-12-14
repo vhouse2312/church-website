@@ -339,3 +339,24 @@ public class SickListEntry : EditableContent
     [MaxLength(460)]
     public string PersonKey { get; set; } = "";
 }
+
+/// <summary>A captioned photo in the gallery under the pastor section on the home page.</summary>
+public class GalleryPhoto : EditableContent, IHasCardImage
+{
+    /// <summary>WebP in the image store (Gallery photo slot size).</summary>
+    [MaxLength(32)]
+    public string? ImageKey { get; set; }
+
+    /// <summary>Shown under the photo and used as its description for screen readers.</summary>
+    [MaxLength(200)]
+    public string? Caption { get; set; }
+
+    /// <summary>Lower numbers show first; ties show newest first.</summary>
+    public int SortOrder { get; set; }
+
+    string? IHasCardImage.ImageAlt
+    {
+        get => Caption;
+        set => Caption = value;
+    }
+}

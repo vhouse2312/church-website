@@ -36,6 +36,8 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
 
     public DbSet<SickListEntry> SickListEntries => Set<SickListEntry>();
 
+    public DbSet<GalleryPhoto> GalleryPhotos => Set<GalleryPhoto>();
+
     public DbSet<SitePage> SitePages => Set<SitePage>();
 
     public DbSet<VisitorMessage> VisitorMessages => Set<VisitorMessage>();
@@ -122,6 +124,12 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
             entry.HasIndex(e => e.RequestId).IsUnique();
             entry.HasIndex(e => e.PersonKey).IsUnique().HasFilter("[IsActive] = 1");
             entry.HasIndex(e => new { e.IsActive, e.ReviewOn });
+        });
+
+        builder.Entity<GalleryPhoto>(photo =>
+        {
+            photo.HasIndex(p => p.RequestId).IsUnique();
+            photo.HasIndex(p => new { p.SortOrder, p.CreatedUtc });
         });
     }
 }

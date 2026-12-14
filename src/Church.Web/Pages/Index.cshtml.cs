@@ -14,6 +14,7 @@ public class IndexModel(
     SiteImageService images,
     ScriptureQueries scripture,
     ProgramService programs,
+    GalleryService gallery,
     EventQueries events,
     NewsQueries news,
     IAuthorizationService authorization,
@@ -45,6 +46,12 @@ public class IndexModel(
     /// <summary>The current published weekly program, if any (linked from the service times card).</summary>
     public ProgramDetail? Program { get; private set; }
 
+    /// <summary>Photo gallery under the pastor section (first 4 shown, the rest behind "Show more").</summary>
+    public IReadOnlyList<GalleryCard> Gallery { get; private set; } = [];
+
+    /// <summary>Leaders see a hint where sample text stands in for missing content.</summary>
+    public bool CanManageSite { get; private set; }
+
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         Site = await settings.GetAsync(cancellationToken);
@@ -52,6 +59,8 @@ public class IndexModel(
         Zone = ChurchTime.Resolve(Site.TimeZoneId);
         Today = ChurchTime.Today(clock, Zone);
         Program = await programs.CurrentAsync(Today, cancellationToken);
+        Gallery = await gallery.ListAsync(cancellationToken);
+        CanManageSite = (await authorization.AuthorizeAsync(User, Church.Core.Security.Permissions.ManageSite)).Succeeded;
         ServiceTimes = (Site.ServiceTimes ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         MapUrl = SiteLinks.MapUrl(Site);
         TelUrl = SiteLinks.TelUrl(Site);

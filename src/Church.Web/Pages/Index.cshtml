@@ -77,6 +77,13 @@
                     {
                         <p class="text-body-secondary mb-0">Service times will be posted soon.</p>
                     }
+                    @if (site.MemberCount is int members and > 0)
+                    {
+                        <p class="member-count mt-3 mb-0">
+                            <span class="member-count-number">@members.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
+                            <span>@(members == 1 ? "member" : "members") in our church family</span>
+                        </p>
+                    }
                     @if (Model.Program is { } program)
                     {
                         <a class="btn btn-outline-primary w-100 mt-3" asp-page="/Bulletin/Index">@(program.ServiceDate >= Model.Today ? "See this week's program" : "See the latest program")</a>
@@ -157,17 +164,76 @@
         </section>
     }
 
-    <section class="row g-4 align-items-center mt-4" aria-labelledby="pastorHeading">
+    <section class="row g-4 align-items-start mt-4" aria-labelledby="pastorHeading">
         <div class="col-12 col-md-4">
             <img class="slot-img pastor-portrait rounded mx-auto" src="@images.Url(ImageSlots.PastorPortrait)"
                  width="@ImageSlots.PastorPortrait.Width" height="@ImageSlots.PastorPortrait.Height" alt="@(images.Alt(ImageSlots.PastorPortrait) ?? site.PastorName ?? "Pastor")" loading="lazy" />
         </div>
         <div class="col-12 col-md-8">
-            <h2 id="pastorHeading" class="h3">@(string.IsNullOrWhiteSpace(site.PastorName) ? "Our pastor" : site.PastorName)</h2>
+            <p class="section-eyebrow mb-1">Meet our pastor</p>
+            <h2 id="pastorHeading" class="h3 mb-1">@(string.IsNullOrWhiteSpace(site.PastorName) ? "Our pastor" : site.PastorName)</h2>
             @if (!string.IsNullOrWhiteSpace(site.PastorTitle))
             {
                 <p class="text-body-secondary">@site.PastorTitle</p>
             }
+            <div class="pastor-about mt-3">
+                @if (!string.IsNullOrWhiteSpace(site.PastorAbout))
+                {
+                    <partial name="_FormattedText" model="site.PastorAbout" />
+                }
+                else
+                {
+                    @if (Model.CanManageSite)
+                    {
+                        <p class="alert alert-info py-2 small">Sample text. Write your own under Manage → Site settings → About the pastor.</p>
+                    }
+                    <p>
+                        Called to ministry at a young age, our pastor has spent many years preaching and teaching God's Word,
+                        visiting the sick and homebound, and walking alongside families through every season of life.
+                    </p>
+                    <p>
+                        Our pastor believes the church should feel like home: a place where everyone is welcome, the Bible is
+                        taught plainly, and no one walks alone. Come say hello after a service. We'd love to meet you.
+                    </p>
+                }
+            </div>
+            <a class="btn btn-outline-primary mt-2" asp-page="/Visit">Plan your visit</a>
         </div>
+    </section>
+
+    <section class="mt-5" aria-labelledby="galleryHeading">
+        <h2 id="galleryHeading" class="h3 mb-3">Photo gallery</h2>
+        @if (Model.Gallery.Count == 0)
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+                @for (var i = 0; i < 4; i++)
+                {
+                    <div class="col">
+                        <figure class="card h-100 mb-0">
+                            <img class="card-img-top slot-img" src="/placeholder/@(ImageSlots.GalleryPhoto.Key).svg" width="@ImageSlots.GalleryPhoto.Width" height="@ImageSlots.GalleryPhoto.Height" alt="" loading="lazy" />
+                            <figcaption class="card-body text-body-secondary">Photo caption</figcaption>
+                        </figure>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <partial name="_GalleryCards" model="Model.Gallery.Take(4)" />
+            @if (Model.Gallery.Count > 4)
+            {
+                var more = Model.Gallery.Count - 4;
+                <div class="collapse" id="galleryMore">
+                    <div class="pt-3">
+                        <partial name="_GalleryCards" model="Model.Gallery.Skip(4)" />
+                    </div>
+                </div>
+                <button class="btn btn-outline-primary mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#galleryMore"
+                        aria-expanded="false" aria-controls="galleryMore" data-gallery-toggle
+                        data-more-label="Show @more more @(more == 1 ? "photo" : "photos")" data-less-label="Show fewer photos">
+                    Show @more more @(more == 1 ? "photo" : "photos")
+                </button>
+            }
+        }
     </section>
 </div>
