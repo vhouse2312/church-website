@@ -137,6 +137,7 @@
     <div class="card mb-3">
         <div class="card-body">
             <h2 class="h5 card-title">Links</h2>
+            <p class="text-body-secondary small">Full addresses, e.g. https://www.facebook.com/yourchurch. Each one you fill in shows as an icon in the footer.</p>
             <div class="row g-3">
                 <div class="col-12 col-md-6">
                     <label asp-for="Input.FacebookUrl" class="form-label"></label>
@@ -147,6 +148,16 @@
                     <label asp-for="Input.InstagramUrl" class="form-label"></label>
                     <input asp-for="Input.InstagramUrl" class="form-control" inputmode="url" />
                     <span asp-validation-for="Input.InstagramUrl" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.XUrl" class="form-label"></label>
+                    <input asp-for="Input.XUrl" class="form-control" inputmode="url" />
+                    <span asp-validation-for="Input.XUrl" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.TikTokUrl" class="form-label"></label>
+                    <input asp-for="Input.TikTokUrl" class="form-control" inputmode="url" />
+                    <span asp-validation-for="Input.TikTokUrl" class="text-danger small"></span>
                 </div>
                 <div class="col-12 col-md-6">
                     <label asp-for="Input.YouTubeUrl" class="form-label"></label>

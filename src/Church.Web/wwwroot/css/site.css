@@ -111,9 +111,6 @@ html {
   max-width: 320px;
 }
 
-.site-footer {
-  background: var(--bs-tertiary-bg);
-}
 
 /* ---------- Profile photos ---------- */
 
@@ -447,11 +444,6 @@ form[data-change-tracker] {
   justify-content: center;
 }
 
-.visit-callout {
-  border-left: 4px solid var(--church-primary, var(--bs-primary));
-  background: var(--bs-tertiary-bg);
-}
-
 .section-card {
   color: inherit;
   transition: box-shadow .15s ease-in-out;
@@ -466,10 +458,99 @@ form[data-change-tracker] {
   color: var(--church-primary, var(--bs-primary));
 }
 
-.footer-links li {
-  padding: .25rem 0;
-}
-
 .navbar .btn {
   white-space: nowrap;
+}
+
+/* ---- Footer ---- */
+.site-footer {
+  --footer-bg: var(--church-dark, #14213d);
+  --footer-text: rgba(255, 255, 255, .88);
+  --footer-muted: rgba(255, 255, 255, .65);
+  color: var(--footer-text);
+}
+
+.footer-invite {
+  background: var(--church-primary, var(--bs-primary));
+  color: var(--church-on-primary, #fff);
+}
+
+.footer-invite .btn {
+  min-height: 48px;
+}
+
+.footer-main {
+  background: var(--footer-bg);
+}
+
+.site-footer a:not(.btn) {
+  color: var(--footer-text);
+  text-decoration: none;
+}
+
+.site-footer a:not(.btn):hover,
+.site-footer a:not(.btn):focus-visible {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.footer-heading {
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #fff;
+  margin-bottom: 1rem;
+}
+
+.footer-brand {
+  color: #fff;
+}
+
+.footer-logo {
+  height: 56px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.footer-muted {
+  color: var(--footer-muted);
+}
+
+.footer-links li,
+.footer-times li {
+  padding: .3rem 0;
+}
+
+.footer-links a {
+  display: inline-block;
+  min-height: 32px;
+}
+
+.footer-link-strong {
+  font-weight: 600;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .35);
+  transition: background-color .15s ease-in-out, color .15s ease-in-out;
+}
+
+.site-footer a.social-link:hover,
+.site-footer a.social-link:focus-visible {
+  background: #fff;
+  color: var(--footer-bg);
+  text-decoration: none;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, .15);
+  color: var(--footer-muted);
 }

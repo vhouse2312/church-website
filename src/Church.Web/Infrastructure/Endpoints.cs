@@ -158,6 +158,7 @@ public static partial class Endpoints
               --church-primary: {{primary}};
               --church-on-primary: {{onPrimary}};
               --church-secondary: {{secondary}};
+              --church-dark: {{Darken(primary, 0.72)}};
             }
             .btn-primary {
               --bs-btn-color: {{onPrimary}};

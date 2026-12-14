@@ -239,45 +239,93 @@
         }
     </main>
 
-    <footer class="site-footer border-top mt-auto py-4">
-        <div class="container">
-            <div class="row g-4">
-                <div class="col-12 col-md-4">
-                    <h2 class="h6">@site.ChurchName</h2>
-                    <address class="mb-2">
-                        @if (!string.IsNullOrWhiteSpace(site.AddressLine1)) { @site.AddressLine1<br /> }
-                        @if (!string.IsNullOrWhiteSpace(site.AddressLine2)) { @site.AddressLine2<br /> }
-                        @if (!string.IsNullOrWhiteSpace(cityLine)) { @cityLine<br /> }
-                        @if (tel is not null) { <a href="@tel">@site.Phone</a><br /> }
-                        @if (!string.IsNullOrWhiteSpace(site.Email)) { <a href="mailto:@site.Email">@site.Email</a> }
-                    </address>
-                    <a class="btn btn-sm btn-primary" asp-area="" asp-page="/Visit">Plan your visit</a>
+    <footer class="site-footer mt-auto">
+        <div class="footer-invite">
+            <div class="container d-flex flex-column flex-md-row align-items-md-center gap-3 py-4">
+                <div class="me-md-auto">
+                    <h2 class="h4 mb-1">We'd love to see you this Sunday</h2>
+                    <p class="mb-0">@(serviceTimes.Length > 0 ? serviceTimes[0] : "Come as you are. Everyone is welcome.")</p>
                 </div>
-                @if (serviceTimes.Length > 0)
-                {
-                    <div class="col-12 col-md-4">
-                        <h2 class="h6">Service times</h2>
-                        <ul class="list-unstyled mb-0">
-                            @foreach (var line in serviceTimes)
-                            {
-                                <li>@line</li>
-                            }
-                        </ul>
-                    </div>
-                }
-                <div class="col-12 col-md-4">
-                    <h2 class="h6">Connect</h2>
-                    <ul class="list-unstyled mb-0 footer-links">
-                        <li><a asp-area="" asp-page="/Contact">Contact us</a></li>
-                        <li><a asp-area="" asp-page="/Watch">Watch online</a></li>
-                        @if (!string.IsNullOrWhiteSpace(site.FacebookUrl)) { <li><a href="@site.FacebookUrl" target="_blank" rel="noopener">Facebook</a></li> }
-                        @if (!string.IsNullOrWhiteSpace(site.InstagramUrl)) { <li><a href="@site.InstagramUrl" target="_blank" rel="noopener">Instagram</a></li> }
-                        @if (!string.IsNullOrWhiteSpace(site.YouTubeUrl)) { <li><a href="@site.YouTubeUrl" target="_blank" rel="noopener">YouTube</a></li> }
-                        <li><a asp-area="" asp-page="/Privacy">Privacy</a></li>
-                    </ul>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-light btn-lg" asp-area="" asp-page="/Visit">Plan your visit</a>
+                    <a class="btn btn-outline-light btn-lg" asp-area="" asp-page="/Contact">Contact us</a>
                 </div>
             </div>
-            <p class="small text-body-secondary mt-4 mb-0">&copy; @Clock.GetUtcNow().Year @site.ChurchName</p>
+        </div>
+        <div class="footer-main">
+            <div class="container py-5">
+                <div class="row g-4 g-lg-5">
+                    <div class="col-12 col-lg-4">
+                        @if (siteImages.Has(ImageSlots.Logo))
+                        {
+                            <img class="footer-logo mb-3" src="@siteImages.Url(ImageSlots.Logo)" width="@ImageSlots.Logo.Width" height="@ImageSlots.Logo.Height" alt="@site.ChurchName" loading="lazy" />
+                        }
+                        else
+                        {
+                            <h2 class="h5 footer-brand mb-2">@site.ChurchName</h2>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(site.Tagline))
+                        {
+                            <p class="footer-muted">@site.Tagline</p>
+                        }
+                        <address class="mb-3">
+                            @if (!string.IsNullOrWhiteSpace(site.AddressLine1)) { @site.AddressLine1<br /> }
+                            @if (!string.IsNullOrWhiteSpace(site.AddressLine2)) { @site.AddressLine2<br /> }
+                            @if (!string.IsNullOrWhiteSpace(cityLine)) { @cityLine<br /> }
+                            @if (tel is not null) { <a href="@tel">@site.Phone</a><br /> }
+                            @if (!string.IsNullOrWhiteSpace(site.Email)) { <a class="text-break" href="mailto:@site.Email">@site.Email</a> }
+                        </address>
+                        @if (SiteLinks.MapUrl(site) is { } footerMap)
+                        {
+                            <a class="footer-link-strong" href="@footerMap" target="_blank" rel="noopener">Get directions &rarr;</a>
+                        }
+                    </div>
+                    <nav class="col-6 col-lg-2" aria-label="Explore">
+                        <h2 class="footer-heading">Explore</h2>
+                        <ul class="list-unstyled footer-links mb-0">
+                            @if (aboutPages.Count > 0) { <li><a href="/about">About us</a></li> }
+                            @if (ministryPages.Count > 0) { <li><a href="/ministries">Ministries</a></li> }
+                            <li><a asp-area="" asp-page="/Events/Index">Events</a></li>
+                            <li><a asp-area="" asp-page="/News/Index">News</a></li>
+                            <li><a asp-area="" asp-page="/Watch">Watch online</a></li>
+                        </ul>
+                    </nav>
+                    <div class="col-6 col-lg-3">
+                        <h2 class="footer-heading">Service times</h2>
+                        @if (serviceTimes.Length > 0)
+                        {
+                            <ul class="list-unstyled footer-times mb-0">
+                                @foreach (var line in serviceTimes)
+                                {
+                                    <li>@line</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="footer-muted mb-0">Coming soon.</p>
+                        }
+                    </div>
+                    <div class="col-12 col-lg-3">
+                        <h2 class="footer-heading">Stay connected</h2>
+                        <partial name="_SocialLinks" model="site" />
+                        <ul class="list-unstyled footer-links mt-3 mb-0">
+                            <li><a asp-area="" asp-page="/Visit">Plan your visit</a></li>
+                            <li><a asp-area="" asp-page="/Contact">Contact us</a></li>
+                            @if (!string.IsNullOrWhiteSpace(site.GivingUrl)) { <li><a href="@site.GivingUrl" target="_blank" rel="noopener">Give online</a></li> }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="container d-flex flex-column flex-sm-row gap-2 py-3 small">
+                    <span class="me-sm-auto">&copy; @Clock.GetUtcNow().Year @site.ChurchName. All rights reserved.</span>
+                    <span class="d-flex gap-3">
+                        <a asp-area="" asp-page="/Privacy">Privacy</a>
+                        @if (!signedIn) { <a asp-area="" asp-page="/Account/Login">Member login</a> }
+                    </span>
+                </div>
+            </div>
         </div>
     </footer>
 
