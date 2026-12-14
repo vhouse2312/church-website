@@ -32,6 +32,10 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
 
     public DbSet<ScriptureVerse> ScriptureVerses => Set<ScriptureVerse>();
 
+    public DbSet<SitePage> SitePages => Set<SitePage>();
+
+    public DbSet<VisitorMessage> VisitorMessages => Set<VisitorMessage>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -87,6 +91,19 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
         {
             verse.HasIndex(v => v.RequestId).IsUnique();
             verse.HasIndex(v => v.StartDate).IsUnique();
+        });
+
+        builder.Entity<SitePage>(page =>
+        {
+            page.HasIndex(p => p.RequestId).IsUnique();
+            page.HasIndex(p => p.Slug).IsUnique();
+            page.HasIndex(p => new { p.Section, p.SortOrder });
+        });
+
+        builder.Entity<VisitorMessage>(message =>
+        {
+            message.HasIndex(m => m.RequestId).IsUnique();
+            message.HasIndex(m => new { m.HandledUtc, m.CreatedUtc });
         });
     }
 }

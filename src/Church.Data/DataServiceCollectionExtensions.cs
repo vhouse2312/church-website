@@ -23,6 +23,8 @@ public static class DataServiceCollectionExtensions
         services.AddScoped<NewsQueries>();
         services.AddScoped<EventQueries>();
         services.AddScoped<ScriptureQueries>();
+        services.AddScoped<PageQueries>();
+        services.AddScoped<MessageService>();
         services.AddScoped<AuditService>();
         services.AddScoped<SiteSettingsService>();
         services.AddScoped<UserAdminService>();
