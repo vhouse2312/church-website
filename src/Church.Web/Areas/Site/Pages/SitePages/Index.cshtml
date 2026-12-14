@@ -1,0 +1,33 @@
+@page "/Site/Pages"
+@model Church.Web.Areas.Site.Pages.SitePages.IndexModel
+@{
+    ViewData["Title"] = "Pages";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Pages</h1>
+    <a class="btn btn-primary" asp-page="Edit">New page</a>
+</div>
+<p class="text-body-secondary">
+    Pages such as About us, Our pastor or a ministry. Each page goes under a menu (About, Ministries or Connect) and is listed in the order you give it.
+</p>
+@if (Model.Pages.Count == 0)
+{
+    <p class="text-body-secondary">No pages yet. Use <strong>New page</strong> to write the first one.</p>
+}
+@foreach (var group in Model.Pages.GroupBy(p => p.Section))
+{
+    <h2 class="h5 mt-4">@PageAddress.SectionName(group.Key)@(group.Key == PageSection.Hidden ? " (not in the menu)" : " menu")</h2>
+    <div class="list-group">
+        @foreach (var item in group)
+        {
+            <a class="list-group-item list-group-item-action" asp-page="Edit" asp-route-id="@item.Id">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <span class="fw-semibold me-auto">@item.Title</span>
+                    @if (item.IsDraft) { <span class="badge text-bg-secondary">Draft</span> } else { <span class="badge text-bg-success">Live</span> }
+                    @if (item.Visibility == ContentVisibility.Members) { <span class="badge text-bg-dark">Members</span> }
+                </div>
+                <div class="small text-body-secondary text-break">@item.Url · order @item.SortOrder</div>
+            </a>
+        }
+    </div>
+}

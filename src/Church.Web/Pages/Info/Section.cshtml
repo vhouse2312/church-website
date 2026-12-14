@@ -1,0 +1,45 @@
+@page "/{section:regex(^(about|ministries|connect|About|Ministries|Connect)$)}"
+@model Church.Web.Pages.Info.SectionModel
+@{
+    var name = PageAddress.SectionName(Model.Section);
+    ViewData["Title"] = name;
+}
+<h1 class="h2 mb-3">@name</h1>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @if (Model.Section == PageSection.Connect)
+    {
+        <div class="col">
+            <a class="card h-100 section-card text-decoration-none" asp-page="/Visit">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Plan your visit</h2>
+                    <p class="card-text text-body-secondary">Service times, directions and what to expect on your first Sunday.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col">
+            <a class="card h-100 section-card text-decoration-none" asp-page="/Contact">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Contact us</h2>
+                    <p class="card-text text-body-secondary">Send a question or prayer request, or ask to talk with someone.</p>
+                </div>
+            </a>
+        </div>
+    }
+    @foreach (var item in Model.Pages)
+    {
+        <div class="col">
+            <a class="card h-100 section-card text-decoration-none" href="@item.Url">
+                <img class="card-img-top slot-img" src="@(item.ImageKey is null ? Model.Images.Url(ImageSlots.Card) : ContentImages.Url(item.ImageKey))"
+                     width="@ImageSlots.Card.Width" height="@ImageSlots.Card.Height" alt="@(item.ImageKey is null ? "" : item.ImageAlt ?? "")" loading="lazy" />
+                <div class="card-body">
+                    <h2 class="h5 card-title">@item.Title</h2>
+                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                    {
+                        <p class="card-text text-body-secondary">@item.Description</p>
+                    }
+                </div>
+            </a>
+        </div>
+    }
+</div>
+<partial name="_VisitCallout" />

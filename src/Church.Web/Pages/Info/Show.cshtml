@@ -1,0 +1,42 @@
+@page "/{section:regex(^(about|ministries|connect|info|About|Ministries|Connect|Info)$)}/{slug}"
+@model Church.Web.Pages.Info.ShowModel
+@{
+    var item = Model.Item;
+    ViewData["Title"] = item.Title;
+    ViewData["Description"] = item.Description ?? TextFormatter.Excerpt(item.Body, 200);
+    if (item.ImageKey is not null)
+    {
+        ViewData["ShareImage"] = ContentImages.Url(item.ImageKey);
+    }
+}
+@if (item.Section != PageSection.Hidden)
+{
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/@PageAddress.SectionPath(item.Section)">@PageAddress.SectionName(item.Section)</a></li>
+            <li class="breadcrumb-item active text-truncate" aria-current="page">@item.Title</li>
+        </ol>
+    </nav>
+}
+@if (Model.PreviewNote is not null)
+{
+    <div class="alert alert-info" role="status">@Model.PreviewNote</div>
+}
+<article class="article">
+    <header class="mb-3">
+        <h1 class="h2">@item.Title</h1>
+        @if (item.Visibility == ContentVisibility.Members) { <span class="badge text-bg-dark">Members only</span> }
+        @if (Model.CanEdit)
+        {
+            <div><a class="btn btn-sm btn-outline-primary mt-2" asp-area="Site" asp-page="/SitePages/Edit" asp-route-id="@item.Id">Edit</a></div>
+        }
+    </header>
+    @if (item.ImageKey is not null)
+    {
+        <img class="slot-img rounded mb-3" src="@ContentImages.Url(item.ImageKey)" width="@ImageSlots.Card.Width" height="@ImageSlots.Card.Height" alt="@(item.ImageAlt ?? "")" />
+    }
+    <div class="article-body">
+        <partial name="_FormattedText" model="item.Body" />
+    </div>
+</article>
+<partial name="_VisitCallout" />

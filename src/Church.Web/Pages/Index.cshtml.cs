@@ -1,4 +1,6 @@
 using Church.Core;
+using Church.Core.Content;
+using Church.Core.Imaging;
 using Church.Core.Entities;
 using Church.Data.Services;
 using Church.Web.Infrastructure;
@@ -22,6 +24,11 @@ public class IndexModel(
 
     public string? MapUrl { get; private set; }
 
+    public string? TelUrl { get; private set; }
+
+    /// <summary>schema.org Church data for search engines (already JSON-escaped for a script block).</summary>
+    public string StructuredData { get; private set; } = "{}";
+
     public SlotImageMap Images { get; private set; } = new(new Dictionary<string, SiteImageInfo>());
 
     public TimeZoneInfo Zone { get; private set; } = TimeZoneInfo.Utc;
@@ -41,8 +48,9 @@ public class IndexModel(
         Zone = ChurchTime.Resolve(Site.TimeZoneId);
         Today = ChurchTime.Today(clock, Zone);
         ServiceTimes = (Site.ServiceTimes ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var address = string.Join(", ", new[] { Site.AddressLine1, Site.City, Site.State, Site.PostalCode }.Where(s => !string.IsNullOrWhiteSpace(s)));
-        MapUrl = address.Length == 0 ? null : $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(address)}";
+        MapUrl = SiteLinks.MapUrl(Site);
+        TelUrl = SiteLinks.TelUrl(Site);
+        StructuredData = BuildStructuredData();
 
         var viewer = await authorization.ViewerAsync(User);
         if (Site.ShowScriptureOnHome)
@@ -63,6 +71,17 @@ public class IndexModel(
         {
             News = await news.LatestAsync(viewer.IsMember, 3, cancellationToken);
         }
+    }
+
+    private string BuildStructuredData()
+    {
+        var baseUrl = Endpoints.BaseUrl(HttpContext);
+        string? Absolute(ImageSlot slot) => Images.Has(slot) ? baseUrl + Images.Url(slot) : null;
+        var sameAs = new[] { Site.FacebookUrl, Site.InstagramUrl, Site.YouTubeUrl }.Where(u => !string.IsNullOrWhiteSpace(u)).Select(u => u!.Trim()).ToList();
+        return SeoMarkup.ChurchJsonLd(new ChurchFacts(
+            Site.ChurchName, baseUrl + "/", Site.SeoDescription ?? Site.Tagline, Site.Phone, Site.Email,
+            Site.AddressLine1, Site.City, Site.State, Site.PostalCode,
+            Absolute(ImageSlots.Logo), Absolute(ImageSlots.SocialShare), sameAs));
     }
 
     public string WhenLabel(EventOccurrence o)

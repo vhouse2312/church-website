@@ -1,0 +1,110 @@
+@page "/visit"
+@model VisitModel
+@{
+    var site = Model.Site;
+    ViewData["Title"] = "Plan your visit";
+    ViewData["Description"] = $"Service times, directions and what to expect when you visit {site.ChurchName}.";
+    var tel = SiteLinks.TelUrl(site);
+}
+<h1 class="h2">Plan your visit</h1>
+<p class="lead">We'd love to meet you. Here's everything you need for your first visit.</p>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <section class="card mb-4" aria-labelledby="expectHeading">
+            <div class="card-body">
+                <h2 id="expectHeading" class="h5">What to expect</h2>
+                @if (!string.IsNullOrWhiteSpace(site.VisitIntro))
+                {
+                    <partial name="_FormattedText" model="site.VisitIntro" />
+                }
+                else
+                {
+                    <p class="mb-0">Come as you are. Someone will greet you at the door and help you find a seat, and you're welcome to just watch and listen.</p>
+                }
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="formHeading">
+            <div class="card-body">
+                <h2 id="formHeading" class="h5">Let us know you're coming</h2>
+                @if (Model.Sent)
+                {
+                    <div class="alert alert-success mb-0" role="status">
+                        <strong>Thank you!</strong> We look forward to seeing you. Someone from the church may reach out to welcome you.
+                    </div>
+                }
+                else
+                {
+                    <p class="text-body-secondary">Optional, but it helps us welcome you. We'll only use your details to contact you about your visit.</p>
+                    <form method="post" novalidate>
+                        <partial name="_ErrorSummary" />
+                        <input type="hidden" asp-for="RequestId" />
+                        <partial name="_VisitorContactFields" for="Input" />
+                        <div class="row g-3 mt-0">
+                            <div class="col-12 col-sm-7">
+                                <label asp-for="Input.VisitDate" class="form-label"></label>
+                                <input asp-for="Input.VisitDate" type="date" class="form-control" />
+                                <span asp-validation-for="Input.VisitDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12 col-sm-5">
+                                <label asp-for="Input.PartySize" class="form-label"></label>
+                                <input asp-for="Input.PartySize" class="form-control" inputmode="numeric" />
+                                <span asp-validation-for="Input.PartySize" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Input.Message" class="form-label"></label>
+                                <textarea asp-for="Input.Message" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="Input.Message" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg mt-3 w-100 w-sm-auto">Send</button>
+                    </form>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <section class="card mb-4" aria-labelledby="timesHeading">
+            <div class="card-body">
+                <h2 id="timesHeading" class="h5">Service times</h2>
+                @if (Model.ServiceTimes.Count > 0)
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var line in Model.ServiceTimes)
+                        {
+                            <li class="py-1">@line</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-body-secondary mb-0">Service times will be posted soon.</p>
+                }
+            </div>
+        </section>
+        @if (Model.MapUrl is not null || tel is not null)
+        {
+            <section class="card" aria-labelledby="whereHeading">
+                <div class="card-body">
+                    <h2 id="whereHeading" class="h5">Where we are</h2>
+                    @if (SiteLinks.FullAddress(site) is { } address)
+                    {
+                        <address class="mb-3">@address</address>
+                    }
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (Model.MapUrl is not null)
+                        {
+                            <a class="btn btn-primary" href="@Model.MapUrl" target="_blank" rel="noopener">Get directions</a>
+                        }
+                        @if (tel is not null)
+                        {
+                            <a class="btn btn-outline-primary" href="@tel">Call @site.Phone</a>
+                        }
+                    </div>
+                </div>
+            </section>
+        }
+    </div>
+</div>

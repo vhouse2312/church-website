@@ -1,0 +1,53 @@
+@page "/contact"
+@model ContactModel
+@{
+    var site = Model.Site;
+    ViewData["Title"] = "Contact us";
+    ViewData["Description"] = $"Get in touch with {site.ChurchName}: send a question or prayer request, call, or get directions.";
+    var tel = SiteLinks.TelUrl(site);
+    var map = SiteLinks.MapUrl(site);
+}
+<h1 class="h2">Contact us</h1>
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        @if (Model.Sent)
+        {
+            <div class="alert alert-success" role="status">
+                <strong>Thank you!</strong> Your message was sent. Someone from the church will get back to you.
+            </div>
+            <a class="btn btn-outline-primary" asp-page="/Index">Back to the home page</a>
+        }
+        else
+        {
+            <p class="text-body-secondary">Questions, prayer requests, or want someone to call you? Send us a note.</p>
+            <form method="post" novalidate>
+                <partial name="_ErrorSummary" />
+                <input type="hidden" asp-for="RequestId" />
+                <partial name="_VisitorContactFields" for="Input" />
+                <div class="mt-3">
+                    <label asp-for="Input.Message" class="form-label"></label>
+                    <textarea asp-for="Input.Message" class="form-control" rows="6"></textarea>
+                    <span asp-validation-for="Input.Message" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg mt-3 w-100 w-sm-auto">Send message</button>
+            </form>
+        }
+    </div>
+    <div class="col-12 col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">@site.ChurchName</h2>
+                @if (SiteLinks.FullAddress(site) is { } address)
+                {
+                    <address class="mb-3">@address</address>
+                }
+                <div class="d-grid gap-2">
+                    @if (tel is not null) { <a class="btn btn-outline-primary" href="@tel">Call @site.Phone</a> }
+                    @if (!string.IsNullOrWhiteSpace(site.Email)) { <a class="btn btn-outline-primary text-break" href="mailto:@site.Email">Email @site.Email</a> }
+                    @if (map is not null) { <a class="btn btn-outline-primary" href="@map" target="_blank" rel="noopener">Get directions</a> }
+                    <a class="btn btn-primary" asp-page="/Visit">Plan your visit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

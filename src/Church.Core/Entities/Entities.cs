@@ -151,6 +151,14 @@ public class SiteSettings : IAuditable
 
     public bool ShowNewsOnHome { get; set; } = true;
 
+    /// <summary>"What to expect" text on the Plan your visit page.</summary>
+    [MaxLength(3000)]
+    public string? VisitIntro { get; set; }
+
+    /// <summary>Default description for search engines and link previews (falls back to the tagline).</summary>
+    [MaxLength(300)]
+    public string? SeoDescription { get; set; }
+
     public DateTime? UpdatedUtc { get; set; }
 
     [MaxLength(450)]

@@ -86,6 +86,9 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SecurePolicy = cookieSecurity;
 });
 
+// Lower-case addresses everywhere: one spelling per page for search engines.
+builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
+
 builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizeFolder("/Account/Manage");

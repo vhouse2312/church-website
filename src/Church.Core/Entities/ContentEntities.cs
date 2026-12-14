@@ -168,3 +168,98 @@ public class SiteImage : IAuditable
     [Timestamp]
     public byte[] RowVersion { get; set; } = [];
 }
+
+/// <summary>Where a page appears in the main menu. The value also decides its web address.</summary>
+public enum PageSection
+{
+    [Display(Name = "About (menu)")]
+    About = 0,
+
+    [Display(Name = "Ministries (menu)")]
+    Ministries = 1,
+
+    [Display(Name = "Connect (menu)")]
+    Connect = 2,
+
+    [Display(Name = "Not in the menu (link to it yourself)")]
+    Hidden = 3,
+}
+
+/// <summary>A page written by leaders (about us, our pastor, a ministry...).</summary>
+public class SitePage : EditableContent, IHasCardImage
+{
+    /// <summary>Lower-case words joined by hyphens; unique across all pages.</summary>
+    [MaxLength(80)]
+    public string Slug { get; set; } = "";
+
+    [MaxLength(150)]
+    public string Title { get; set; } = "";
+
+    /// <summary>One or two sentences for search engines, link previews and section cards.</summary>
+    [MaxLength(300)]
+    public string? Description { get; set; }
+
+    [MaxLength(30000)]
+    public string Body { get; set; } = "";
+
+    public PageSection Section { get; set; }
+
+    /// <summary>Lower numbers come first in the menu.</summary>
+    public int SortOrder { get; set; }
+
+    public bool IsDraft { get; set; } = true;
+
+    public ContentVisibility Visibility { get; set; }
+
+    [MaxLength(32)]
+    public string? ImageKey { get; set; }
+
+    [MaxLength(200)]
+    public string? ImageAlt { get; set; }
+}
+
+public enum MessageKind
+{
+    [Display(Name = "Contact")]
+    Contact = 0,
+
+    [Display(Name = "Planning a visit")]
+    PlanVisit = 1,
+}
+
+/// <summary>A message sent from the public contact or plan-a-visit form; read by leaders in the inbox.</summary>
+public class VisitorMessage
+{
+    public int Id { get; set; }
+
+    public MessageKind Kind { get; set; }
+
+    [MaxLength(100)]
+    public string Name { get; set; } = "";
+
+    [MaxLength(256)]
+    public string? Email { get; set; }
+
+    [MaxLength(30)]
+    public string? Phone { get; set; }
+
+    [MaxLength(4000)]
+    public string? Message { get; set; }
+
+    /// <summary>Plan-a-visit only: the Sunday (or other date) they expect to come.</summary>
+    public DateOnly? VisitDate { get; set; }
+
+    public int? PartySize { get; set; }
+
+    public DateTime CreatedUtc { get; set; }
+
+    public DateTime? HandledUtc { get; set; }
+
+    [MaxLength(120)]
+    public string? HandledByName { get; set; }
+
+    public Guid RequestId { get; set; }
+
+    [Timestamp]
+    public byte[] RowVersion { get; set; } = [];
+}

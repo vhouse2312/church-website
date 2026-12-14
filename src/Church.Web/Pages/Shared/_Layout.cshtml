@@ -1,6 +1,8 @@
 ﻿@using Microsoft.AspNetCore.Authorization
 @inject Church.Data.Services.SiteSettingsService SiteSettingsService
 @inject Church.Data.Services.SiteImageService SiteImageService
+@inject Church.Data.Services.PageQueries PageQueries
+@inject Church.Data.Services.MessageService MessageService
 @inject IAuthorizationService Authorization
 @inject TimeProvider Clock
 @{
@@ -12,9 +14,25 @@
     var canContent = await Can(Permissions.ManageContent);
     var canUsers = await Can(Permissions.ManageUsers);
     var canAudit = await Can(Permissions.ViewAuditLog);
+    var isMember = await Can(Permissions.ViewMembersArea);
+    var canManage = canSite || canContent || canUsers || canAudit;
+    var newMessages = canContent ? await MessageService.UnhandledCountAsync(Context.RequestAborted) : 0;
+    var menuPages = await PageQueries.PublishedAsync(isMember || canSite, Context.RequestAborted);
+    var aboutPages = menuPages.Where(p => p.Section == PageSection.About).ToList();
+    var ministryPages = menuPages.Where(p => p.Section == PageSection.Ministries).ToList();
+    var connectPages = menuPages.Where(p => p.Section == PageSection.Connect).ToList();
+
     var title = ViewData["Title"] as string;
+    var fullTitle = string.IsNullOrEmpty(title) ? (string.IsNullOrWhiteSpace(site.Tagline) ? site.ChurchName : $"{site.ChurchName} — {site.Tagline}") : $"{title} — {site.ChurchName}";
+    var description = ViewData["Description"] as string ?? site.SeoDescription ?? site.Tagline;
+    var baseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var canonical = baseUrl + (Context.Request.Path.Value ?? "/").ToLowerInvariant();
+    var shareImage = ViewData["ShareImage"] as string ?? (siteImages.Has(ImageSlots.SocialShare) ? siteImages.Url(ImageSlots.SocialShare) : null);
+    var noIndex = ViewData["NoIndex"] is true || Context.Request.RouteValues["area"] is string { Length: > 0 } || Context.Request.Path.StartsWithSegments("/Account");
+
     var serviceTimes = (site.ServiceTimes ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     var cityLine = string.Join(" ", new[] { string.Join(", ", new[] { site.City, site.State }.Where(s => !string.IsNullOrWhiteSpace(s))), site.PostalCode }.Where(s => !string.IsNullOrWhiteSpace(s)));
+    var tel = SiteLinks.TelUrl(site);
     var status = TempData["StatusMessage"] as string;
     var error = TempData["ErrorMessage"] as string;
 }
@@ -23,97 +41,146 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@(string.IsNullOrEmpty(title) ? site.ChurchName : $"{title} — {site.ChurchName}")</title>
-    @if (!string.IsNullOrWhiteSpace(site.Tagline))
+    <title>@fullTitle</title>
+    @if (!string.IsNullOrWhiteSpace(description))
     {
-        <meta name="description" content="@site.Tagline" />
+        <meta name="description" content="@description" />
+        <meta property="og:description" content="@description" />
     }
+    @if (noIndex)
+    {
+        <meta name="robots" content="noindex" />
+    }
+    else
+    {
+        <link rel="canonical" href="@canonical" />
+    }
+    <meta name="theme-color" content="@site.PrimaryColor" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="/site-theme.css?v=@(site.UpdatedUtc?.Ticks ?? 0)" />
     @if (siteImages.Has(ImageSlots.AppIcon))
     {
         <link rel="icon" type="image/webp" href="@siteImages.Url(ImageSlots.AppIcon)" />
+        <link rel="apple-touch-icon" href="@siteImages.Url(ImageSlots.AppIcon)" />
     }
+    <meta property="og:type" content="@(ViewData["OgType"] as string ?? "website")" />
     <meta property="og:title" content="@(string.IsNullOrEmpty(title) ? site.ChurchName : title)" />
     <meta property="og:site_name" content="@site.ChurchName" />
-    @if (siteImages.Has(ImageSlots.SocialShare))
+    <meta property="og:url" content="@canonical" />
+    @if (shareImage is not null)
     {
-        <meta property="og:image" content="@($"{Context.Request.Scheme}://{Context.Request.Host}{siteImages.Url(ImageSlots.SocialShare)}")" />
+        <meta property="og:image" content="@(baseUrl + shareImage)" />
+        <meta name="twitter:card" content="summary_large_image" />
     }
+    @await RenderSectionAsync("Head", required: false)
 </head>
 <body class="d-flex flex-column min-vh-100">
     <a class="visually-hidden-focusable skip-link" href="#main">Skip to main content</a>
-    <header>
-        <nav class="navbar navbar-expand-lg bg-body border-bottom" aria-label="Main">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-xl bg-body border-bottom" aria-label="Main">
             <div class="container">
                 @if (siteImages.Has(ImageSlots.Logo))
                 {
-                    <a class="navbar-brand" asp-area="" asp-page="/Index"><img class="brand-logo" src="@siteImages.Url(ImageSlots.Logo)" width="@ImageSlots.Logo.Width" height="@ImageSlots.Logo.Height" alt="@site.ChurchName" /></a>
+                    <a class="navbar-brand" asp-area="" asp-page="/Index"><img class="brand-logo" src="@siteImages.Url(ImageSlots.Logo)" width="@ImageSlots.Logo.Width" height="@ImageSlots.Logo.Height" alt="@site.ChurchName — home" /></a>
                 }
                 else
                 {
-                    <a class="navbar-brand fw-semibold text-wrap" asp-area="" asp-page="/Index">@site.ChurchName</a>
+                    <a class="navbar-brand fw-semibold text-wrap brand-text" asp-area="" asp-page="/Index">@site.ChurchName</a>
                 }
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                <div class="d-flex align-items-center gap-2 d-xl-none">
+                    @if (tel is not null)
+                    {
+                        <a class="btn btn-outline-primary btn-icon" href="@tel" aria-label="Call @site.Phone">Call</a>
+                    }
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                            aria-controls="mainNav" aria-expanded="false" aria-label="Menu">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Index">Home</a></li>
+                        @if (aboutPages.Count > 0)
+                        {
+                            <partial name="_MenuGroup" model="@(new MenuGroup("About", "/about", aboutPages))" />
+                        }
+                        @if (ministryPages.Count > 0)
+                        {
+                            <partial name="_MenuGroup" model="@(new MenuGroup("Ministries", "/ministries", ministryPages))" />
+                        }
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Events/Index">Events</a></li>
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/News/Index">News</a></li>
-                        @if (canContent)
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Watch">Watch</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Connect</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-area="" asp-page="/Visit">Plan your visit</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-page="/Contact">Contact us</a></li>
+                                @foreach (var item in connectPages)
+                                {
+                                    <li><a class="dropdown-item" href="@item.Url">@item.Title</a></li>
+                                }
+                            </ul>
+                        </li>
+                        @if (canManage)
                         {
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Content</a>
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Manage
+                                    @if (newMessages > 0) { <span class="badge rounded-pill text-bg-danger">@newMessages<span class="visually-hidden">@(newMessages == 1 ? " new message" : " new messages")</span></span> }
+                                </a>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" asp-area="Content" asp-page="/News/Index">News</a></li>
-                                    <li><a class="dropdown-item" asp-area="Content" asp-page="/Events/Index">Events</a></li>
-                                    <li><a class="dropdown-item" asp-area="Content" asp-page="/Scripture/Index">Scripture</a></li>
-                                </ul>
-                            </li>
-                        }
-                        @if (canSite)
-                        {
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Site</a>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" asp-area="Site" asp-page="/Settings/Index">Site settings</a></li>
-                                    <li><a class="dropdown-item" asp-area="Site" asp-page="/Images/Index">Images</a></li>
-                                    <li><a class="dropdown-item" asp-area="Site" asp-page="/ImageSizes/Index">Image sizes</a></li>
-                                </ul>
-                            </li>
-                        }
-                        @if (canUsers || canAudit)
-                        {
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
-                                <ul class="dropdown-menu">
-                                    @if (canUsers)
+                                    @if (canContent)
                                     {
-                                        <li><a class="dropdown-item" asp-area="Admin" asp-page="/Approvals/Index">Approval queue</a></li>
-                                        <li><a class="dropdown-item" asp-area="Admin" asp-page="/Users/Index">Users</a></li>
+                                        <li><h3 class="dropdown-header">Content</h3></li>
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center gap-2" asp-area="Content" asp-page="/Messages/Index">
+                                                Messages
+                                                @if (newMessages > 0) { <span class="badge rounded-pill text-bg-danger ms-auto">@newMessages</span> }
+                                            </a>
+                                        </li>
+                                        <li><a class="dropdown-item" asp-area="Content" asp-page="/News/Index">News</a></li>
+                                        <li><a class="dropdown-item" asp-area="Content" asp-page="/Events/Index">Events</a></li>
+                                        <li><a class="dropdown-item" asp-area="Content" asp-page="/Scripture/Index">Scripture</a></li>
                                     }
-                                    @if (canAudit)
+                                    @if (canSite)
                                     {
-                                        <li><a class="dropdown-item" asp-area="Admin" asp-page="/Audit/Index">Audit log</a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><h3 class="dropdown-header">Site</h3></li>
+                                        <li><a class="dropdown-item" asp-area="Site" asp-page="/SitePages/Index">Pages</a></li>
+                                        <li><a class="dropdown-item" asp-area="Site" asp-page="/Images/Index">Images</a></li>
+                                        <li><a class="dropdown-item" asp-area="Site" asp-page="/Settings/Index">Site settings</a></li>
+                                        <li><a class="dropdown-item" asp-area="Site" asp-page="/ImageSizes/Index">Image sizes</a></li>
+                                    }
+                                    @if (canUsers || canAudit)
+                                    {
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><h3 class="dropdown-header">People</h3></li>
+                                        @if (canUsers)
+                                        {
+                                            <li><a class="dropdown-item" asp-area="Admin" asp-page="/Approvals/Index">Approval queue</a></li>
+                                            <li><a class="dropdown-item" asp-area="Admin" asp-page="/Users/Index">Users</a></li>
+                                        }
+                                        @if (canAudit)
+                                        {
+                                            <li><a class="dropdown-item" asp-area="Admin" asp-page="/Audit/Index">Audit log</a></li>
+                                        }
                                     }
                                 </ul>
                             </li>
                         }
                     </ul>
-                    <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                    <ul class="navbar-nav align-items-xl-center gap-xl-2">
+                        <li class="nav-item my-2 my-xl-0"><a class="btn btn-primary" asp-area="" asp-page="/Visit">Plan your visit</a></li>
                         @if (!string.IsNullOrWhiteSpace(site.GivingUrl))
                         {
-                            <li class="nav-item my-2 my-lg-0"><a class="btn btn-primary" href="@site.GivingUrl" target="_blank" rel="noopener">Give</a></li>
+                            <li class="nav-item mb-2 mb-xl-0"><a class="btn btn-outline-primary" href="@site.GivingUrl" target="_blank" rel="noopener">Give</a></li>
                         }
                         @if (signedIn)
                         {
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">@User.DisplayName()</a>
-                                <ul class="dropdown-menu dropdown-menu-lg-end">
+                                <ul class="dropdown-menu dropdown-menu-xl-end">
                                     <li><a class="dropdown-item" asp-area="" asp-page="/Account/Manage/Index">Profile</a></li>
                                     <li><a class="dropdown-item" asp-area="" asp-page="/Account/Manage/ChangePassword">Password</a></li>
                                     <li><a class="dropdown-item" asp-area="" asp-page="/Account/Manage/TwoFactor">Two-factor authentication</a></li>
@@ -177,13 +244,14 @@
             <div class="row g-4">
                 <div class="col-12 col-md-4">
                     <h2 class="h6">@site.ChurchName</h2>
-                    <address class="mb-0">
+                    <address class="mb-2">
                         @if (!string.IsNullOrWhiteSpace(site.AddressLine1)) { @site.AddressLine1<br /> }
                         @if (!string.IsNullOrWhiteSpace(site.AddressLine2)) { @site.AddressLine2<br /> }
                         @if (!string.IsNullOrWhiteSpace(cityLine)) { @cityLine<br /> }
-                        @if (!string.IsNullOrWhiteSpace(site.Phone)) { <a href="tel:@site.Phone">@site.Phone</a><br /> }
+                        @if (tel is not null) { <a href="@tel">@site.Phone</a><br /> }
                         @if (!string.IsNullOrWhiteSpace(site.Email)) { <a href="mailto:@site.Email">@site.Email</a> }
                     </address>
+                    <a class="btn btn-sm btn-primary" asp-area="" asp-page="/Visit">Plan your visit</a>
                 </div>
                 @if (serviceTimes.Length > 0)
                 {
@@ -199,7 +267,9 @@
                 }
                 <div class="col-12 col-md-4">
                     <h2 class="h6">Connect</h2>
-                    <ul class="list-unstyled mb-0">
+                    <ul class="list-unstyled mb-0 footer-links">
+                        <li><a asp-area="" asp-page="/Contact">Contact us</a></li>
+                        <li><a asp-area="" asp-page="/Watch">Watch online</a></li>
                         @if (!string.IsNullOrWhiteSpace(site.FacebookUrl)) { <li><a href="@site.FacebookUrl" target="_blank" rel="noopener">Facebook</a></li> }
                         @if (!string.IsNullOrWhiteSpace(site.InstagramUrl)) { <li><a href="@site.InstagramUrl" target="_blank" rel="noopener">Instagram</a></li> }
                         @if (!string.IsNullOrWhiteSpace(site.YouTubeUrl)) { <li><a href="@site.YouTubeUrl" target="_blank" rel="noopener">YouTube</a></li> }

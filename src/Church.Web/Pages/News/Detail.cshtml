@@ -3,6 +3,10 @@
 @{
     var post = Model.Post;
     ViewData["Title"] = post.Title;
+    ViewData["Description"] = post.Summary ?? TextFormatter.Excerpt(post.Body, 200);
+    ViewData["OgType"] = "article";
+    if (post.ImageKey is not null) { ViewData["ShareImage"] = ContentImages.Url(post.ImageKey); }
+    if (post.Visibility == ContentVisibility.Members) { ViewData["NoIndex"] = true; }
 }
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">

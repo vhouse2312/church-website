@@ -1,0 +1,51 @@
+@page "{id:int}"
+@model Church.Web.Areas.Content.Pages.Messages.DetailModel
+@{
+    var m = Model.Message;
+    ViewData["Title"] = $"Message from {m.Name}";
+    var tel = string.IsNullOrWhiteSpace(m.Phone) ? null : "tel:" + new string(m.Phone.Where(c => char.IsDigit(c) || c == '+').ToArray());
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Messages</a></li>
+        <li class="breadcrumb-item active text-truncate" aria-current="page">@m.Name</li>
+    </ol>
+</nav>
+<h1 class="h3">@m.Name</h1>
+<p class="text-body-secondary">
+    @(m.Kind == MessageKind.PlanVisit ? "Plan your visit form" : "Contact form") · sent @ChurchTime.Format(m.CreatedUtc, Model.Zone)
+</p>
+<dl class="row">
+    @if (m.Email is not null)
+    {
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9 text-break"><a href="mailto:@m.Email">@m.Email</a></dd>
+    }
+    @if (tel is not null)
+    {
+        <dt class="col-sm-3">Phone</dt>
+        <dd class="col-sm-9"><a href="@tel">@m.Phone</a></dd>
+    }
+    @if (m.VisitDate is { } date)
+    {
+        <dt class="col-sm-3">Planning to visit</dt>
+        <dd class="col-sm-9">@date.ToString("dddd, MMMM d, yyyy", ChurchTime.Culture)@(m.PartySize is { } n ? $" · {n} {(n == 1 ? "person" : "people")}" : "")</dd>
+    }
+</dl>
+@if (m.Message is not null)
+{
+    <div class="card mb-3"><div class="card-body text-break"><partial name="_FormattedText" model="m.Message" /></div></div>
+}
+@if (m.HandledUtc is { } handled)
+{
+    <p class="text-body-secondary">Marked done by @(m.HandledByName ?? "someone") on @ChurchTime.Format(handled, Model.Zone).</p>
+}
+<div class="d-flex flex-wrap gap-2">
+    <form method="post" asp-page-handler="Handled" asp-route-id="@m.Id">
+        <input type="hidden" name="handled" value="@(m.HandledUtc is null ? "true" : "false")" />
+        <button type="submit" class="btn @(m.HandledUtc is null ? "btn-success" : "btn-outline-secondary")">@(m.HandledUtc is null ? "Mark as done" : "Move back to follow up")</button>
+    </form>
+    <form method="post" asp-page-handler="Delete" asp-route-id="@m.Id">
+        <button type="submit" class="btn btn-outline-danger" data-confirm="Delete this message? This can't be undone.">Delete</button>
+    </form>
+</div>

@@ -69,7 +69,44 @@ public static partial class Endpoints
             return Results.Text(PlaceholderSvg.Render(slot), "image/svg+xml");
         });
 
-        app.MapGet("/site-theme.css", async (SiteSettingsService settings, HttpContext context, CancellationToken ct) =>
+        // Search engines: what to skip, and every public page worth indexing.
+        app.MapGet("/robots.txt", (HttpContext context) =>
+        {
+            context.Response.Headers.CacheControl = "public, max-age=86400";
+            return Results.Text(SeoMarkup.RobotsTxt($"{BaseUrl(context)}/sitemap.xml"), "text/plain");
+        });
+
+        app.MapGet("/sitemap.xml", async (HttpContext context, PageQueries pages, NewsQueries news, CancellationToken ct) =>
+        {
+            var baseUrl = BaseUrl(context);
+            var entries = new List<SitemapEntry>
+            {
+                new($"{baseUrl}/"),
+                new($"{baseUrl}/visit"),
+                new($"{baseUrl}/events"),
+                new($"{baseUrl}/news"),
+                new($"{baseUrl}/watch"),
+                new($"{baseUrl}/contact"),
+                new($"{baseUrl}/connect"),
+            };
+            var pageList = await pages.SitemapAsync(ct);
+            foreach (var section in new[] { PageSection.About, PageSection.Ministries })
+            {
+                var prefix = $"/{PageAddress.SectionPath(section)}/";
+                if (pageList.Any(p => p.Url.StartsWith(prefix, StringComparison.Ordinal)))
+                {
+                    entries.Add(new($"{baseUrl}{prefix.TrimEnd('/')}"));
+                }
+            }
+
+            entries.AddRange(pageList.Select(p => new SitemapEntry(baseUrl + p.Url, p.UpdatedUtc)));
+            var posts = await news.PublishedAsync(includeMembers: false, 1, 100, ct);
+            entries.AddRange(posts.Items.Select(p => new SitemapEntry($"{baseUrl}/news/{p.Id}/{FileName(p.Title)}", p.PublishUtc)));
+            context.Response.Headers.CacheControl = "public, max-age=3600";
+            return Results.Text(SeoMarkup.Sitemap(entries), "application/xml");
+        });
+
+        app.MapGet("/site-theme.css",async (SiteSettingsService settings, HttpContext context, CancellationToken ct) =>
         {
             var site = await settings.GetAsync(ct);
             context.Response.Headers.CacheControl = "public, max-age=300";
@@ -163,6 +200,8 @@ public static partial class Endpoints
     public static partial Regex HexColor();
 
     /// <summary>A safe download name from a title, e.g. "Bible Study" → "bible-study".</summary>
+    public static string BaseUrl(HttpContext context) => $"{context.Request.Scheme}://{context.Request.Host}";
+
     public static string FileName(string title)
     {
         var slug = NotFileSafe().Replace(title.ToLowerInvariant(), "-").Trim('-');

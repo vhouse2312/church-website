@@ -3,6 +3,9 @@
 @{
     var ev = Model.Event;
     ViewData["Title"] = ev.Title;
+    ViewData["Description"] = string.IsNullOrWhiteSpace(ev.Description) ? $"{ev.Title}: {Model.WhenLabel}" : TextFormatter.Excerpt(ev.Description, 200);
+    if (ev.ImageKey is not null) { ViewData["ShareImage"] = ContentImages.Url(ev.ImageKey); }
+    if (ev.Visibility == ContentVisibility.Members) { ViewData["NoIndex"] = true; }
 }
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">

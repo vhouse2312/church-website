@@ -29,11 +29,12 @@ public static class ImageSlots
     public static readonly ImageSlot SermonSeries = new("sermon-series", "Sermon series art", 1280, 720, "Sermon series pages.", SiteWide: false);
     public static readonly ImageSlot SocialShare = new("social-share", "Social share", 1200, 630, "Preview image when a link is shared.");
     public static readonly ImageSlot AppIcon = new("app-icon", "App icon", 512, 512, "Home-screen icon and favicon source.", ImageFit.Contain);
+    public static readonly ImageSlot Video = new("video", "Video (YouTube)", 1280, 720, "Watch page and home page, until the YouTube feed is connected.", SiteWide: false);
 
     public static readonly IReadOnlyList<ImageSlot> All =
     [
         HomeHeroDesktop, HomeHeroPhone, Logo, PastorPortrait, StaffPhoto,
-        ProfilePhoto, Card, SermonSeries, SocialShare, AppIcon,
+        ProfilePhoto, Card, SermonSeries, SocialShare, AppIcon, Video,
     ];
 
     public static ImageSlot? Find(string key) =>
