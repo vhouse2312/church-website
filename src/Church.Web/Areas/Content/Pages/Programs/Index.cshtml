@@ -1,0 +1,32 @@
+@page
+@model Church.Web.Areas.Content.Pages.Programs.IndexModel
+@{
+    ViewData["Title"] = "Weekly programs";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Weekly programs</h1>
+    <a class="btn btn-outline-primary" href="/program">View public page</a>
+    <a class="btn btn-primary" asp-page="Edit">New program</a>
+</div>
+<p class="text-body-secondary">The public program page shows the next published program; after that day it shows the most recent one. Older programs stay in the archive.</p>
+
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">No programs yet. Add this Sunday's program: type it, upload the paper copy as a PDF, or both.</p>
+}
+<div class="list-group mb-3">
+    @foreach (var item in Model.Result.Items)
+    {
+        <a class="list-group-item list-group-item-action" asp-page="Edit" asp-route-id="@item.Id">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-semibold me-auto">@ChurchTime.FormatLongDate(item.ServiceDate), @item.ServiceDate.Year</span>
+                @if (item.IsDraft) { <span class="badge text-bg-warning">Draft</span> }
+                else if (item.ServiceDate >= Model.Today) { <span class="badge text-bg-success">Published</span> }
+                @if (item.HasText) { <span class="badge text-bg-light border">Typed</span> }
+                @if (item.HasPdf) { <span class="badge text-bg-light border">PDF</span> }
+            </div>
+            <div class="small text-body-secondary">@item.Title@(item.Theme is null ? "" : $" — {item.Theme}")</div>
+        </a>
+    }
+</div>
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages))" />

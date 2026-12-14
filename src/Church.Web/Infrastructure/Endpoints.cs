@@ -76,6 +76,24 @@ public static partial class Endpoints
             return Results.Text(SeoMarkup.RobotsTxt($"{BaseUrl(context)}/sitemap.xml"), "text/plain");
         });
 
+        // Paper copy of a weekly program. Drafts only for leaders. ?download=true saves instead of opening.
+        app.MapGet("/program/pdf/{id:int}", async (
+            int id, bool? download, HttpContext context, ProgramService programs, IAuthorizationService authorization, CancellationToken ct) =>
+        {
+            var leader = context.User.Identity?.IsAuthenticated == true
+                && (await authorization.AuthorizeAsync(context.User, Permissions.ManageContent)).Succeeded;
+            var file = await programs.OpenPdfAsync(id, leader, ct);
+            if (file is not { } found)
+            {
+                return Results.NotFound();
+            }
+
+            var name = $"program-{found.ServiceDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.pdf";
+            context.Response.Headers.ContentDisposition = $"{(download == true ? "attachment" : "inline")}; filename=\"{name}\"";
+            context.Response.Headers.CacheControl = leader ? "private, no-store" : "public, max-age=300";
+            return Results.Stream(found.Content, "application/pdf");
+        });
+
         app.MapGet("/sitemap.xml", async (HttpContext context, PageQueries pages, NewsQueries news, CancellationToken ct) =>
         {
             var baseUrl = BaseUrl(context);
@@ -86,6 +104,7 @@ public static partial class Endpoints
                 new($"{baseUrl}/events"),
                 new($"{baseUrl}/news"),
                 new($"{baseUrl}/watch"),
+                new($"{baseUrl}/program"),
                 new($"{baseUrl}/contact"),
                 new($"{baseUrl}/connect"),
             };

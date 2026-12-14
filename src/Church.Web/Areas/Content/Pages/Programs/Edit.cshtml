@@ -1,0 +1,91 @@
+@page "{id:int?}"
+@model Church.Web.Areas.Content.Pages.Programs.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "New weekly program" : "Edit weekly program";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Weekly programs</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+    </ol>
+</nav>
+<h1 class="h3">@ViewData["Title"]</h1>
+<p class="text-body-secondary">Type the program here, upload the paper copy as a PDF, or both. Visitors see it at <a href="/program">/program</a> once it is published.</p>
+
+<form method="post" enctype="multipart/form-data" data-change-tracker novalidate>
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="RequestId" />
+    <div class="row g-3">
+        <div class="col-12 col-md-4">
+            <label asp-for="Input.ServiceDate" class="form-label"></label>
+            <input asp-for="Input.ServiceDate" type="date" class="form-control" />
+            <span asp-validation-for="Input.ServiceDate" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-8">
+            <label asp-for="Input.Title" class="form-label"></label>
+            <input asp-for="Input.Title" class="form-control" placeholder="e.g. Sunday Worship, Easter Sunday" />
+            <span asp-validation-for="Input.Title" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Theme" class="form-label"></label>
+            <input asp-for="Input.Theme" class="form-control" />
+            <span asp-validation-for="Input.Theme" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Speaker" class="form-label"></label>
+            <input asp-for="Input.Speaker" class="form-control" />
+            <span asp-validation-for="Input.Speaker" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.OrderOfService" class="form-label"></label>
+            <textarea asp-for="Input.OrderOfService" class="form-control" rows="12" aria-describedby="orderHelp"
+                      placeholder="Prelude&#10;Call to Worship: Psalm 100&#10;Hymn: Amazing Grace #330&#10;Prayer&#10;Sermon: Pastor"></textarea>
+            <div id="orderHelp" class="form-text">One item per line. To add a detail, put a colon and a space after the item: <strong>Hymn: Amazing Grace #330</strong>.</div>
+            <span asp-validation-for="Input.OrderOfService" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.Announcements" class="form-label"></label>
+            <textarea asp-for="Input.Announcements" class="form-control" rows="8"></textarea>
+            <div class="form-text">Blank lines start a new paragraph. Web addresses become links.</div>
+            <span asp-validation-for="Input.Announcements" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <h2 class="h6 card-title">Paper copy (PDF)</h2>
+            @if (Model.CurrentPdfSize is not null)
+            {
+                <p class="mb-2">A PDF is attached (@Model.CurrentPdfSize). <a href="/program/pdf/@Model.Id" target="_blank" rel="noopener">Open it</a></p>
+            }
+            <label for="PdfUpload" class="form-label">@(Model.CurrentPdfSize is null ? "Upload the paper copy (optional)" : "Replace the PDF")</label>
+            <input id="PdfUpload" name="PdfUpload" type="file" class="form-control" accept="application/pdf,.pdf" />
+            <div class="form-text">PDF only, up to @PdfFiles.SizeLabel(PdfFiles.MaxBytes). From Word or Publisher: File → Save As → PDF.</div>
+            <span class="text-danger small" data-valmsg-for="PdfUpload">@ViewData.ModelState["PdfUpload"]?.Errors.FirstOrDefault()?.ErrorMessage</span>
+            @if (Model.CurrentPdfSize is not null)
+            {
+                <div class="form-check mt-2">
+                    <input id="RemovePdf" name="RemovePdf" type="checkbox" value="true" class="form-check-input" data-original-value="false" />
+                    <label for="RemovePdf" class="form-check-label">Remove the PDF</label>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="form-check mt-3">
+        <input asp-for="Input.IsDraft" class="form-check-input" />
+        <label asp-for="Input.IsDraft" class="form-check-label"></label>
+        <div class="form-text">Untick to publish it for everyone.</div>
+    </div>
+    <partial name="_ChangeTrackerBar" model="@("Save program")" />
+</form>
+
+@if (!Model.IsNew)
+{
+    <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" class="mt-4">
+        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+        <button type="submit" class="btn btn-outline-danger" data-confirm="Delete this program and its PDF? This cannot be undone.">Delete program</button>
+    </form>
+}

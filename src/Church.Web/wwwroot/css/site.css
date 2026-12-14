@@ -554,3 +554,117 @@ form[data-change-tracker] {
   border-top: 1px solid rgba(255, 255, 255, .15);
   color: var(--footer-muted);
 }
+
+/* ---- Weekly program ---- */
+.program-church {
+  font-size: .85rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.program-date {
+  font-weight: 600;
+  color: var(--church-primary, var(--bs-primary));
+}
+
+.program-theme {
+  font-style: italic;
+}
+
+.program-section-title {
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-align: center;
+  padding-bottom: .5rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid var(--church-primary, var(--bs-primary));
+}
+
+.program-line {
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  padding: .5rem 0;
+  border-bottom: 1px dotted var(--bs-border-color);
+}
+
+.program-item {
+  font-weight: 600;
+}
+
+.program-detail {
+  margin-left: auto;
+  text-align: right;
+}
+
+@media (max-width: 575.98px) {
+  .program-line.has-detail {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .program-detail {
+    margin-left: 0;
+    text-align: left;
+    color: var(--bs-secondary-color);
+  }
+}
+
+.visit-band {
+  background: var(--bs-tertiary-bg);
+  border-radius: .75rem;
+  padding: 2rem 1rem;
+}
+
+/* ---- Sick and shut-in ---- */
+.care-photo {
+  position: relative;
+  flex: 0 0 72px;
+  height: 72px;
+}
+
+.care-photo img {
+  position: absolute;
+  inset: 0;
+}
+
+.care-avatar {
+  width: 72px;
+  height: 72px;
+  font-size: 1.5rem;
+}
+
+.care-avatar.avatar-initials {
+  background: var(--church-primary, var(--bs-primary));
+  color: var(--church-on-primary, #fff);
+}
+
+.care-address {
+  white-space: pre-line;
+}
+
+/* ---- Printing ---- */
+@media print {
+  header.sticky-top,
+  .site-footer,
+  .skip-link,
+  .alert {
+    display: none !important;
+  }
+
+  body {
+    font-size: 11pt;
+  }
+
+  a[href] {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+.min-w-0 {
+  min-width: 0;
+}

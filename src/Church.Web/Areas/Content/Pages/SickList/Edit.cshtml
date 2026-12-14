@@ -1,0 +1,83 @@
+@page "{id:int?}"
+@model Church.Web.Areas.Content.Pages.SickList.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add a person" : Model.Input.PersonName;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Sick and shut-in</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+    </ol>
+</nav>
+<h1 class="h3">@ViewData["Title"]</h1>
+@if (!Model.IsActive)
+{
+    <div class="alert alert-secondary">This person was removed from the list. Members don't see them.</div>
+}
+<div class="alert alert-info">Only approved members see this list. <strong>Please don't include health details</strong> (illness, diagnosis, hospital ward). A name, where to send cards and a short note are enough.</div>
+
+<form method="post" data-change-tracker novalidate>
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="RequestId" />
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.PersonName" class="form-label"></label>
+            <input asp-for="Input.PersonName" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Input.PersonName" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Kind" class="form-label"></label>
+            <select asp-for="Input.Kind" asp-items="Model.KindOptions" class="form-select"></select>
+            <span asp-validation-for="Input.Kind" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.UserId" class="form-label"></label>
+            <select asp-for="Input.UserId" asp-items="Model.MemberOptions" class="form-select" aria-describedby="userHelp"></select>
+            <div id="userHelp" class="form-text">If they have an account, their profile photo shows on the card. Otherwise their initials show.</div>
+            <span asp-validation-for="Input.UserId" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.ReviewOn" class="form-label"></label>
+            <input asp-for="Input.ReviewOn" type="date" class="form-control" aria-describedby="reviewHelp" />
+            <div id="reviewHelp" class="form-text">The list for leaders marks the person "Review due" on this date, so nobody stays on it by mistake.</div>
+            <span asp-validation-for="Input.ReviewOn" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.SendCardsTo" class="form-label"></label>
+            <textarea asp-for="Input.SendCardsTo" class="form-control" rows="3" placeholder="Street, city, state, ZIP — or the care home's address"></textarea>
+            <span asp-validation-for="Input.SendCardsTo" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Note" class="form-label"></label>
+            <textarea asp-for="Input.Note" class="form-control" rows="3" placeholder="e.g. Would love a phone call. Visits welcome on weekends."></textarea>
+            <span asp-validation-for="Input.Note" class="text-danger small"></span>
+        </div>
+    </div>
+    <partial name="_ChangeTrackerBar" model="@(Model.IsNew ? "Add to list" : "Save")" />
+</form>
+
+@if (!Model.IsNew)
+{
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        @if (Model.IsActive)
+        {
+            <form method="post" asp-page-handler="Remove" asp-route-id="@Model.Id">
+                <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+                <button type="submit" class="btn btn-outline-secondary" data-confirm="Take @Model.Input.PersonName off the list? You can put them back later.">Remove from list</button>
+            </form>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Restore" asp-route-id="@Model.Id">
+                <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+                <button type="submit" class="btn btn-outline-primary">Put back on the list</button>
+            </form>
+        }
+        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id">
+            <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+            <button type="submit" class="btn btn-outline-danger" data-confirm="Delete this entry for good? Use this only for mistakes; it cannot be undone.">Delete</button>
+        </form>
+    </div>
+}

@@ -1,0 +1,45 @@
+@page
+@model Church.Web.Areas.Content.Pages.SickList.IndexModel
+@{
+    ViewData["Title"] = "Sick and shut-in";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Sick and shut-in</h1>
+    <a class="btn btn-outline-primary" asp-area="Members" asp-page="/SickList/Index">View members' page</a>
+    <a class="btn btn-primary" asp-page="Edit">Add a person</a>
+</div>
+<p class="text-body-secondary">Only approved members can see this list. Please don't add health details: a name, where to send cards and a short note are enough.</p>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link @(Model.ShowRemoved ? "" : "active")" asp-page="Index" aria-current="@(Model.ShowRemoved ? null : "page")">On the list</a></li>
+    <li class="nav-item"><a class="nav-link @(Model.ShowRemoved ? "active" : "")" asp-page="Index" asp-route-removed="true" aria-current="@(Model.ShowRemoved ? "page" : null)">Removed</a></li>
+</ul>
+
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">@(Model.ShowRemoved ? "Nobody has been removed from the list yet." : "Nobody is on the list.")</p>
+}
+<div class="list-group mb-3">
+    @foreach (var row in Model.Result.Items)
+    {
+        var due = row.IsActive && row.ReviewOn <= Model.Today;
+        <a class="list-group-item list-group-item-action" asp-page="Edit" asp-route-id="@row.Id">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-semibold me-auto">@row.PersonName</span>
+                <span class="badge text-bg-light border">@Church.Core.Content.SickList.KindLabel(row.Kind)</span>
+                @if (due) { <span class="badge text-bg-warning">Review due</span> }
+            </div>
+            <div class="small text-body-secondary">
+                @if (row.IsActive)
+                {
+                    <text>Check again on @ChurchTime.FormatLongDate(row.ReviewOn), @row.ReviewOn.Year</text>
+                }
+                else
+                {
+                    <text>Removed from the list</text>
+                }
+            </div>
+        </a>
+    }
+</div>
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages, Model.ShowRemoved ? new Dictionary<string, string> { ["removed"] = "true" } : new Dictionary<string, string>()))" />

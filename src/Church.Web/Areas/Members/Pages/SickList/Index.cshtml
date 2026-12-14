@@ -1,0 +1,33 @@
+@page "/members/sick-and-shut-in"
+@model Church.Web.Areas.Members.Pages.SickList.IndexModel
+@{
+    ViewData["Title"] = "Sick and shut-in";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Sick and shut-in</h1>
+    @if (Model.CanManage)
+    {
+        <a class="btn btn-outline-primary" asp-area="Content" asp-page="/SickList/Index">Manage the list</a>
+    }
+</div>
+<p class="lead">Please keep these members of our church family in your prayers. A card, a call or a visit means a lot.</p>
+<p class="small text-body-secondary">This page is for members only. Please don't share it outside the church.</p>
+
+@if (Model.Sick.Count == 0 && Model.ShutIn.Count == 0)
+{
+    <p class="text-body-secondary">Nobody is on the list right now.</p>
+}
+@if (Model.Sick.Count > 0)
+{
+    <section class="mb-4" aria-labelledby="sick-heading">
+        <h2 id="sick-heading" class="h4">Sick</h2>
+        <partial name="_CareCards" model="Model.Sick" />
+    </section>
+}
+@if (Model.ShutIn.Count > 0)
+{
+    <section class="mb-4" aria-labelledby="shutin-heading">
+        <h2 id="shutin-heading" class="h4">Shut-in</h2>
+        <partial name="_CareCards" model="Model.ShutIn" />
+    </section>
+}

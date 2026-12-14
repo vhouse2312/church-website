@@ -13,6 +13,7 @@ public class IndexModel(
     SiteSettingsService settings,
     SiteImageService images,
     ScriptureQueries scripture,
+    ProgramService programs,
     EventQueries events,
     NewsQueries news,
     IAuthorizationService authorization,
@@ -41,12 +42,16 @@ public class IndexModel(
 
     public IReadOnlyList<NewsCard>? News { get; private set; }
 
+    /// <summary>The current published weekly program, if any (linked from the service times card).</summary>
+    public ProgramDetail? Program { get; private set; }
+
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         Site = await settings.GetAsync(cancellationToken);
         Images = await images.GetMapAsync(cancellationToken);
         Zone = ChurchTime.Resolve(Site.TimeZoneId);
         Today = ChurchTime.Today(clock, Zone);
+        Program = await programs.CurrentAsync(Today, cancellationToken);
         ServiceTimes = (Site.ServiceTimes ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         MapUrl = SiteLinks.MapUrl(Site);
         TelUrl = SiteLinks.TelUrl(Site);

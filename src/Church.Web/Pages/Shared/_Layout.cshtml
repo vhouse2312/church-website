@@ -115,6 +115,7 @@
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Connect</a>
                             <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" asp-area="" asp-page="/Visit">Plan your visit</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-page="/Bulletin/Index">This week's program</a></li>
                                 <li><a class="dropdown-item" asp-area="" asp-page="/Contact">Contact us</a></li>
                                 @foreach (var item in connectPages)
                                 {
@@ -122,6 +123,15 @@
                                 }
                             </ul>
                         </li>
+                        @if (isMember)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Members</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="Members" asp-page="/SickList/Index">Sick and shut-in</a></li>
+                                </ul>
+                            </li>
+                        }
                         @if (canManage)
                         {
                             <li class="nav-item dropdown">
@@ -142,6 +152,8 @@
                                         <li><a class="dropdown-item" asp-area="Content" asp-page="/News/Index">News</a></li>
                                         <li><a class="dropdown-item" asp-area="Content" asp-page="/Events/Index">Events</a></li>
                                         <li><a class="dropdown-item" asp-area="Content" asp-page="/Scripture/Index">Scripture</a></li>
+                                        <li><a class="dropdown-item" asp-area="Content" asp-page="/Programs/Index">Weekly programs</a></li>
+                                        <li><a class="dropdown-item" asp-area="Content" asp-page="/SickList/Index">Sick and shut-in</a></li>
                                     }
                                     @if (canSite)
                                     {
@@ -288,6 +300,7 @@
                             <li><a asp-area="" asp-page="/Events/Index">Events</a></li>
                             <li><a asp-area="" asp-page="/News/Index">News</a></li>
                             <li><a asp-area="" asp-page="/Watch">Watch online</a></li>
+                            <li><a asp-area="" asp-page="/Bulletin/Index">Weekly program</a></li>
                         </ul>
                     </nav>
                     <div class="col-6 col-lg-3">
