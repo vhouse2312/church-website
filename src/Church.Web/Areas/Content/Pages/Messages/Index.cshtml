@@ -1,0 +1,39 @@
+@page
+@model Church.Web.Areas.Content.Pages.Messages.IndexModel
+@{
+    ViewData["Title"] = "Messages";
+}
+<h1 class="h3">Messages</h1>
+<p class="text-body-secondary">From the Contact us and Plan your visit forms. Mark each one done once someone has followed up.</p>
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link @(Model.Handled ? "" : "active")" asp-page="Index">To follow up</a></li>
+    <li class="nav-item"><a class="nav-link @(Model.Handled ? "active" : "")" asp-page="Index" asp-route-handled="true">Done</a></li>
+</ul>
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">@(Model.Handled ? "Nothing marked done yet." : "No new messages.")</p>
+}
+<div class="list-group mb-3">
+    @foreach (var m in Model.Result.Items)
+    {
+        <a class="list-group-item list-group-item-action" asp-page="Detail" asp-route-id="@m.Id">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="fw-semibold me-auto">@m.Name</span>
+                @if (m.Kind == MessageKind.PlanVisit)
+                {
+                    <span class="badge text-bg-success">Visiting@(m.VisitDate is { } d ? " " + d.ToString("MMM d", ChurchTime.Culture) : "")</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-primary">Contact</span>
+                }
+                <span class="small text-body-secondary">@ChurchTime.Format(m.CreatedUtc, Model.Zone)</span>
+            </div>
+            @if (m.Preview is not null)
+            {
+                <div class="small text-body-secondary text-break">@m.Preview</div>
+            }
+        </a>
+    }
+</div>
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages))" />

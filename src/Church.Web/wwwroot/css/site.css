@@ -389,3 +389,87 @@ form[data-change-tracker] {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+/* ---- Pages, visitors and SEO phase ---- */
+
+/* Bot trap on public forms: off-screen for people, still in the form for bots. */
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (min-width: 576px) {
+  .w-sm-auto {
+    width: auto !important;
+  }
+}
+
+.brand-text {
+  max-width: 70vw;
+  line-height: 1.2;
+}
+
+.btn-icon {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.navbar-toggler {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.navbar .nav-link,
+.navbar .dropdown-item {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.hero-actions .btn {
+  min-height: 48px;
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.quick-actions .btn {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.visit-callout {
+  border-left: 4px solid var(--church-primary, var(--bs-primary));
+  background: var(--bs-tertiary-bg);
+}
+
+.section-card {
+  color: inherit;
+  transition: box-shadow .15s ease-in-out;
+}
+
+.section-card:hover,
+.section-card:focus-visible {
+  box-shadow: var(--bs-box-shadow);
+}
+
+.section-card .card-title {
+  color: var(--church-primary, var(--bs-primary));
+}
+
+.footer-links li {
+  padding: .25rem 0;
+}
+
+.navbar .btn {
+  white-space: nowrap;
+}

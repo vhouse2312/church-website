@@ -170,6 +170,24 @@
 
     <div class="card mb-3">
         <div class="card-body">
+            <h2 class="h5 card-title">Visitors and search engines</h2>
+            <div class="mb-3">
+                <label asp-for="Input.VisitIntro" class="form-label"></label>
+                <textarea asp-for="Input.VisitIntro" class="form-control" rows="5"></textarea>
+                <div class="form-text">What a first-time guest should know: where to park, what to wear, children's classes, how long the service lasts. Leave a blank line between paragraphs.</div>
+                <span asp-validation-for="Input.VisitIntro" class="text-danger small"></span>
+            </div>
+            <div>
+                <label asp-for="Input.SeoDescription" class="form-label"></label>
+                <input asp-for="Input.SeoDescription" class="form-control" />
+                <div class="form-text">One or two sentences Google can show under the church's name, e.g. who you are, where, and when you meet. Leave blank to use the tagline.</div>
+                <span asp-validation-for="Input.SeoDescription" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
             <h2 class="h5 card-title">Home page</h2>
             <div class="form-check form-switch">
                 <input asp-for="Input.ShowScriptureOnHome" class="form-check-input" role="switch" />

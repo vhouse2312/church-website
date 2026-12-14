@@ -1,0 +1,16 @@
+@model Church.Web.Infrastructure.MenuGroup
+@* A menu dropdown: the overview page first, then each page in the group. *@
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">@Model.Name</a>
+    <ul class="dropdown-menu">
+        @if (Model.Pages.Count > 1)
+        {
+            <li><a class="dropdown-item" href="@Model.OverviewUrl">All @Model.Name.ToLowerInvariant()</a></li>
+            <li><hr class="dropdown-divider" /></li>
+        }
+        @foreach (var item in Model.Pages)
+        {
+            <li><a class="dropdown-item" href="@item.Url">@item.Title</a></li>
+        }
+    </ul>
+</li>

@@ -109,6 +109,12 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
         [Display(Name = "Show latest news")]
         public bool ShowNewsOnHome { get; set; }
 
+        [StringLength(3000), Display(Name = "What to expect (Plan your visit page)")]
+        public string? VisitIntro { get; set; }
+
+        [StringLength(300), Display(Name = "Description for search engines")]
+        public string? SeoDescription { get; set; }
+
         public static InputModel From(SiteSettings s) => new()
         {
             ChurchName = s.ChurchName,
@@ -139,6 +145,8 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             ScriptureMode = s.ScriptureMode,
             ShowEventsOnHome = s.ShowEventsOnHome,
             ShowNewsOnHome = s.ShowNewsOnHome,
+            VisitIntro = s.VisitIntro,
+            SeoDescription = s.SeoDescription,
         };
 
         public void ApplyTo(SiteSettings s)
@@ -173,6 +181,8 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             s.ScriptureMode = ScriptureMode;
             s.ShowEventsOnHome = ShowEventsOnHome;
             s.ShowNewsOnHome = ShowNewsOnHome;
+            s.VisitIntro = string.IsNullOrWhiteSpace(VisitIntro) ? null : VisitIntro.ReplaceLineEndings("\n").Trim();
+            s.SeoDescription = string.IsNullOrWhiteSpace(SeoDescription) ? null : SeoDescription.Trim();
         }
     }
 

@@ -1,0 +1,27 @@
+@page "/watch"
+@model WatchModel
+@{
+    var site = Model.Site;
+    ViewData["Title"] = "Watch online";
+    ViewData["Description"] = $"Watch services and sermons from {site.ChurchName} online.";
+}
+<h1 class="h2">Watch online</h1>
+<p class="lead">Worship with us from wherever you are.</p>
+<div class="row g-4 align-items-start">
+    <div class="col-12 col-lg-8">
+        <figure class="mb-0">
+            <img class="slot-img rounded" src="@Model.Images.Url(ImageSlots.Video)" width="@ImageSlots.Video.Width" height="@ImageSlots.Video.Height" alt="Video coming soon" />
+            <figcaption class="small text-body-secondary mt-2">Recent services will appear here soon.</figcaption>
+        </figure>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card">
+            <div class="card-body d-grid gap-2">
+                <h2 class="h5">Follow along</h2>
+                @if (!string.IsNullOrWhiteSpace(site.YouTubeUrl)) { <a class="btn btn-primary" href="@site.YouTubeUrl" target="_blank" rel="noopener">Our YouTube channel</a> }
+                @if (!string.IsNullOrWhiteSpace(site.FacebookUrl)) { <a class="btn btn-outline-primary" href="@site.FacebookUrl" target="_blank" rel="noopener">Our Facebook page</a> }
+                <a class="btn btn-outline-primary" asp-page="/Visit">Visit in person</a>
+            </div>
+        </div>
+    </div>
+</div>
