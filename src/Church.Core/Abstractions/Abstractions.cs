@@ -33,3 +33,13 @@ public interface IPhotoStore
 
     void Delete(string key);
 }
+
+/// <summary>Stores uploaded documents (program PDFs) outside wwwroot. Keys are 32 hex characters.</summary>
+public interface IDocumentStore
+{
+    Task SaveAsync(string key, byte[] content, CancellationToken cancellationToken);
+
+    Stream? OpenRead(string key);
+
+    void Delete(string key);
+}
