@@ -46,6 +46,12 @@
                     <input asp-for="Input.PastorTitle" class="form-control" />
                     <span asp-validation-for="Input.PastorTitle" class="text-danger small"></span>
                 </div>
+                <div class="col-12">
+                    <label asp-for="Input.PastorAbout" class="form-label"></label>
+                    <textarea asp-for="Input.PastorAbout" class="form-control" rows="6"></textarea>
+                    <div class="form-text">Shown next to the pastor's portrait on the home page. Separate paragraphs with a blank line. While empty, sample text shows there.</div>
+                    <span asp-validation-for="Input.PastorAbout" class="text-danger small"></span>
+                </div>
             </div>
         </div>
     </div>
@@ -102,6 +108,12 @@
                     <textarea asp-for="Input.ServiceTimes" class="form-control" rows="4"></textarea>
                     <div class="form-text">One per line, e.g. "Sunday Worship — 11:00 AM".</div>
                     <span asp-validation-for="Input.ServiceTimes" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Input.MemberCount" class="form-label"></label>
+                    <input asp-for="Input.MemberCount" type="number" min="0" max="100000" class="form-control" />
+                    <div class="form-text">Shown with the service times on the home page. Leave empty to hide it.</div>
+                    <span asp-validation-for="Input.MemberCount" class="text-danger small"></span>
                 </div>
                 <div class="col-12 col-md-6">
                     <label asp-for="Input.TimeZoneId" class="form-label"></label>

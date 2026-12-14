@@ -1,0 +1,53 @@
+@page "{id:int}"
+@model Church.Web.Areas.Site.Pages.Gallery.EditModel
+@{
+    ViewData["Title"] = "Edit photo";
+    var slot = ImageSlots.GalleryPhoto;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Photo gallery</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit photo</li>
+    </ol>
+</nav>
+<h1 class="h3">Edit photo</h1>
+
+<form method="post" enctype="multipart/form-data" data-change-tracker novalidate>
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+
+    <div class="row g-3 align-items-start">
+        <div class="col-12 col-md-5">
+            @if (Model.ImageKey is not null)
+            {
+                <img class="slot-img rounded border" src="@ContentImages.Url(Model.ImageKey)" width="@slot.Width" height="@slot.Height" alt="@(Model.Input.Caption ?? "")" />
+            }
+        </div>
+        <div class="col-12 col-md-7">
+            <div class="mb-3">
+                <label asp-for="Input.Caption" class="form-label"></label>
+                <input asp-for="Input.Caption" class="form-control" />
+                <div class="form-text">Shown under the photo. Also read aloud to people using screen readers.</div>
+                <span asp-validation-for="Input.Caption" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.SortOrder" class="form-label"></label>
+                <input asp-for="Input.SortOrder" type="number" min="0" max="999" class="form-control" />
+                <span asp-validation-for="Input.SortOrder" class="text-danger small"></span>
+            </div>
+            <div>
+                <label for="Upload" class="form-label">Replace the photo (optional)</label>
+                <input id="Upload" name="Upload" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" />
+                <div class="form-text">JPEG, PNG or WebP, at least @slot.SizeLabel pixels, up to 10 MB.</div>
+            </div>
+        </div>
+    </div>
+
+    <partial name="_ChangeTrackerBar" model="@("Save photo")" />
+</form>
+
+<form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" class="mt-4">
+    <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+    <button type="submit" class="btn btn-outline-danger" data-confirm="Remove this photo from the gallery? This can't be undone.">Remove photo</button>
+</form>

@@ -1,0 +1,38 @@
+@page
+@model Church.Web.Areas.Site.Pages.Gallery.IndexModel
+@{
+    ViewData["Title"] = "Photo gallery";
+    var slot = ImageSlots.GalleryPhoto;
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Photo gallery</h1>
+    <a class="btn btn-outline-secondary" asp-area="" asp-page="/Index" asp-fragment="galleryHeading">View on home page</a>
+    <a class="btn btn-primary" asp-page="Upload">Add photos</a>
+</div>
+<p class="text-body-secondary">
+    Shown under the pastor section on the home page. The first 4 photos show right away; visitors tap
+    "Show more photos" to see the rest. Change the order with each photo's Position (lower shows first).
+</p>
+
+@if (Model.Photos.Count == 0)
+{
+    <p class="text-body-secondary">No photos yet. Until you add some, the home page shows placeholder cards.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        @foreach (var photo in Model.Photos)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <img class="card-img-top slot-img" src="@ContentImages.Url(photo.ImageKey)" width="@slot.Width" height="@slot.Height" alt="@(photo.Caption ?? "")" loading="lazy" />
+                    <div class="card-body d-flex flex-column">
+                        <p class="card-text mb-2 @(photo.Caption is null ? "text-body-secondary fst-italic" : "")">@(photo.Caption ?? "No caption")</p>
+                        <p class="small text-body-secondary mb-2">Position @photo.SortOrder</p>
+                        <a class="btn btn-outline-primary mt-auto" asp-page="Edit" asp-route-id="@photo.Id">Edit</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

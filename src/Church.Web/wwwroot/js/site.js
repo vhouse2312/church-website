@@ -74,3 +74,43 @@ document.addEventListener('error', (event) => {
 document.querySelectorAll('img[data-hide-on-error]').forEach((img) => {
   if (img.complete && img.naturalWidth === 0) img.remove();
 });
+
+// "Show more photos" toggle: swap its label when the extra photos open or close.
+document.querySelectorAll('[data-gallery-toggle]').forEach((button) => {
+  const target = document.querySelector(button.getAttribute('data-bs-target'));
+  if (!target) return;
+  target.addEventListener('shown.bs.collapse', () => { button.textContent = button.dataset.lessLabel; });
+  target.addEventListener('hidden.bs.collapse', () => { button.textContent = button.dataset.moreLabel; });
+});
+
+// Multi-file uploads: <input type="file" multiple data-max-files data-max-bytes>. Warns before
+// sending more than the server accepts (the shared host rejects big requests with a bare error page).
+document.querySelectorAll('input[type="file"][data-max-bytes]').forEach((input) => {
+  const summary = input.form?.querySelector('[data-upload-summary]');
+  const check = () => {
+    const files = [...input.files];
+    const total = files.reduce((sum, f) => sum + f.size, 0);
+    const maxFiles = Number(input.dataset.maxFiles || Infinity);
+    const maxBytes = Number(input.dataset.maxBytes);
+    const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+    let error = '';
+    if (files.length > maxFiles) error = `You chose ${files.length} photos. Upload up to ${maxFiles} at a time.`;
+    else if (total > maxBytes) error = `These photos add up to ${mb(total)}. Choose fewer so they come to ${mb(maxBytes)} or less.`;
+    input.setCustomValidity(error);
+    input.classList.toggle('is-invalid', error !== '');
+    if (summary) {
+      summary.textContent = error || (files.length ? `${files.length} ${files.length === 1 ? 'photo' : 'photos'} chosen (${mb(total)}).` : '');
+      summary.classList.toggle('text-danger', error !== '');
+    }
+  };
+  input.addEventListener('change', check);
+  input.form?.addEventListener('submit', (event) => {
+    check();
+    if (!input.checkValidity()) {
+      event.preventDefault();
+      input.focus();
+    }
+  });
+  // The change tracker's Reset button clears the file list without a change event.
+  input.form?.querySelector('[data-change-reset]')?.addEventListener('click', () => setTimeout(check, 0));
+});

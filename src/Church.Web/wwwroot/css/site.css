@@ -668,3 +668,44 @@ form[data-change-tracker] {
 .min-w-0 {
   min-width: 0;
 }
+
+/* Pastor section, member count and photo gallery (home page). */
+.section-eyebrow {
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--church-primary, var(--bs-primary));
+}
+
+.pastor-about {
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.member-count {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.member-count-number {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--church-primary, var(--bs-primary));
+}
+
+.gallery-card {
+  overflow: hidden;
+}
+
+.gallery-card figcaption {
+  font-size: .95rem;
+}
+
+[data-gallery-toggle] {
+  min-height: 44px;
+}

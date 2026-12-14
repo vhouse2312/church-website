@@ -43,6 +43,9 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
         [StringLength(120), Display(Name = "Pastor's title")]
         public string? PastorTitle { get; set; }
 
+        [StringLength(4000), Display(Name = "About the pastor")]
+        public string? PastorAbout { get; set; }
+
         [StringLength(120), Display(Name = "Address line 1")]
         public string? AddressLine1 { get; set; }
 
@@ -66,6 +69,9 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
 
         [StringLength(1000), Display(Name = "Service times")]
         public string? ServiceTimes { get; set; }
+
+        [Range(0, 100000), Display(Name = "Number of members")]
+        public int? MemberCount { get; set; }
 
         [Required, StringLength(64), Display(Name = "Time zone")]
         public string TimeZoneId { get; set; } = "UTC";
@@ -129,6 +135,7 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             WelcomeText = s.WelcomeText,
             PastorName = s.PastorName,
             PastorTitle = s.PastorTitle,
+            PastorAbout = s.PastorAbout,
             AddressLine1 = s.AddressLine1,
             AddressLine2 = s.AddressLine2,
             City = s.City,
@@ -137,6 +144,7 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             Phone = s.Phone,
             Email = s.Email,
             ServiceTimes = s.ServiceTimes,
+            MemberCount = s.MemberCount,
             TimeZoneId = s.TimeZoneId,
             PrimaryColor = s.PrimaryColor,
             SecondaryColor = s.SecondaryColor,
@@ -167,6 +175,7 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             s.WelcomeText = Clean(WelcomeText?.ReplaceLineEndings("\n"));
             s.PastorName = Clean(PastorName);
             s.PastorTitle = Clean(PastorTitle);
+            s.PastorAbout = Clean(PastorAbout?.ReplaceLineEndings("\n"));
             s.AddressLine1 = Clean(AddressLine1);
             s.AddressLine2 = Clean(AddressLine2);
             s.City = Clean(City);
@@ -175,6 +184,7 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             s.Phone = Clean(Phone);
             s.Email = Clean(Email);
             s.ServiceTimes = Clean(ServiceTimes?.ReplaceLineEndings("\n"));
+            s.MemberCount = MemberCount;
             s.TimeZoneId = TimeZoneId;
             s.PrimaryColor = PrimaryColor.ToLowerInvariant();
             s.SecondaryColor = SecondaryColor.ToLowerInvariant();

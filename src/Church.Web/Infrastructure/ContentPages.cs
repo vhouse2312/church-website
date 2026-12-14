@@ -43,7 +43,7 @@ public static class ContentPages
 
     /// <summary>Turns the image fields of an edit form into an <see cref="ImageChange"/>, or an error for ModelState.</summary>
     public static async Task<(ImageChange Change, string? Error)> CardImageAsync(
-        IFormFile? upload, bool remove, CancellationToken cancellationToken)
+        IFormFile? upload, bool remove, CancellationToken cancellationToken, ImageSlot? slot = null)
     {
         if (upload is { Length: > 0 })
         {
@@ -53,7 +53,7 @@ public static class ContentPages
             }
 
             await using var stream = upload.OpenReadStream();
-            var result = await SlotImageProcessor.ProcessAsync(stream, ImageSlots.Card, cancellationToken);
+            var result = await SlotImageProcessor.ProcessAsync(stream, slot ?? ImageSlots.Card, cancellationToken);
             return result.Webp is null ? (ImageChange.Keep, result.Error) : (ImageChange.Replace(result.Webp), null);
         }
 

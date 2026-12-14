@@ -89,6 +89,10 @@ public class SiteSettings : IAuditable
     [MaxLength(120)]
     public string? PastorTitle { get; set; }
 
+    /// <summary>About the pastor (plain text, blank lines between paragraphs). Sample text shows while empty.</summary>
+    [MaxLength(4000)]
+    public string? PastorAbout { get; set; }
+
     [MaxLength(120)]
     public string? AddressLine1 { get; set; }
 
@@ -113,6 +117,9 @@ public class SiteSettings : IAuditable
     /// <summary>One service per line, e.g. "Sunday School — 9:30 AM".</summary>
     [MaxLength(1000)]
     public string? ServiceTimes { get; set; }
+
+    /// <summary>Membership count shown with the service times; hidden when empty.</summary>
+    public int? MemberCount { get; set; }
 
     [MaxLength(64)]
     public string TimeZoneId { get; set; } = "UTC";
