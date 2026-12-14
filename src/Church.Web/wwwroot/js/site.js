@@ -56,3 +56,21 @@ function updateShowWhen() {
 
 document.addEventListener('change', updateShowWhen);
 updateShowWhen();
+
+// Print buttons: <button data-print>.
+document.addEventListener('click', (event) => {
+  if (event.target instanceof Element && event.target.closest('[data-print]')) {
+    window.print();
+  }
+});
+
+// Photos that fail to load (removed meanwhile) disappear, showing what is underneath: <img data-hide-on-error>.
+document.addEventListener('error', (event) => {
+  if (event.target instanceof HTMLImageElement && event.target.hasAttribute('data-hide-on-error')) {
+    event.target.remove();
+  }
+}, true);
+
+document.querySelectorAll('img[data-hide-on-error]').forEach((img) => {
+  if (img.complete && img.naturalWidth === 0) img.remove();
+});

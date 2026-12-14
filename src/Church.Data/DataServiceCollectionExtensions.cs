@@ -18,6 +18,7 @@ public static class DataServiceCollectionExtensions
         services.AddMemoryCache();
         services.AddSingleton<IPhotoStore>(new FileSystemPhotoStore(photoFolder));
         services.AddSingleton<IImageStore>(new FileSystemImageStore(photoFolder));
+        services.AddSingleton<IDocumentStore>(new FileSystemDocumentStore(photoFolder));
         services.AddScoped<SiteImageService>();
         services.AddScoped<ContentStore>();
         services.AddScoped<NewsQueries>();
@@ -25,6 +26,8 @@ public static class DataServiceCollectionExtensions
         services.AddScoped<ScriptureQueries>();
         services.AddScoped<PageQueries>();
         services.AddScoped<MessageService>();
+        services.AddScoped<ProgramService>();
+        services.AddScoped<SickListService>();
         services.AddScoped<AuditService>();
         services.AddScoped<SiteSettingsService>();
         services.AddScoped<UserAdminService>();

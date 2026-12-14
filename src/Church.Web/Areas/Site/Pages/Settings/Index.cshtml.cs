@@ -85,6 +85,12 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
         [Url, StringLength(500), Display(Name = "YouTube channel link")]
         public string? YouTubeUrl { get; set; }
 
+        [Url, StringLength(500), Display(Name = "X (Twitter)")]
+        public string? XUrl { get; set; }
+
+        [Url, StringLength(500), Display(Name = "TikTok")]
+        public string? TikTokUrl { get; set; }
+
         [StringLength(64), RegularExpression("^UC[0-9A-Za-z_-]{22}$", ErrorMessage = "A channel ID starts with UC and is 24 characters."), Display(Name = "YouTube channel ID")]
         public string? YouTubeChannelId { get; set; }
 
@@ -137,6 +143,8 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             FacebookUrl = s.FacebookUrl,
             InstagramUrl = s.InstagramUrl,
             YouTubeUrl = s.YouTubeUrl,
+            XUrl = s.XUrl,
+            TikTokUrl = s.TikTokUrl,
             YouTubeChannelId = s.YouTubeChannelId,
             GivingUrl = s.GivingUrl,
             AllowRegistration = s.AllowRegistration,
@@ -173,6 +181,8 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             s.FacebookUrl = Clean(FacebookUrl);
             s.InstagramUrl = Clean(InstagramUrl);
             s.YouTubeUrl = Clean(YouTubeUrl);
+            s.XUrl = Clean(XUrl);
+            s.TikTokUrl = Clean(TikTokUrl);
             s.YouTubeChannelId = Clean(YouTubeChannelId);
             s.GivingUrl = Clean(GivingUrl);
             s.AllowRegistration = AllowRegistration;

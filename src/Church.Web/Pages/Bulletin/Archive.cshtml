@@ -1,0 +1,29 @@
+@page "/program/archive"
+@model Church.Web.Pages.Bulletin.ArchiveModel
+@{
+    ViewData["Title"] = "Past programs";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="/Bulletin/Index">Weekly program</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Past programs</li>
+    </ol>
+</nav>
+<h1 class="h2">Past programs</h1>
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">No programs have been posted yet.</p>
+}
+<div class="list-group mb-3">
+    @foreach (var item in Model.Result.Items)
+    {
+        <a class="list-group-item list-group-item-action py-3" href="/program/@ContentPages.IsoDate(item.ServiceDate)">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-semibold me-auto">@ChurchTime.FormatLongDate(item.ServiceDate), @item.ServiceDate.Year</span>
+                @if (item.HasPdf) { <span class="badge text-bg-light border">PDF</span> }
+            </div>
+            <div class="small text-body-secondary">@item.Title@(item.Theme is null ? "" : $" — {item.Theme}")</div>
+        </a>
+    }
+</div>
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages))" />

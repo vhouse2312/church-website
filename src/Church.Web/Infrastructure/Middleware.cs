@@ -8,6 +8,9 @@ public static class SecurityHeaders
         "font-src 'self'; frame-src https://www.youtube-nocookie.com; " +
         "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
 
+    /// <summary>PDFs (weekly programs) run nothing of ours; object-src must allow the browser's built-in viewer.</summary>
+    private const string PdfCsp = "default-src 'none'; object-src 'self'; frame-ancestors 'none'";
+
     private const string ProductionCsp = BaseCsp + "; connect-src 'self'";
 
     /// <summary>Development also allows ws: for Visual Studio browser refresh / hot reload.</summary>
@@ -21,7 +24,7 @@ public static class SecurityHeaders
             context.Response.OnStarting(() =>
             {
                 var headers = context.Response.Headers;
-                headers.ContentSecurityPolicy = csp;
+                headers.ContentSecurityPolicy = context.Response.ContentType == "application/pdf" ? PdfCsp : csp;
                 headers.XContentTypeOptions = "nosniff";
                 headers.XFrameOptions = "DENY";
                 headers["Referrer-Policy"] = "strict-origin-when-cross-origin";

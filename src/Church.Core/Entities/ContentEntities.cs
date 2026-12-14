@@ -263,3 +263,79 @@ public class VisitorMessage
     [Timestamp]
     public byte[] RowVersion { get; set; } = [];
 }
+
+/// <summary>
+/// The program for one service day: typed on the site (order of service, announcements) and/or the
+/// paper copy uploaded as a PDF. One per date. Public once published.
+/// </summary>
+public class WeeklyProgram : EditableContent
+{
+    public DateOnly ServiceDate { get; set; }
+
+    [MaxLength(150)]
+    public string Title { get; set; } = "";
+
+    /// <summary>Sermon title or theme for the day.</summary>
+    [MaxLength(200)]
+    public string? Theme { get; set; }
+
+    [MaxLength(200)]
+    public string? Speaker { get; set; }
+
+    /// <summary>One item per line; "Item: detail" splits into two columns.</summary>
+    [MaxLength(10000)]
+    public string? OrderOfService { get; set; }
+
+    [MaxLength(10000)]
+    public string? Announcements { get; set; }
+
+    public bool IsDraft { get; set; } = true;
+
+    /// <summary>Uploaded paper copy (PDF) in the document store; 32 hex characters.</summary>
+    [MaxLength(32)]
+    public string? PdfKey { get; set; }
+
+    public long? PdfBytes { get; set; }
+}
+
+public enum SickListKind
+{
+    [Display(Name = "Sick")]
+    Sick = 0,
+
+    [Display(Name = "Shut-in")]
+    ShutIn = 1,
+}
+
+/// <summary>
+/// A person on the members-only sick and shut-in list. No health details are stored. The person may
+/// have a site account (linked for their profile photo) or not. One active entry per person.
+/// </summary>
+public class SickListEntry : EditableContent
+{
+    [MaxLength(100)]
+    public string PersonName { get; set; } = "";
+
+    /// <summary>Optional linked account; its approved profile photo is shown on the card.</summary>
+    [MaxLength(450)]
+    public string? UserId { get; set; }
+
+    public SickListKind Kind { get; set; }
+
+    /// <summary>Where members can mail cards (home, care facility).</summary>
+    [MaxLength(300)]
+    public string? SendCardsTo { get; set; }
+
+    /// <summary>Short, non-medical note, e.g. "Would love a phone call".</summary>
+    [MaxLength(300)]
+    public string? Note { get; set; }
+
+    /// <summary>Leaders are reminded to check the entry on this date.</summary>
+    public DateOnly ReviewOn { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>Identifies the person (account or normalized name); unique among active entries.</summary>
+    [MaxLength(460)]
+    public string PersonKey { get; set; } = "";
+}

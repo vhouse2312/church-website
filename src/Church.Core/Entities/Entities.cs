@@ -132,6 +132,12 @@ public class SiteSettings : IAuditable
     [MaxLength(500)]
     public string? YouTubeUrl { get; set; }
 
+    [MaxLength(500)]
+    public string? XUrl { get; set; }
+
+    [MaxLength(500)]
+    public string? TikTokUrl { get; set; }
+
     [MaxLength(64)]
     public string? YouTubeChannelId { get; set; }
 

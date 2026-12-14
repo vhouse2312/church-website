@@ -77,6 +77,10 @@
                     {
                         <p class="text-body-secondary mb-0">Service times will be posted soon.</p>
                     }
+                    @if (Model.Program is { } program)
+                    {
+                        <a class="btn btn-outline-primary w-100 mt-3" asp-page="/Bulletin/Index">@(program.ServiceDate >= Model.Today ? "See this week's program" : "See the latest program")</a>
+                    }
                 </div>
             </div>
             @if (Model.MapUrl is not null)

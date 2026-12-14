@@ -1,0 +1,31 @@
+@model IReadOnlyList<Church.Data.Services.SickListCard>
+<div class="row g-3">
+    @foreach (var card in Model)
+    {
+        <div class="col-12 col-md-6 col-xl-4">
+            <article class="card h-100 care-card">
+                <div class="card-body d-flex gap-3">
+                    <span class="care-photo">
+                        <span class="avatar care-avatar avatar-initials" aria-hidden="true">@card.Initials</span>
+                        @if (card.PhotoUserId is not null)
+                        {
+                            <img class="avatar care-avatar" src="/photos/profile/@card.PhotoUserId?size=thumb" width="72" height="72" alt="" loading="lazy" data-hide-on-error />
+                        }
+                    </span>
+                    <div class="min-w-0">
+                        <h3 class="h5 mb-1">@card.PersonName</h3>
+                        @if (card.Note is not null)
+                        {
+                            <p class="mb-2">@card.Note</p>
+                        }
+                        @if (card.SendCardsTo is not null)
+                        {
+                            <p class="small text-body-secondary mb-0">Send cards to:</p>
+                            <address class="care-address mb-0">@card.SendCardsTo</address>
+                        }
+                    </div>
+                </div>
+            </article>
+        </div>
+    }
+</div>

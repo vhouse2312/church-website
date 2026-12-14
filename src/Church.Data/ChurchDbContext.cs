@@ -32,6 +32,10 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
 
     public DbSet<ScriptureVerse> ScriptureVerses => Set<ScriptureVerse>();
 
+    public DbSet<WeeklyProgram> WeeklyPrograms => Set<WeeklyProgram>();
+
+    public DbSet<SickListEntry> SickListEntries => Set<SickListEntry>();
+
     public DbSet<SitePage> SitePages => Set<SitePage>();
 
     public DbSet<VisitorMessage> VisitorMessages => Set<VisitorMessage>();
@@ -104,6 +108,20 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
         {
             message.HasIndex(m => m.RequestId).IsUnique();
             message.HasIndex(m => new { m.HandledUtc, m.CreatedUtc });
+        });
+
+        builder.Entity<WeeklyProgram>(program =>
+        {
+            program.HasIndex(p => p.RequestId).IsUnique();
+            program.HasIndex(p => p.ServiceDate).IsUnique();
+            program.HasIndex(p => new { p.IsDraft, p.ServiceDate });
+        });
+
+        builder.Entity<SickListEntry>(entry =>
+        {
+            entry.HasIndex(e => e.RequestId).IsUnique();
+            entry.HasIndex(e => e.PersonKey).IsUnique().HasFilter("[IsActive] = 1");
+            entry.HasIndex(e => new { e.IsActive, e.ReviewOn });
         });
     }
 }

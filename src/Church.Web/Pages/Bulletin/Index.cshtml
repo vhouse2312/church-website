@@ -1,0 +1,97 @@
+@page "/program/{date?}"
+@model Church.Web.Pages.Bulletin.IndexModel
+@{
+    var program = Model.Program;
+    ViewData["Title"] = program is null ? "Weekly program" : $"{program.Title} — {ChurchTime.FormatLongDate(program.ServiceDate)}";
+    var serviceTimes = (Model.Site.ServiceTimes ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+<div class="program-page">
+@if (program is null)
+{
+    <h1 class="h2">Weekly program</h1>
+    <p class="lead">This week's program hasn't been posted yet. Please check back closer to Sunday.</p>
+    @if (serviceTimes.Length > 0)
+    {
+        <h2 class="h5">Service times</h2>
+        <ul class="list-unstyled mb-4">
+            @foreach (var line in serviceTimes) { <li>@line</li> }
+        </ul>
+    }
+    <div class="d-flex flex-wrap gap-2 d-print-none">
+        <a class="btn btn-primary btn-lg" asp-page="/Visit">Plan your visit</a>
+        @if (Model.Viewer.CanManageContent) { <a class="btn btn-outline-primary btn-lg" asp-area="Content" asp-page="/Programs/Edit">Add a program</a> }
+    </div>
+}
+else
+{
+    @if (program.IsDraft)
+    {
+        <div class="alert alert-warning d-print-none">Draft preview: only leaders can see this program until it is published.</div>
+    }
+    @if (Model.IsPast)
+    {
+        <div class="alert alert-secondary d-print-none">This program is from a past service. <a asp-page="/Bulletin/Archive">See all programs</a></div>
+    }
+    <header class="program-header text-center mb-4">
+        <p class="program-church mb-1">@Model.Site.ChurchName</p>
+        <h1 class="h2 mb-1">@program.Title</h1>
+        <p class="program-date mb-2">@ChurchTime.FormatLongDate(program.ServiceDate), @program.ServiceDate.Year</p>
+        @if (program.Theme is not null) { <p class="program-theme h5 mb-1">“@program.Theme”</p> }
+        @if (program.Speaker is not null) { <p class="mb-0">@program.Speaker</p> }
+    </header>
+
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4 d-print-none">
+        @if (Model.Order.Count > 0 || program.Announcements is not null)
+        {
+            <button type="button" class="btn btn-outline-primary" data-print>Print</button>
+        }
+        @if (program.PdfKey is not null)
+        {
+            <a class="btn btn-primary" href="/program/pdf/@program.Id" target="_blank" rel="noopener">View the paper copy (PDF)</a>
+            <a class="btn btn-outline-primary" href="/program/pdf/@program.Id?download=true">Download PDF</a>
+        }
+        @if (Model.Viewer.CanManageContent)
+        {
+            <a class="btn btn-outline-secondary" asp-area="Content" asp-page="/Programs/Edit" asp-route-id="@program.Id">Edit</a>
+        }
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            @if (Model.Order.Count > 0)
+            {
+                <section class="program-section mb-4" aria-labelledby="order-heading">
+                    <h2 id="order-heading" class="program-section-title">Order of service</h2>
+                    <ol class="program-order list-unstyled mb-0">
+                        @foreach (var line in Model.Order)
+                        {
+                            <li class="program-line @(line.Detail is null ? "" : "has-detail")">
+                                <span class="program-item">@line.Item</span>
+                                @if (line.Detail is not null) { <span class="program-detail">@line.Detail</span> }
+                            </li>
+                        }
+                    </ol>
+                </section>
+            }
+            @if (program.Announcements is not null)
+            {
+                <section class="program-section mb-4" aria-labelledby="announce-heading">
+                    <h2 id="announce-heading" class="program-section-title">Announcements</h2>
+                    <partial name="_FormattedText" model="program.Announcements" />
+                </section>
+            }
+            @if (Model.Order.Count == 0 && program.Announcements is null && program.PdfKey is not null)
+            {
+                <p class="text-center text-body-secondary">This week's program is in the paper copy above.</p>
+            }
+        </div>
+    </div>
+
+    <aside class="visit-band text-center mt-4 d-print-none">
+        <h2 class="h4">Visiting with us?</h2>
+        <p>Everyone is welcome. Find out what to expect, where to park and when to arrive.</p>
+        <a class="btn btn-primary btn-lg" asp-page="/Visit">Plan your visit</a>
+    </aside>
+    <p class="text-center mt-4 d-print-none"><a asp-page="/Bulletin/Archive">Past programs</a></p>
+}
+</div>
