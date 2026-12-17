@@ -5,7 +5,7 @@
     {
         <div class="col">
             <figure class="card h-100 mb-0 gallery-card">
-                <img class="card-img-top slot-img" src="@ContentImages.Url(photo.ImageKey)" width="@ImageSlots.GalleryPhoto.Width" height="@ImageSlots.GalleryPhoto.Height"
+                <img class="card-img-top slot-img" src="@photo.Url" width="@ImageSlots.GalleryPhoto.Width" height="@ImageSlots.GalleryPhoto.Height"
                      alt="@(photo.Caption is null ? "Church photo" : "")" loading="lazy" />
                 @if (photo.Caption is not null)
                 {

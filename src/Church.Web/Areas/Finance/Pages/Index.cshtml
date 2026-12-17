@@ -1,0 +1,68 @@
+@page
+@model Church.Web.Areas.Finance.Pages.IndexModel
+@{
+    ViewData["Title"] = "Financial report";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Financial report</h1>
+    <a class="btn btn-outline-primary" asp-area="Members" asp-page="/Finance/Index">View members' page</a>
+</div>
+<p class="text-body-secondary">Enter each month's figures as a draft, check them, then publish. Members see published months only. Changes after publishing are recorded, and members see the month marked "Revised".</p>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-outline-secondary" asp-page="Categories/Index">Categories (@Model.CategoryCount)</a>
+    <a class="btn btn-outline-secondary" asp-page="Accounts/Index">Bank accounts (@Model.AccountCount)</a>
+</div>
+
+@if (Model.CategoryCount == 0)
+{
+    <div class="alert alert-info">
+        <strong>First step:</strong> set up your categories (the lines of the report, such as Tithes or Utilities → Electric).
+        <a asp-page="Categories/Index">Set up categories</a>.
+    </div>
+}
+
+<section class="card mb-4" aria-labelledby="startHeading">
+    <div class="card-body">
+        <h2 id="startHeading" class="h5">Start a month</h2>
+        <form method="post" asp-page-handler="Start" class="row g-2 align-items-end" novalidate>
+            <input type="hidden" asp-for="RequestId" />
+            <div class="col-12 col-sm-auto">
+                <label for="StartMonth" class="form-label">Month</label>
+                <input id="StartMonth" name="StartMonth" type="month" class="form-control" value="@Model.StartMonth" required />
+            </div>
+            <div class="col-12 col-sm-auto">
+                <button type="submit" class="btn btn-primary w-100">Start month</button>
+            </div>
+            <span asp-validation-for="StartMonth" class="text-danger small"></span>
+            <div class="form-text">Budgets are copied from the month before, so you only enter what was actually received and spent.</div>
+        </form>
+    </div>
+</section>
+
+<h2 class="h5">Months</h2>
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">No months yet.</p>
+}
+<div class="list-group mb-3">
+    @foreach (var row in Model.Result.Items)
+    {
+        <a class="list-group-item list-group-item-action" asp-page="Months/Edit" asp-route-id="@row.Id">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-semibold me-auto">@FinanceRules.MonthName(row.Month)</span>
+                @if (row.IsPublished)
+                {
+                    <span class="badge text-bg-success">Published</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">Draft</span>
+                }
+                @if (row.RevisedUtc is { } revised) { <span class="badge text-bg-warning">Revised @IndexModel.Revised(revised, Model.Zone)</span> }
+            </div>
+            @if (Model.Changes.Describe(row.Id) is { } changed) { <div class="small text-body-secondary fst-italic">@changed</div> }
+        </a>
+    }
+</div>
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages))" />

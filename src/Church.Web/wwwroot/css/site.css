@@ -754,3 +754,97 @@ form[data-change-tracker] {
 .prayer-body p:last-child {
   margin-bottom: 0.75rem;
 }
+
+/* Financial report entry: one line per category, groups indented. */
+.finance-line {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.finance-line-name {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+}
+
+.finance-child .finance-line-name {
+  padding-left: 1rem;
+}
+
+.list-group-item.finance-child {
+  padding-left: 2rem;
+}
+
+.finance-totals .fw-semibold {
+  font-size: 1.05rem;
+  word-break: break-word;
+}
+
+/* Members' financial report: three-column rows (line, actual, budget) that fit a phone. */
+.finance-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.25rem;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.finance-row > span:not(:first-child) {
+  text-align: right;
+  min-width: 6.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-balances .finance-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.finance-row-head {
+  min-height: 0;
+}
+
+summary.finance-row {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.finance-row::-webkit-details-marker {
+  display: none;
+}
+
+summary.finance-row > span:first-child::before {
+  content: "▸ ";
+  color: var(--bs-secondary-color);
+}
+
+details[open] > summary.finance-row > span:first-child::before {
+  content: "▾ ";
+}
+
+.finance-row-child {
+  padding-left: 1.5rem;
+  background: var(--bs-tertiary-bg);
+}
+
+.stat-money {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+@media (max-width: 400px) {
+  .finance-row > span:not(:first-child) {
+    min-width: 5.5rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media print {
+  .finance-chart {
+    break-inside: avoid;
+  }
+}

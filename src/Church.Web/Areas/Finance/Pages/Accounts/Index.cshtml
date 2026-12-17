@@ -1,0 +1,33 @@
+@page
+@model Church.Web.Areas.Finance.Pages.Accounts.IndexModel
+@{
+    ViewData["Title"] = "Bank accounts";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="../Index">Financial report</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Bank accounts</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Bank accounts</h1>
+    <a class="btn btn-primary" asp-page="Edit">Add an account</a>
+</div>
+<p class="text-body-secondary">Members see each account's balance at the end of the month. Use a plain name such as "Operating checking" or "Building fund savings". <strong>Never enter account numbers.</strong></p>
+
+@if (Model.Rows.Count == 0)
+{
+    <p class="text-body-secondary">No accounts yet.</p>
+}
+<div class="list-group mb-3">
+    @foreach (var row in Model.Rows)
+    {
+        <a class="list-group-item list-group-item-action" asp-page="Edit" asp-route-id="@row.Account.Id">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-semibold me-auto">@row.Account.Name</span>
+                @if (!row.Account.IsActive) { <span class="badge text-bg-secondary">Off</span> }
+            </div>
+            @if (Model.Changes.Describe(row.Account.Id) is { } changed) { <div class="small text-body-secondary fst-italic">@changed</div> }
+        </a>
+    }
+</div>

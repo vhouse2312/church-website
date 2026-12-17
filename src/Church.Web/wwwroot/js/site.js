@@ -121,3 +121,8 @@ document.querySelectorAll('input[type="file"][data-max-bytes]').forEach((input) 
   // The change tracker's Reset button clears the file list without a change event.
   input.form?.querySelector('[data-change-reset]')?.addEventListener('click', () => setTimeout(check, 0));
 });
+
+// Printing shows everything: groups marked <details data-print-open> open before the print dialog.
+window.addEventListener('beforeprint', () => {
+  document.querySelectorAll('details[data-print-open]').forEach((details) => { details.open = true; });
+});

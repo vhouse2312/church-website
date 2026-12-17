@@ -1,0 +1,39 @@
+@model IReadOnlyList<Church.Core.Content.FinanceLine>
+@* Report lines: groups open to show their lines (Utilities → Electric, Water, Gas). *@
+@{
+    static string Money(decimal value) => Church.Core.Content.FinanceRules.Money(value);
+}
+<div class="finance-report-lines">
+    <div class="finance-row finance-row-head small text-body-secondary" aria-hidden="true">
+        <span>Line</span><span>Actual</span><span>Budget</span>
+    </div>
+    @foreach (var line in Model)
+    {
+        if (line.Children.Count > 0)
+        {
+            <details class="finance-group-details" data-print-open>
+                <summary class="finance-row">
+                    <span class="fw-semibold">@line.Name <span class="small text-body-secondary fw-normal">(@line.Children.Count @(line.Children.Count == 1 ? "line" : "lines"))</span></span>
+                    <span>@Money(line.Actual)</span>
+                    <span>@(line.Budget is { } b ? Money(b) : "—")</span>
+                </summary>
+                @foreach (var child in line.Children)
+                {
+                    <div class="finance-row finance-row-child">
+                        <span>@child.Name</span>
+                        <span>@Money(child.Actual)</span>
+                        <span>@(child.Budget is { } cb ? Money(cb) : "—")</span>
+                    </div>
+                }
+            </details>
+        }
+        else
+        {
+            <div class="finance-row">
+                <span class="fw-semibold">@line.Name</span>
+                <span>@Money(line.Actual)</span>
+                <span>@(line.Budget is { } b ? Money(b) : "—")</span>
+            </div>
+        }
+    }
+</div>

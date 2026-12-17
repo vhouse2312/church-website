@@ -48,14 +48,14 @@ public class IndexModel(AttendanceService attendance, SiteSettingsService settin
             CountChart = new ChartData(
                 "line",
                 Trend.Dates.Select(ShortDate).ToList(),
-                Trend.Services.Select(s => new ChartSeries(s, Trend.CountsFor(s))).ToList(),
+                Trend.Services.Select(s => ChartSeries.Of(s, Trend.CountsFor(s))).ToList(),
                 "People present");
             if (Trend.TotalVisitors > 0)
             {
                 VisitorChart = new ChartData(
                     "bar",
                     Trend.Months.Select(MonthLabel).ToList(),
-                    [new ChartSeries("First-time visitors", Trend.VisitorsByMonth.Select(v => (int?)v).ToList())],
+                    [ChartSeries.Of("First-time visitors", Trend.VisitorsByMonth.Select(v => (int?)v))],
                     "First-time visitors");
             }
         }

@@ -1,0 +1,53 @@
+@page
+@model Church.Web.Areas.Finance.Pages.Categories.IndexModel
+@{
+    ViewData["Title"] = "Categories";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="../Index">Financial report</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Categories</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Categories</h1>
+    <a class="btn btn-primary" asp-page="Edit">Add a category</a>
+</div>
+<p class="text-body-secondary">The lines of the report. A group (such as Utilities) can have lines under it (Electric, Water, Gas): members see the group's total and can open it for the details. <strong>List salaries by position (Pastor, Secretary), never by a person's name.</strong></p>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <p class="mb-2">No categories yet. Start from a common list and adjust it, or add your own one by one.</p>
+            <form method="post" asp-page-handler="Starter">
+                <button type="submit" class="btn btn-outline-primary">Add a starter list</button>
+            </form>
+        </div>
+    </div>
+}
+
+@foreach (var kind in new[] { FinanceKind.Income, FinanceKind.Expense })
+{
+    var rows = Model.Rows.Where(r => r.Category.Kind == kind).ToList();
+    if (rows.Count == 0)
+    {
+        continue;
+    }
+
+    <h2 class="h5 mt-3">@(kind == FinanceKind.Income ? "Income" : "Expenses")</h2>
+    <div class="list-group mb-3">
+        @foreach (var row in rows)
+        {
+            var c = row.Category;
+            <a class="list-group-item list-group-item-action @(c.ParentId is null ? "" : "finance-child")" asp-page="Edit" asp-route-id="@c.Id">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="@(c.ParentId is null ? "fw-semibold" : "") me-auto">@(c.ParentId is null ? "" : "↳ ")@c.Name</span>
+                    @if (row.HasChildren) { <span class="badge text-bg-light border">Group</span> }
+                    @if (!c.IsActive) { <span class="badge text-bg-secondary">Off</span> }
+                </div>
+                @if (Model.Changes.Describe(c.Id) is { } changed) { <div class="small text-body-secondary fst-italic">@changed</div> }
+            </a>
+        }
+    </div>
+}

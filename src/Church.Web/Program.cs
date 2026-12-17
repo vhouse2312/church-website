@@ -94,11 +94,14 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeFolder("/Account/Manage");
     options.Conventions.AuthorizeAreaFolder("Admin", "/", Permissions.ManageUsers);
     options.Conventions.AuthorizeAreaFolder("Admin", "/Audit", Permissions.ViewAuditLog);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/SampleContent", Permissions.ManageSystemSettings);
     options.Conventions.AuthorizeAreaFolder("Site", "/", Permissions.ManageSite);
     options.Conventions.AuthorizeAreaFolder("Content", "/", Permissions.ManageContent);
     options.Conventions.AuthorizeAreaFolder("Members", "/", Permissions.ViewMembersArea);
     options.Conventions.AuthorizeAreaFolder("Members", "/Attendance", Permissions.ViewAttendanceTrends);
     options.Conventions.AuthorizeAreaFolder("Attendance", "/", Permissions.EnterAttendance);
+    options.Conventions.AuthorizeAreaFolder("Members", "/Finance", Permissions.ViewFinancialDisclosure);
+    options.Conventions.AuthorizeAreaFolder("Finance", "/", Permissions.ManageFinancialDisclosure);
 });
 
 var app = builder.Build();
