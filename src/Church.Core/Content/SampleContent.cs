@@ -4,7 +4,7 @@ namespace Church.Core.Content;
 
 /// <summary>
 /// Placeholder text and made-up figures used to show every part of the site before real content is written
-/// (Admin â Sample content). Nothing here describes a real church or person: names are invented, phone
+/// (Admin → Sample content). Nothing here describes a real church or person: names are invented, phone
 /// numbers use the fictional 555-01xx range, and email addresses use example.org.
 /// </summary>
 public static class SampleContent
