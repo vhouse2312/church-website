@@ -18,8 +18,9 @@
     var isMember = await Can(Permissions.ViewMembersArea);
     var canAttendance = await Can(Permissions.EnterAttendance);
     var canFinance = await Can(Permissions.ManageFinancialDisclosure);
+    var canGiving = await Can(Permissions.ManageGiving);
     var seesFinance = await Can(Permissions.ViewFinancialDisclosure);
-    var canManage = canSite || canContent || canUsers || canAudit || canAttendance || canFinance;
+    var canManage = canSite || canContent || canUsers || canAudit || canAttendance || canFinance || canGiving;
     var newMessages = canContent ? await MessageService.UnhandledCountAsync(Context.RequestAborted) : 0;
     var menuPages = await PageQueries.PublishedAsync(isMember || canSite, Context.RequestAborted);
     var aboutPages = menuPages.Where(p => p.Section == PageSection.About).ToList();
@@ -172,11 +173,12 @@
                                         <li><h3 class="dropdown-header">Attendance</h3></li>
                                         <li><a class="dropdown-item" asp-area="Attendance" asp-page="/Index">Enter attendance</a></li>
                                     }
-                                    @if (canFinance)
+                                    @if (canFinance || canGiving)
                                     {
                                         if (canContent || canAttendance) { <li><hr class="dropdown-divider" /></li> }
                                         <li><h3 class="dropdown-header">Finance</h3></li>
-                                        <li><a class="dropdown-item" asp-area="Finance" asp-page="/Index">Monthly reports</a></li>
+                                        if (canFinance) { <li><a class="dropdown-item" asp-area="Finance" asp-page="/Index">Monthly reports</a></li> }
+                                        if (canGiving) { <li><a class="dropdown-item" asp-area="Giving" asp-page="/Index">Giving records</a></li> }
                                     }
                                     @if (canSite)
                                     {
@@ -203,6 +205,7 @@
                                         }
                                         @if (canSystem)
                                         {
+                                            <li><a class="dropdown-item" asp-area="Admin" asp-page="/SystemCheck/Index">System check</a></li>
                                             <li><a class="dropdown-item" asp-area="Admin" asp-page="/SampleContent/Index">Sample content</a></li>
                                         }
                                     }

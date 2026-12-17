@@ -5,6 +5,7 @@ using Church.Core.Security;
 using Church.Data;
 using Church.Web;
 using Church.Web.Infrastructure;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,7 +20,29 @@ var storageRoot = Path.Combine(builder.Environment.ContentRootPath, config["Stor
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
-builder.Services.AddSingleton<IEmailSender, FolderEmailSender>();
+// Email: a real mail server when Email:Host is configured; otherwise emails are saved to App_Data/mail (development).
+builder.Services.Configure<SmtpSettings>(config.GetSection("Email"));
+if (config.GetSection("Email").Get<SmtpSettings>() is { IsConfigured: true })
+{
+    builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+}
+else
+{
+    builder.Services.AddSingleton<IEmailSender, FolderEmailSender>();
+}
+
+// Errors go to App_Data/logs too: shared hosting has no event log we can read.
+var errorLog = new FileErrorLoggerProvider(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "logs"));
+builder.Logging.AddProvider(errorLog);
+builder.Services.AddSingleton(errorLog);
+
+// Keys behind sign-in cookies, antiforgery and email links. Kept on disk so an idled-and-restarted site
+// (common on shared hosting) doesn't sign everyone out or break confirmation links.
+var keysFolder = Path.Combine(builder.Environment.ContentRootPath, config["DataProtection:KeysFolder"] ?? Path.Combine("App_Data", "keys"));
+builder.Services.AddDataProtection()
+    .SetApplicationName("Church.Web")
+    .PersistKeysToFileSystem(new DirectoryInfo(keysFolder));
+builder.Services.AddSingleton(new HostingPaths(storageRoot, keysFolder, errorLog.Folder));
 builder.Services.AddScoped<AccountEmails>();
 builder.Services.AddHttpClient(PwnedPasswordValidator.HttpClientName, PwnedPasswordValidator.Configure);
 builder.Services.AddChurchData(connectionString, storageRoot);
@@ -95,6 +118,7 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeAreaFolder("Admin", "/", Permissions.ManageUsers);
     options.Conventions.AuthorizeAreaFolder("Admin", "/Audit", Permissions.ViewAuditLog);
     options.Conventions.AuthorizeAreaFolder("Admin", "/SampleContent", Permissions.ManageSystemSettings);
+    options.Conventions.AuthorizeAreaFolder("Admin", "/SystemCheck", Permissions.ManageSystemSettings);
     options.Conventions.AuthorizeAreaFolder("Site", "/", Permissions.ManageSite);
     options.Conventions.AuthorizeAreaFolder("Content", "/", Permissions.ManageContent);
     options.Conventions.AuthorizeAreaFolder("Members", "/", Permissions.ViewMembersArea);
@@ -102,6 +126,7 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeAreaFolder("Attendance", "/", Permissions.EnterAttendance);
     options.Conventions.AuthorizeAreaFolder("Members", "/Finance", Permissions.ViewFinancialDisclosure);
     options.Conventions.AuthorizeAreaFolder("Finance", "/", Permissions.ManageFinancialDisclosure);
+    options.Conventions.AuthorizeAreaFolder("Giving", "/", Permissions.ManageGiving);
 });
 
 var app = builder.Build();

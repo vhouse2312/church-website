@@ -39,6 +39,9 @@ public sealed class SampleContentService(ChurchDbContext db, ICurrentUser curren
         (nameof(VisitorMessage), "Visitor messages"),
         (nameof(PrayerRequest), "Prayer requests"),
         (nameof(AttendanceRecord), "Attendance counts"),
+        (nameof(Deposit), "Giving deposits"),
+        (nameof(Giver), "Givers"),
+        (nameof(GivingFund), "Giving funds"),
         (nameof(FinanceMonth), "Finance months"),
         (nameof(FinanceAccount), "Bank accounts"),
         (nameof(FinanceCategory), "Finance categories"),
@@ -330,6 +333,78 @@ public sealed class SampleContentService(ChurchDbContext db, ICurrentUser curren
 
         await db.SaveChangesAsync(cancellationToken);
 
+        // Giving: funds only when there are none; givers skip envelope numbers already used;
+        // eight weekly deposits (the newest left open), each matching its slip total.
+        var fundIds = await db.GivingFunds.AsNoTracking().Where(f => f.IsActive).OrderBy(f => f.SortOrder).Select(f => f.Id).ToListAsync(cancellationToken);
+        if (fundIds.Count == 0)
+        {
+            var newFunds = GivingRules.StarterFunds.Select((name, i) => Stamp(new GivingFund { Name = name, SortOrder = (i + 1) * 10 }, now)).ToList();
+            foreach (var fund in newFunds)
+            {
+                Track(fund, () => fund.Id.ToString(ChurchTime.Culture));
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+            fundIds = newFunds.Select(f => f.Id).ToList();
+        }
+
+        var envelopes = await db.Givers.Where(g => g.EnvelopeNumber != null).Select(g => g.EnvelopeNumber!).ToListAsync(cancellationToken);
+        var sampleGivers = new List<(Giver Giver, decimal Weekly)>();
+        foreach (var item in SampleContent.Givers.Where(g => !envelopes.Contains(g.Envelope)))
+        {
+            var giver = Stamp(new Giver
+            {
+                Name = item.Name,
+                EnvelopeNumber = item.Envelope,
+                AddressLine1 = item.Street.Length == 0 ? null : item.Street,
+                City = item.Street.Length == 0 ? null : SampleContent.SampleCity,
+                State = item.Street.Length == 0 ? null : "ST",
+                PostalCode = item.Street.Length == 0 ? null : "00000",
+            }, now);
+            Track(giver, () => giver.Id.ToString(ChurchTime.Culture));
+            sampleGivers.Add((giver, item.Weekly));
+        }
+
+        var deposits = new List<Deposit>();
+        for (var week = 0; week < 8; week++)
+        {
+            var deposit = Stamp(new Deposit { DepositDate = sunday.AddDays(-7 * week), IsClosed = week > 0 }, now);
+            Track(deposit, () => deposit.Id.ToString(ChurchTime.Culture));
+            deposits.Add(deposit);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        foreach (var (deposit, week) in deposits.Select((d, w) => (d, w)))
+        {
+            var total = 0m;
+            void Give(int? giverId, int fundId, GiftMethod method, decimal amount, string? check)
+            {
+                db.Gifts.Add(new Gift { DepositId = deposit.Id, GiverId = giverId, FundId = fundId, Method = method, Amount = amount, CheckNumber = check, RequestId = Guid.NewGuid() });
+                total += amount;
+            }
+
+            foreach (var ((giver, weekly), i) in sampleGivers.Select((g, i) => (g, i)))
+            {
+                if ((week + i) % 4 == 3)
+                {
+                    continue; // nobody gives every single week
+                }
+
+                var method = i % 3 == 0 ? GiftMethod.Online : GiftMethod.Check;
+                var check = method == GiftMethod.Check ? (1000 + (week * 10) + i).ToString(ChurchTime.Culture) : null;
+                Give(giver.Id, fundIds[0], method, weekly, check);
+                if (fundIds.Count > 2 && i % 2 == 0)
+                {
+                    Give(giver.Id, fundIds[(week % (fundIds.Count - 1)) + 1], method, Math.Round(weekly / 5, 0), check);
+                }
+            }
+
+            Give(null, fundIds.Count > 1 ? fundIds[1] : fundIds[0], GiftMethod.Cash, 85m + (week * 7), null);
+            deposit.SlipTotal = total;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+
         db.SampleRecords.AddRange(added.Select(a => new SampleRecord { EntityType = a.Type, EntityKey = a.Key(), CreatedUtc = now }));
         await db.SaveChangesAsync(cancellationToken);
         return await StatusAsync(cancellationToken);
@@ -366,6 +441,18 @@ public sealed class SampleContentService(ChurchDbContext db, ICurrentUser curren
                     break;
                 case nameof(FinanceCategory):
                     left = await RemoveCategoriesAsync(ids, cancellationToken);
+                    break;
+                case nameof(Deposit):
+                    db.Gifts.RemoveRange(await db.Gifts.Where(g => ids.Contains(g.DepositId)).ToListAsync(cancellationToken));
+                    left = await RemoveByIdAsync(db.Deposits, ids, ids, cancellationToken);
+                    break;
+                case nameof(Giver):
+                    var usedGivers = await db.Gifts.Where(g => g.GiverId != null && ids.Contains(g.GiverId.Value)).Select(g => g.GiverId!.Value).Distinct().ToListAsync(cancellationToken);
+                    left = await RemoveByIdAsync(db.Givers, ids.Except(usedGivers).ToList(), ids, cancellationToken);
+                    break;
+                case nameof(GivingFund):
+                    var usedFunds = await db.Gifts.Where(g => ids.Contains(g.FundId)).Select(g => g.FundId).Distinct().ToListAsync(cancellationToken);
+                    left = await RemoveByIdAsync(db.GivingFunds, ids.Except(usedFunds).ToList(), ids, cancellationToken);
                     break;
                 default:
                     left = type switch

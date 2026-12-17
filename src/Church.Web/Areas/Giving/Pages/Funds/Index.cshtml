@@ -1,0 +1,38 @@
+@page
+@model Church.Web.Areas.Giving.Pages.Funds.IndexModel
+@{
+    ViewData["Title"] = "Funds";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="../Index">Giving</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Funds</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Funds</h1>
+    <a class="btn btn-primary" asp-page="Edit">Add a fund</a>
+</div>
+<p class="text-body-secondary">Where gifts go, such as Tithes, Offering or Building fund. Statements list each giver's total by fund.</p>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="alert alert-info">
+        <p>No funds yet. Start with a common list and rename or turn off what you don't use.</p>
+        <form method="post" asp-page-handler="Starter">
+            <button type="submit" class="btn btn-primary">Add a starter list</button>
+        </form>
+    </div>
+}
+<div class="list-group mb-3">
+    @foreach (var row in Model.Rows)
+    {
+        <a class="list-group-item list-group-item-action" asp-page="Edit" asp-route-id="@row.Fund.Id">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-semibold me-auto">@row.Fund.Name</span>
+                @if (!row.Fund.IsActive) { <span class="badge text-bg-secondary">Off</span> }
+            </div>
+            @if (Model.Changes.Describe(row.Fund.Id) is { } changed) { <div class="small text-body-secondary fst-italic">@changed</div> }
+        </a>
+    }
+</div>

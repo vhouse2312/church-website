@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Church.Core\Church.Core.csproj" />
     <ProjectReference Include="..\..\src\Church.Data\Church.Data.csproj" />
+    <ProjectReference Include="..\..\src\Church.Web\Church.Web.csproj" />
   </ItemGroup>
 
 </Project>

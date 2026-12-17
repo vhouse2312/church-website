@@ -58,6 +58,14 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
 
     public DbSet<SampleRecord> SampleRecords => Set<SampleRecord>();
 
+    public DbSet<GivingFund> GivingFunds => Set<GivingFund>();
+
+    public DbSet<Giver> Givers => Set<Giver>();
+
+    public DbSet<Deposit> Deposits => Set<Deposit>();
+
+    public DbSet<Gift> Gifts => Set<Gift>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -192,6 +200,36 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
         });
 
         builder.Entity<SampleRecord>(sample => sample.HasIndex(s => new { s.EntityType, s.EntityKey }).IsUnique());
+
+        builder.Entity<GivingFund>(fund =>
+        {
+            fund.HasIndex(f => f.RequestId).IsUnique();
+            fund.HasIndex(f => f.Name).IsUnique();
+        });
+
+        builder.Entity<Giver>(giver =>
+        {
+            giver.HasIndex(g => g.RequestId).IsUnique();
+            giver.HasIndex(g => g.EnvelopeNumber).IsUnique().HasFilter("[EnvelopeNumber] IS NOT NULL");
+            giver.HasIndex(g => g.Name);
+        });
+
+        builder.Entity<Deposit>(deposit =>
+        {
+            deposit.HasIndex(d => d.RequestId).IsUnique();
+            deposit.HasIndex(d => d.DepositDate);
+            deposit.Property(d => d.SlipTotal).HasPrecision(12, 2);
+        });
+
+        builder.Entity<Gift>(gift =>
+        {
+            gift.HasIndex(g => g.RequestId).IsUnique();
+            gift.HasIndex(g => new { g.GiverId, g.DepositId });
+            gift.Property(g => g.Amount).HasPrecision(12, 2);
+            gift.HasOne<Deposit>().WithMany().HasForeignKey(g => g.DepositId).OnDelete(DeleteBehavior.Cascade);
+            gift.HasOne<Giver>().WithMany().HasForeignKey(g => g.GiverId).OnDelete(DeleteBehavior.Restrict);
+            gift.HasOne<GivingFund>().WithMany().HasForeignKey(g => g.FundId).OnDelete(DeleteBehavior.Restrict);
+        });
 
         builder.Entity<FinanceBalance>(balance =>
         {

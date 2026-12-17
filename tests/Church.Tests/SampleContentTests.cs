@@ -89,6 +89,9 @@ public class SampleContentTests
         Assert.Empty(read.AttendanceRecords);
         Assert.Empty(read.FinanceMonths);
         Assert.Empty(read.FinanceEntries);
+        Assert.Empty(read.Gifts);
+        Assert.Empty(read.Deposits);
+        Assert.Empty(read.Givers);
         Assert.Empty(read.FinanceCategories);
         Assert.Empty(read.GalleryPhotos);
         Assert.Empty(read.PrayerRequests);

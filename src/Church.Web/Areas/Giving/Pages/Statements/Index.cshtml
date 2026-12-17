@@ -1,0 +1,69 @@
+@page
+@model Church.Web.Areas.Giving.Pages.Statements.IndexModel
+@{
+    ViewData["Title"] = $"Year-end statements {Model.ShownYear}";
+    var missing = Model.Rows.Count(r => !r.HasAddress);
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="../Index">Giving</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Statements</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Year-end statements</h1>
+    @if (Model.Rows.Count > 0)
+    {
+        <a class="btn btn-primary" asp-page="Print" asp-route-year="@Model.ShownYear">Print all (@Model.Rows.Count)</a>
+    }
+</div>
+<p class="text-body-secondary">One statement per giver, listing each gift and the total by fund, for their tax records. Loose cash with no name isn't on any statement.</p>
+
+@if (Model.Years.Count > 1)
+{
+    <form method="get" class="d-flex gap-2 mb-3">
+        <label for="year" class="visually-hidden">Year</label>
+        <select id="year" name="year" class="form-select w-auto">
+            @foreach (var y in Model.Years)
+            {
+                <option value="@y" selected="@(y == Model.ShownYear)">@y</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-primary">Show</button>
+    </form>
+}
+
+@if (missing > 0)
+{
+    <div class="alert alert-warning">@missing @(missing == 1 ? "giver has" : "givers have") no address yet, so their statement can't be mailed. Open them below to add one.</div>
+}
+
+@if (Model.Rows.Count == 0)
+{
+    <p class="text-body-secondary">No named gifts in @Model.ShownYear.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <caption class="visually-hidden">Givers with gifts in @Model.ShownYear</caption>
+            <thead><tr><th scope="col">Giver</th><th scope="col" class="text-end">Gifts</th><th scope="col" class="text-end">Total</th><th scope="col"><span class="visually-hidden">Statement</span></th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <th scope="row" class="fw-normal">
+                            <a asp-page="../Givers/Edit" asp-route-id="@row.GiverId">@row.Name</a>
+                            @if (row.EnvelopeNumber is not null) { <span class="small text-body-secondary">#@row.EnvelopeNumber</span> }
+                            @if (!row.HasAddress) { <span class="badge text-bg-warning">No address</span> }
+                        </th>
+                        <td class="text-end">@row.Gifts</td>
+                        <td class="text-end">@GivingRules.Money(row.Total)</td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-page="View" asp-route-year="@Model.ShownYear" asp-route-giverId="@row.GiverId">Statement</a></td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot><tr><th scope="row">Total</th><td class="text-end">@Model.Rows.Sum(r => r.Gifts)</td><td class="text-end fw-semibold">@GivingRules.Money(Model.Rows.Sum(r => r.Total))</td><td></td></tr></tfoot>
+        </table>
+    </div>
+}

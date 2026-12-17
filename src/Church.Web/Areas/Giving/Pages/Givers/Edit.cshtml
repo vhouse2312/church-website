@@ -1,0 +1,90 @@
+@page "{id:int?}"
+@model Church.Web.Areas.Giving.Pages.Givers.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add a giver" : Model.Input.Name;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="../Index">Giving</a></li>
+        <li class="breadcrumb-item"><a asp-page="Index">Givers</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">@ViewData["Title"]</h1>
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(Giver), Model.Id))" />
+</div>
+
+@if (Model.Years.Count > 0)
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach (var (year, total) in Model.Years)
+        {
+            <a class="btn btn-outline-secondary" asp-page="../Statements/View" asp-route-year="@year" asp-route-giverId="@Model.Id">@year statement: @GivingRules.Money(total)</a>
+        }
+    </div>
+}
+
+<form method="post" data-change-tracker novalidate>
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="RequestId" />
+    <div class="row g-3">
+        <div class="col-12 col-md-8">
+            <label asp-for="Input.Name" class="form-label"></label>
+            <input asp-for="Input.Name" class="form-control" autocomplete="off" placeholder="e.g. John and Mary Smith" />
+            <span asp-validation-for="Input.Name" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-4">
+            <label asp-for="Input.EnvelopeNumber" class="form-label"></label>
+            <input asp-for="Input.EnvelopeNumber" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Input.EnvelopeNumber" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.AddressLine1" class="form-label"></label>
+            <input asp-for="Input.AddressLine1" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Input.AddressLine1" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.AddressLine2" class="form-label"></label>
+            <input asp-for="Input.AddressLine2" class="form-control" autocomplete="off" />
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.City" class="form-label"></label>
+            <input asp-for="Input.City" class="form-control" autocomplete="off" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="Input.State" class="form-label"></label>
+            <input asp-for="Input.State" class="form-control" autocomplete="off" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="Input.PostalCode" class="form-label"></label>
+            <input asp-for="Input.PostalCode" class="form-control" inputmode="numeric" autocomplete="off" />
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Email" class="form-label"></label>
+            <input asp-for="Input.Email" type="email" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.Note" class="form-label"></label>
+            <textarea asp-for="Input.Note" class="form-control" rows="2" maxlength="300"></textarea>
+        </div>
+        <div class="col-12">
+            <div class="form-check form-switch">
+                <input asp-for="Input.IsActive" class="form-check-input" role="switch" />
+                <label asp-for="Input.IsActive" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+    <partial name="_ChangeTrackerBar" model="@(Model.IsNew ? "Add giver" : "Save")" />
+</form>
+
+@if (!Model.IsNew)
+{
+    <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" class="mt-4">
+        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+        <button type="submit" class="btn btn-outline-danger" data-confirm="Delete this giver? Only givers with no gifts can be deleted.">Delete</button>
+    </form>
+}
