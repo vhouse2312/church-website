@@ -84,3 +84,9 @@ public sealed record CardImageFields(string? ImageKey);
 
 /// <summary>Model for the _NewsCard partial.</summary>
 public sealed record NewsCardView(Church.Data.Services.NewsCard Post, Church.Data.Services.SlotImageMap Images, TimeZoneInfo Zone);
+
+/// <summary>Model for the _HistoryButton partial: the audit log's record type (entity class name) and key.</summary>
+public sealed record HistoryLink(string Entity, object? Key)
+{
+    public string? KeyText => Key is null ? null : Convert.ToString(Key, CultureInfo.InvariantCulture);
+}

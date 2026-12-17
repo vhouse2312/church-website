@@ -25,7 +25,8 @@ public class PermissionsTests
     [InlineData(Roles.Pastor, Permissions.ManageGiving, true)]
     [InlineData(Roles.SuperUser, Permissions.ManageGiving, false)]
     [InlineData(Roles.SuperUser, Permissions.ManageUsers, true)]
-    [InlineData(Roles.Pastor, Permissions.ViewAuditLog, false)]
+    [InlineData(Roles.Pastor, Permissions.ViewAuditLog, true)]
+    [InlineData(Roles.SuperUser, Permissions.ViewAuditLog, false)]
     [InlineData(Roles.Administrator, Permissions.ViewAuditLog, true)]
     [InlineData(Roles.Administrator, Permissions.ManageSystemSettings, true)]
     public void Role_permission_matrix(string role, string permission, bool expected) =>

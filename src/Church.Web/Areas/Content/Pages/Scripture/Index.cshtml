@@ -34,6 +34,7 @@
                 <span class="small @(verse.StartDate < Model.Today ? "text-body-secondary" : "")">@ChurchTime.FormatLongDate(verse.StartDate), @verse.StartDate.Year</span>
             </div>
             <div class="small text-body-secondary text-truncate">@verse.Text</div>
+            @if (Model.Changes.Describe(verse.Id) is { } changed) { <div class="small text-body-secondary fst-italic">@changed</div> }
         </a>
     }
 </div>

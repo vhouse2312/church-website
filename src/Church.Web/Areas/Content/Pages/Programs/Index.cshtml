@@ -26,6 +26,7 @@
                 @if (item.HasPdf) { <span class="badge text-bg-light border">PDF</span> }
             </div>
             <div class="small text-body-secondary">@item.Title@(item.Theme is null ? "" : $" — {item.Theme}")</div>
+            @if (Model.Changes.Describe(item.Id) is { } changed) { <div class="small text-body-secondary fst-italic">@changed</div> }
         </a>
     }
 </div>

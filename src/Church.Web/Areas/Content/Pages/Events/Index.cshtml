@@ -23,6 +23,7 @@
             <div class="small text-body-secondary">
                 @(ev.Recurrence == EventRecurrence.None ? Model.When(ev) : $"{ev.Schedule} · starting {Model.When(ev)}")
             </div>
+            @if (Model.Changes.Describe(ev.Id) is { } changed) { <div class="small text-body-secondary fst-italic">@changed</div> }
         </a>
     }
 </div>

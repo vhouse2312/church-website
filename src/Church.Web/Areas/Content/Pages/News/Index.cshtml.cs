@@ -1,11 +1,15 @@
 using Church.Core;
+using Church.Core.Entities;
 using Church.Data.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Church.Web.Areas.Content.Pages.News;
 
-public class IndexModel(NewsQueries news, SiteSettingsService settings, TimeProvider clock) : PageModel
+public class IndexModel(NewsQueries news, SiteSettingsService settings, TimeProvider clock, AuditService audit) : PageModel
 {
+    /// <summary>Who last changed each item on this page (from the audit log).</summary>
+    public LastChangedMap Changes { get; private set; } = LastChangedMap.Empty;
+
     public PagedResult<NewsCard> Result { get; private set; } = new([], 1, 20, 0);
 
     public TimeZoneInfo Zone { get; private set; } = TimeZoneInfo.Utc;
@@ -17,6 +21,7 @@ public class IndexModel(NewsQueries news, SiteSettingsService settings, TimeProv
         Zone = ChurchTime.Resolve((await settings.GetAsync(cancellationToken)).TimeZoneId);
         NowUtc = clock.GetUtcNow().UtcDateTime;
         Result = await news.AllAsync(page, 20, cancellationToken);
+        Changes = await audit.LastChangedAsync(nameof(NewsPost), Result.Items.Select(i => (object)i.Id), Zone, cancellationToken);
     }
 
     public (string Text, string Css) Status(NewsCard post) => post switch

@@ -13,6 +13,7 @@
         <h1 class="h3 mb-1">@Model.Detail.FullName</h1>
         <div class="text-break-all">@Model.Detail.Email</div>
         <div class="small text-body-secondary">Status: @Model.Detail.Status · Two-factor: @(Model.Detail.TwoFactorEnabled ? "on" : "off")</div>
+        <div class="mt-2"><partial name="_HistoryButton" model="@(new HistoryLink("ApplicationUser", Model.Id))" /></div>
         @if (Model.Detail.HasPhoto)
         {
             <form method="post" asp-page-handler="RemovePhoto" asp-route-id="@Model.Id" class="mt-2">

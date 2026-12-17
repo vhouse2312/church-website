@@ -1,3 +1,5 @@
+using System.Globalization;
+using Church.Core;
 using Church.Core.Abstractions;
 using Church.Core.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -81,6 +83,40 @@ public sealed class AuditService(ChurchDbContext db, ICurrentUser currentUser, T
         return new PagedResult<AuditRow>(items, page, pageSize, total);
     }
 
+    /// <summary>The latest change to each of the given records (one query), for "Last changed" lines on leaders' lists.</summary>
+    public async Task<LastChangedMap> LastChangedAsync(
+        string entityType, IEnumerable<object> keys, TimeZoneInfo zone, CancellationToken cancellationToken)
+    {
+        var wanted = keys.Select(k => Convert.ToString(k, CultureInfo.InvariantCulture) ?? "").Distinct().ToList();
+        if (wanted.Count == 0)
+        {
+            return LastChangedMap.Empty;
+        }
+
+        var rows = await db.AuditEntries.AsNoTracking()
+            .Where(a => a.EntityType == entityType && wanted.Contains(a.EntityKey))
+            .GroupBy(a => a.EntityKey)
+            .Select(g => g.OrderByDescending(a => a.UtcTime).ThenByDescending(a => a.Id)
+                .Select(a => new { a.EntityKey, a.UtcTime, a.UserName })
+                .First())
+            .ToListAsync(cancellationToken);
+
+        return new LastChangedMap(
+            rows.ToDictionary(r => r.EntityKey, r => new FieldLastChange(r.UtcTime, r.UserName), StringComparer.Ordinal), zone);
+    }
+
     public Task<List<string>> EntityTypesAsync(CancellationToken cancellationToken) =>
         db.AuditEntries.AsNoTracking().Select(a => a.EntityType).Distinct().OrderBy(t => t).ToListAsync(cancellationToken);
+}
+
+/// <summary>Who last changed each record on a list, as "Last changed Dec 16, 3:10 PM by Ada".</summary>
+public sealed class LastChangedMap(IReadOnlyDictionary<string, FieldLastChange> changes, TimeZoneInfo zone)
+{
+    public static readonly LastChangedMap Empty = new(new Dictionary<string, FieldLastChange>(), TimeZoneInfo.Utc);
+
+    public FieldLastChange? Get(object key) =>
+        changes.TryGetValue(Convert.ToString(key, CultureInfo.InvariantCulture) ?? "", out var change) ? change : null;
+
+    public string? Describe(object key) =>
+        Get(key) is { } change ? $"Last changed {ChurchTime.Format(change.UtcTime, zone)} by {change.UserName ?? "System"}" : null;
 }

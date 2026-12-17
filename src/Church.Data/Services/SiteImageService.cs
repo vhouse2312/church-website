@@ -18,6 +18,8 @@ public sealed class SlotImageMap(IReadOnlyDictionary<string, SiteImageInfo> imag
 
     public string? Alt(ImageSlot slot) => images.TryGetValue(slot.Key, out var image) ? image.AltText : null;
 
+    public SiteImageInfo? Info(ImageSlot slot) => images.TryGetValue(slot.Key, out var image) ? image : null;
+
     /// <summary>A content item's own image, else the site's default card image, else the placeholder.</summary>
     public string CardUrl(string? itemImageKey) =>
         itemImageKey is not null ? ContentImages.Url(itemImageKey) : Url(ImageSlots.Card);
@@ -101,6 +103,12 @@ public sealed class SiteImageService(
             }
 
             var current = await GetAsync(slot.Key, cancellationToken);
+            if (webp is null && current is not null && current.AltText == image.AltText)
+            {
+                // Only the description was saved, and it already has this value (e.g. the form was sent twice).
+                return SaveOutcome<SiteImageInfo>.Success();
+            }
+
             return current is null
                 ? SaveOutcome<SiteImageInfo>.Failed("Someone removed this image while you were editing. Upload it again.")
                 : SaveOutcome<SiteImageInfo>.Conflicted(current, new ConflictInfo(current.UpdatedByName ?? "another user", current.UpdatedUtc));

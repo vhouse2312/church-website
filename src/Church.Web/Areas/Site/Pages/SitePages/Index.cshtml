@@ -27,6 +27,7 @@
                     @if (item.Visibility == ContentVisibility.Members) { <span class="badge text-bg-dark">Members</span> }
                 </div>
                 <div class="small text-body-secondary text-break">@item.Url · order @item.SortOrder</div>
+                @if (Model.Changes.Describe(item.Id) is { } changed) { <div class="small text-body-secondary fst-italic">@changed</div> }
             </a>
         }
     </div>
