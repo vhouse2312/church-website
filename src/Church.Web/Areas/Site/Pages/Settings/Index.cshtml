@@ -3,7 +3,10 @@
 @{
     ViewData["Title"] = "Site settings";
 }
-<h1 class="h3">Site settings</h1>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Site settings</h1>
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(SiteSettings), SiteSettings.SingletonId))" />
+</div>
 <p class="text-body-secondary">Everything specific to this church lives here. Changes appear on the site right away.</p>
 
 <form method="post" data-change-tracker novalidate>

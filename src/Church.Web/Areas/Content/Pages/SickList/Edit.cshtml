@@ -9,7 +9,10 @@
         <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
     </ol>
 </nav>
-<h1 class="h3">@ViewData["Title"]</h1>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">@ViewData["Title"]</h1>
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(SickListEntry), Model.Id))" />
+</div>
 @if (!Model.IsActive)
 {
     <div class="alert alert-secondary">This person was removed from the list. Members don't see them.</div>

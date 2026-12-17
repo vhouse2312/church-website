@@ -9,7 +9,10 @@
         <li class="breadcrumb-item active" aria-current="page">@Model.Slot.Name</li>
     </ol>
 </nav>
-<h1 class="h3">@Model.Slot.Name</h1>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">@Model.Slot.Name</h1>
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(SiteImage), Model.Current?.Id))" />
+</div>
 <p class="text-body-secondary">@Model.Slot.Usage Size: <strong>@Model.Slot.SizeLabel</strong> pixels.
     @if (Model.Slot.Fit == ImageFit.Contain)
     {

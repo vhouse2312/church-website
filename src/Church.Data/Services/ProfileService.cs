@@ -49,6 +49,12 @@ public sealed class ProfileService(ChurchDbContext db, IPhotoStore photoStore, A
                 return SaveOutcome<ProfileDetail>.Failed("Your account could not be found.");
             }
 
+            if (current.FirstName == user.FirstName && current.LastName == user.LastName && current.PhoneNumber == user.PhoneNumber)
+            {
+                // The same form was sent twice: the profile already holds these values.
+                return SaveOutcome<ProfileDetail>.Success();
+            }
+
             var info = await audit.LastWriterAsync(nameof(ApplicationUser), userId, cancellationToken);
             return SaveOutcome<ProfileDetail>.Conflicted(current, info);
         }

@@ -60,12 +60,35 @@ public sealed class SiteSettingsService(
         catch (DbUpdateConcurrencyException)
         {
             db.ChangeTracker.Clear();
+            if (await AlreadySavedAsync(apply, cancellationToken))
+            {
+                // The same form was sent twice (or someone saved identical values): nothing would be lost.
+                cache.Remove(CacheKey);
+                return SaveOutcome<SiteSettings>.Success();
+            }
+
             var current = await LoadAsync(cancellationToken) ?? new SiteSettings();
             return SaveOutcome<SiteSettings>.Conflicted(current, new ConflictInfo(current.UpdatedByName ?? "another user", current.UpdatedUtc));
         }
 
         cache.Remove(CacheKey);
         return SaveOutcome<SiteSettings>.Success();
+    }
+
+    /// <summary>True when the stored settings already hold exactly what <paramref name="apply"/> would write.</summary>
+    private async Task<bool> AlreadySavedAsync(Action<SiteSettings> apply, CancellationToken cancellationToken)
+    {
+        var fresh = await db.SiteSettings.SingleOrDefaultAsync(s => s.Id == SiteSettings.SingletonId, cancellationToken);
+        if (fresh is null)
+        {
+            return false;
+        }
+
+        apply(fresh);
+        db.ChangeTracker.DetectChanges();
+        var unchanged = !db.Entry(fresh).Properties.Any(p => p.IsModified);
+        db.ChangeTracker.Clear();
+        return unchanged;
     }
 
     private Task<SiteSettings?> LoadAsync(CancellationToken cancellationToken) =>

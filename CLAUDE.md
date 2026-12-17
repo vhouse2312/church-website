@@ -36,7 +36,8 @@ Users can hold several roles. Pages authorize on PERMISSIONS (policies), never r
 | ManageFinancialDisclosure (enter + publish months) | Finance, Admin |
 | ManageGiving (individual gifts, statements) | Finance, Pastor, Admin |
 | ManageUsers (approve accounts, change roles) | SuperUser (limited), Pastor, Admin |
-| ViewAuditLog, ManageSystemSettings | Admin |
+| ViewAuditLog (full change history) | Pastor, Admin |
+| ManageSystemSettings | Admin |
 
 Role-grant rules (enforce in Core service + unit tests):
 - Admin grants any role. Pastor grants Guest, Member, AttendanceRecorder, Finance, SuperUser. SuperUser can only promote Guest → Member.

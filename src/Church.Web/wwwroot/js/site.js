@@ -1,9 +1,15 @@
 // Site-wide behavior. No jQuery, no inline scripts (strict CSP).
 
-// Disable submit buttons and show a spinner once a POST form is submitted (prevents double-submits).
+// Double-submit protection: once a POST form is sent, further submits are ignored (double-click, double-tap,
+// Enter pressed twice) and its submit buttons are disabled with a spinner.
 document.addEventListener('submit', (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post' || event.defaultPrevented) return;
+  if (form.dataset.submitting === 'true') {
+    event.preventDefault();
+    return;
+  }
+  form.dataset.submitting = 'true';
   const buttons = [...form.querySelectorAll('button[type="submit"], input[type="submit"]')];
   // Defer so the clicked button's name/value is still included in the submission.
   setTimeout(() => {
@@ -22,6 +28,7 @@ document.addEventListener('submit', (event) => {
 // Re-enable buttons when the page is restored from the back/forward cache.
 window.addEventListener('pageshow', (event) => {
   if (!event.persisted) return;
+  document.querySelectorAll('form[data-submitting]').forEach((form) => { delete form.dataset.submitting; });
   document.querySelectorAll('form button[disabled], form input[type="submit"][disabled]').forEach((button) => {
     if (button.matches('[data-change-reset]')) return;
     button.disabled = false;

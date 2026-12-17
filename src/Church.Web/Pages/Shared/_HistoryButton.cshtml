@@ -1,0 +1,10 @@
+@model HistoryLink
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService Authorization
+@* "History" button on edit pages: every change to this record. Only for people who may see the audit log. *@
+@if (Model.Key is not null && (await Authorization.AuthorizeAsync(User, Permissions.ViewAuditLog)).Succeeded)
+{
+    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+    <a class="btn btn-outline-secondary" asp-area="Admin" asp-page="/Audit/Index"
+       asp-route-entity="@Model.Entity" asp-route-key="@Model.KeyText" asp-route-returnUrl="@returnUrl">History</a>
+}

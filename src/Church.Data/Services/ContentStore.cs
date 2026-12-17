@@ -78,6 +78,12 @@ public sealed class ContentStore(ChurchDbContext db, ICurrentUser currentUser, T
         catch (DbUpdateConcurrencyException)
         {
             DeleteImage(written);
+            if (image.Kind == ImageChangeKind.Keep && await AlreadySavedAsync(id, apply, cancellationToken))
+            {
+                // The same form was sent twice (or someone saved identical values): nothing would be lost.
+                return SaveOutcome<T>.Success();
+            }
+
             return await ConflictAsync<T>(id, cancellationToken);
         }
         catch (DbUpdateException ex) when (DbErrors.IsUniqueViolation(ex))
@@ -117,6 +123,27 @@ public sealed class ContentStore(ChurchDbContext db, ICurrentUser currentUser, T
 
         DeleteImage((entity as IHasCardImage)?.ImageKey);
         return SaveOutcome<T>.Success();
+    }
+
+    /// <summary>
+    /// True when the stored record already holds exactly what <paramref name="apply"/> would write,
+    /// e.g. the second of two identical submits. Leaves the change tracker clear either way.
+    /// </summary>
+    private async Task<bool> AlreadySavedAsync<T>(int id, Action<T> apply, CancellationToken cancellationToken)
+        where T : EditableContent
+    {
+        db.ChangeTracker.Clear();
+        var fresh = await db.Set<T>().SingleOrDefaultAsync(e => e.Id == id, cancellationToken);
+        if (fresh is null)
+        {
+            return false;
+        }
+
+        apply(fresh);
+        db.ChangeTracker.DetectChanges();
+        var unchanged = !db.Entry(fresh).Properties.Any(p => p.IsModified);
+        db.ChangeTracker.Clear();
+        return unchanged;
     }
 
     private async Task<SaveOutcome<T>> ConflictAsync<T>(int id, CancellationToken cancellationToken)

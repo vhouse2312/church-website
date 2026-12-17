@@ -26,6 +26,7 @@
                 Shows from @ChurchTime.Format(post.PublishUtc, Model.Zone)
                 @if (post.ExpireUtc is { } expire) { <text> · hides after @ChurchTime.Format(expire, Model.Zone)</text> }
             </div>
+            @if (Model.Changes.Describe(post.Id) is { } changed) { <div class="small text-body-secondary fst-italic">@changed</div> }
         </a>
     }
 </div>

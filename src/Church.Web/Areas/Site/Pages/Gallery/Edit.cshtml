@@ -10,7 +10,10 @@
         <li class="breadcrumb-item active" aria-current="page">Edit photo</li>
     </ol>
 </nav>
-<h1 class="h3">Edit photo</h1>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Edit photo</h1>
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(GalleryPhoto), Model.Id))" />
+</div>
 
 <form method="post" enctype="multipart/form-data" data-change-tracker novalidate>
     <partial name="_ConflictNotice" />

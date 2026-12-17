@@ -35,7 +35,7 @@ public static class Permissions
             [ManageFinancialDisclosure] = [Roles.Finance, Roles.Administrator],
             [ManageGiving] = [Roles.Finance, Roles.Pastor, Roles.Administrator],
             [ManageUsers] = Leaders,
-            [ViewAuditLog] = [Roles.Administrator],
+            [ViewAuditLog] = [Roles.Pastor, Roles.Administrator],
             [ManageSystemSettings] = [Roles.Administrator],
         };
 

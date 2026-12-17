@@ -9,7 +9,10 @@
         <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
     </ol>
 </nav>
-<h1 class="h3">@ViewData["Title"]</h1>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">@ViewData["Title"]</h1>
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(WeeklyProgram), Model.Id))" />
+</div>
 <p class="text-body-secondary">Type the program here, upload the paper copy as a PDF, or both. Visitors see it at <a href="/program">/program</a> once it is published.</p>
 
 <form method="post" enctype="multipart/form-data" data-change-tracker novalidate>

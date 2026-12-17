@@ -19,6 +19,7 @@
                 <div class="card-body">
                     <h2 class="h6 card-title mb-1">@slot.Name</h2>
                     <p class="small text-body-secondary mb-2">@slot.SizeLabel · @slot.Usage</p>
+                    @if (Model.Images.Info(slot) is { } info && Model.Changes.Describe(info.Id) is { } changed) { <p class="small text-body-secondary fst-italic mb-2">@changed</p> }
                     <a class="btn btn-outline-primary" asp-page="Edit" asp-route-slot="@slot.Key">@(Model.Images.Has(slot) ? "Change" : "Upload")</a>
                 </div>
             </div>
