@@ -1,0 +1,63 @@
+@model Church.Web.Areas.Giving.Pages.Statements.StatementView
+@* One year-end giving statement. Each prints on its own page. *@
+@{
+    var s = Model.Statement;
+    var site = Model.Site;
+    var g = s.Giver;
+    string Line(params string?[] parts) => string.Join(", ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
+}
+<article class="statement card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+            <div>
+                <h2 class="h4 mb-1">@site.ChurchName</h2>
+                <div class="small">
+                    @if (site.AddressLine1 is not null) { <div>@site.AddressLine1</div> }
+                    @if (site.AddressLine2 is not null) { <div>@site.AddressLine2</div> }
+                    @if (site.City is not null) { <div>@Line(site.City, site.State) @site.PostalCode</div> }
+                    @if (site.Phone is not null) { <div>@site.Phone</div> }
+                </div>
+            </div>
+            <div class="text-md-end">
+                <div class="h5 mb-1">Giving statement @s.Year</div>
+                <div class="small text-body-secondary">January 1 – December 31, @s.Year</div>
+                <div class="small text-body-secondary">Printed @Model.PrintedOn.ToString("MMMM d, yyyy", ChurchTime.Culture)</div>
+            </div>
+        </div>
+
+        <address class="mb-4">
+            <strong>@g.Name</strong>@if (g.EnvelopeNumber is not null) { <span class="small text-body-secondary"> (envelope #@g.EnvelopeNumber)</span> }<br />
+            @if (g.AddressLine1 is not null) { @g.AddressLine1<br /> }
+            @if (g.AddressLine2 is not null) { @g.AddressLine2<br /> }
+            @if (g.City is not null) { @($"{Line(g.City, g.State)} {g.PostalCode}".Trim()) }
+        </address>
+
+        <p>Thank you for your faithful giving. These are the contributions we received from you in @s.Year.</p>
+
+        <div class="table-responsive">
+            <table class="table table-sm statement-table">
+                <caption class="visually-hidden">Contributions in @s.Year</caption>
+                <thead><tr><th scope="col">Date</th><th scope="col">Fund</th><th scope="col">Method</th><th scope="col" class="text-end">Amount</th></tr></thead>
+                <tbody>
+                    @foreach (var line in s.Lines)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@line.Date.ToString("MMM d", ChurchTime.Culture)</td>
+                            <td>@line.Fund</td>
+                            <td>@line.Method@(line.CheckNumber is null ? "" : $" #{line.CheckNumber}")</td>
+                            <td class="text-end">@GivingRules.Money(line.Amount)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    @foreach (var fund in s.ByFund)
+                    {
+                        <tr class="small"><td colspan="3">@fund.Fund</td><td class="text-end">@GivingRules.Money(fund.Amount)</td></tr>
+                    }
+                    <tr><th scope="row" colspan="3">Total contributions</th><td class="text-end fw-bold">@GivingRules.Money(s.Total)</td></tr>
+                </tfoot>
+            </table>
+        </div>
+        <p class="small mb-0">@GivingRules.StatementNote</p>
+    </div>
+</article>

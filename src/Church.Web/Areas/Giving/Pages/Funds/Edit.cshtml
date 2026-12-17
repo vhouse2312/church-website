@@ -1,0 +1,50 @@
+@page "{id:int?}"
+@model Church.Web.Areas.Giving.Pages.Funds.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add a fund" : Model.Input.Name;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="../Index">Giving</a></li>
+        <li class="breadcrumb-item"><a asp-page="Index">Funds</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">@ViewData["Title"]</h1>
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(GivingFund), Model.Id))" />
+</div>
+
+<form method="post" data-change-tracker novalidate class="finance-setup-form">
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="RequestId" />
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Name" class="form-label"></label>
+            <input asp-for="Input.Name" class="form-control" autocomplete="off" placeholder="e.g. Building fund" />
+            <span asp-validation-for="Input.Name" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.SortOrder" class="form-label"></label>
+            <input asp-for="Input.SortOrder" type="number" min="0" max="9999" inputmode="numeric" class="form-control" />
+            <span asp-validation-for="Input.SortOrder" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <div class="form-check form-switch">
+                <input asp-for="Input.IsActive" class="form-check-input" role="switch" />
+                <label asp-for="Input.IsActive" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+    <partial name="_ChangeTrackerBar" model="@(Model.IsNew ? "Add fund" : "Save")" />
+</form>
+
+@if (!Model.IsNew)
+{
+    <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" class="mt-4">
+        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+        <button type="submit" class="btn btn-outline-danger" data-confirm="Delete this fund? Only funds with no gifts can be deleted.">Delete</button>
+    </form>
+}

@@ -1,0 +1,182 @@
+@page "{id:int}"
+@model Church.Web.Areas.Giving.Pages.Deposits.EditModel
+@{
+    ViewData["Title"] = Model.Title;
+    var deposit = Model.Detail.Deposit;
+    var gifts = Model.Detail.Gifts;
+    var total = Model.Detail.Total;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="../Index">Giving</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Deposit</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">@Model.Title</h1>
+    @if (deposit.IsClosed) { <span class="badge text-bg-secondary fs-6">Closed</span> }
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(Deposit), Model.Id))" />
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 text-body-secondary mb-1">Gifts counted</h2>
+            <p class="stat-money mb-1">@GivingRules.Money(total)</p>
+            <p class="small text-body-secondary mb-0">@gifts.Count @(gifts.Count == 1 ? "gift" : "gifts")</p>
+        </div></div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 text-body-secondary mb-1">Deposit slip</h2>
+            @if (deposit.SlipTotal is { } slip)
+            {
+                var difference = total - slip;
+                <p class="stat-money mb-1">@GivingRules.Money(slip)</p>
+                @if (difference == 0)
+                {
+                    <p class="small text-success mb-0">✓ Matches the gifts</p>
+                }
+                else
+                {
+                    <p class="small text-danger fw-semibold mb-0">Off by @GivingRules.Money(Math.Abs(difference)) (gifts are @(difference > 0 ? "more" : "less"))</p>
+                }
+            }
+            else
+            {
+                <p class="small text-body-secondary mb-0">Enter the slip total below to check the gifts add up.</p>
+            }
+        </div></div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6 text-body-secondary mb-1">By method</h2>
+            @foreach (var (method, amount, count) in GivingRules.ByMethod(gifts))
+            {
+                <div class="d-flex justify-content-between small"><span>@method (@count)</span><span>@GivingRules.Money(amount)</span></div>
+            }
+            @foreach (var fund in GivingRules.ByFund(gifts, Model.Funds))
+            {
+                <div class="d-flex justify-content-between small text-body-secondary"><span>@fund.Fund</span><span>@GivingRules.Money(fund.Amount)</span></div>
+            }
+        </div></div>
+    </div>
+</div>
+
+@if (Model.Funds.Count == 0)
+{
+    <div class="alert alert-info">There are no funds yet. <a asp-page="../Funds/Index">Set up funds</a> first.</div>
+}
+
+@if (deposit.IsClosed)
+{
+    <div class="table-responsive mb-3">
+        <table class="table table-sm align-middle">
+            <caption class="visually-hidden">Gifts in this deposit</caption>
+            <thead><tr><th scope="col">Giver</th><th scope="col">Fund</th><th scope="col">Method</th><th scope="col" class="text-end">Amount</th></tr></thead>
+            <tbody>
+                @foreach (var gift in gifts)
+                {
+                    <tr>
+                        <td>@Model.GiverName(gift.GiverId)</td>
+                        <td>@Model.FundName(gift.FundId)</td>
+                        <td>@gift.Method@(gift.CheckNumber is null ? "" : $" {gift.CheckNumber}")</td>
+                        <td class="text-end">@GivingRules.Money(gift.Amount)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (deposit.Note is not null) { <p><strong>Note:</strong> @deposit.Note</p> }
+    <form method="post" asp-page-handler="Reopen" asp-route-id="@Model.Id">
+        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+        <button type="submit" class="btn btn-outline-secondary" data-confirm="Reopen this deposit so its gifts can be changed?">Reopen for changes</button>
+    </form>
+    return;
+}
+
+<form method="post" data-change-tracker novalidate class="deposit-form">
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <label asp-for="Input.Date" class="form-label"></label>
+            <input asp-for="Input.Date" type="date" class="form-control" />
+            <span asp-validation-for="Input.Date" class="text-danger small"></span>
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="Input.SlipTotal" class="form-label"></label>
+            <input asp-for="Input.SlipTotal" type="number" step="0.01" min="0" inputmode="decimal" class="form-control text-end" />
+            <span asp-validation-for="Input.SlipTotal" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Note" class="form-label"></label>
+            <input asp-for="Input.Note" class="form-control" maxlength="300" />
+        </div>
+    </div>
+
+    <h2 class="h5">Gifts</h2>
+    <p class="small text-body-secondary">One row per check, envelope or online gift. Leave the giver empty for loose cash. Empty rows are ignored; save to get more.</p>
+    <div class="gift-rows">
+        @for (var i = 0; i < Model.Input.Gifts.Count; i++)
+        {
+            var isNew = Model.Input.Gifts[i].Id == 0;
+            <fieldset class="gift-row @(isNew ? "gift-row-new" : "")">
+                <legend class="visually-hidden">@(isNew ? $"New gift {i + 1}" : $"Gift {i + 1}")</legend>
+                <input type="hidden" asp-for="Input.Gifts[i].Id" />
+                <input type="hidden" asp-for="Input.Gifts[i].RequestId" />
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-4">
+                        <label asp-for="Input.Gifts[i].GiverId" class="form-label small mb-1"></label>
+                        <select asp-for="Input.Gifts[i].GiverId" asp-items="Model.GiverOptions" class="form-select">
+                            <option value="">No name (loose cash)</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-lg-2">
+                        <label asp-for="Input.Gifts[i].FundId" class="form-label small mb-1"></label>
+                        <select asp-for="Input.Gifts[i].FundId" asp-items="Model.FundOptions" class="form-select"></select>
+                        <span asp-validation-for="Input.Gifts[i].FundId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6 col-lg-2">
+                        <label asp-for="Input.Gifts[i].Method" class="form-label small mb-1"></label>
+                        <select asp-for="Input.Gifts[i].Method" asp-items="Html.GetEnumSelectList<GiftMethod>()" class="form-select"></select>
+                    </div>
+                    <div class="col-6 col-lg-2" data-show-when="Input_Gifts_@(i)__Method:1">
+                        <label asp-for="Input.Gifts[i].CheckNumber" class="form-label small mb-1"></label>
+                        <input asp-for="Input.Gifts[i].CheckNumber" class="form-control" inputmode="numeric" autocomplete="off" />
+                    </div>
+                    <div class="col-6 col-lg-2">
+                        <label asp-for="Input.Gifts[i].Amount" class="form-label small mb-1"></label>
+                        <input asp-for="Input.Gifts[i].Amount" type="number" step="0.01" min="0" inputmode="decimal" class="form-control text-end" />
+                        <span asp-validation-for="Input.Gifts[i].Amount" class="text-danger small"></span>
+                    </div>
+                    @if (!isNew)
+                    {
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input asp-for="Input.Gifts[i].Remove" class="form-check-input" />
+                                <label asp-for="Input.Gifts[i].Remove" class="form-check-label small">Remove this gift</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </fieldset>
+        }
+    </div>
+    <partial name="_ChangeTrackerBar" model="@("Save deposit")" />
+</form>
+
+<div class="d-flex flex-wrap gap-2 mt-4">
+    <form method="post" asp-page-handler="Close" asp-route-id="@Model.Id">
+        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+        <button type="submit" class="btn btn-outline-primary" data-confirm="Close this deposit? Save any changes first. Its gifts can't be changed until it is reopened.">Close deposit</button>
+    </form>
+    @if (gifts.Count == 0)
+    {
+        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id">
+            <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+            <button type="submit" class="btn btn-outline-danger" data-confirm="Delete this empty deposit?">Delete deposit</button>
+        </form>
+    }
+</div>

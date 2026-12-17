@@ -1,0 +1,99 @@
+@page "/giving"
+@model Church.Web.Areas.Giving.Pages.IndexModel
+@{
+    ViewData["Title"] = "Giving";
+    var summary = Model.Summary;
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Giving</h1>
+    <a class="btn btn-outline-secondary" asp-page="Givers/Index">Givers</a>
+    <a class="btn btn-outline-secondary" asp-page="Funds/Index">Funds (@Model.FundCount)</a>
+    <a class="btn btn-outline-primary" asp-page="Statements/Index" asp-route-year="@summary.Year">Year-end statements</a>
+</div>
+<p class="text-body-secondary">Individual gifts are private: only the Finance team, the Pastor and Administrators see this area. Members see only the monthly financial report.</p>
+
+@if (Model.FundCount == 0)
+{
+    <div class="alert alert-info">First step: <a asp-page="Funds/Index">set up your funds</a> (Tithes, Offering, Building fund...).</div>
+}
+
+<section class="mb-4" aria-labelledby="yearHeading">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h2 id="yearHeading" class="h5 mb-0 me-auto">Given in @summary.Year</h2>
+        @if (Model.Years.Count > 1)
+        {
+            <form method="get" class="d-flex gap-2">
+                <label for="year" class="visually-hidden">Year</label>
+                <select id="year" name="year" class="form-select">
+                    @foreach (var y in Model.Years)
+                    {
+                        <option value="@y" selected="@(y == summary.Year)">@y</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-outline-primary">Show</button>
+            </form>
+        }
+    </div>
+    <div class="row g-3">
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h6 text-body-secondary mb-1">Total</h3>
+                <p class="stat-money mb-1">@GivingRules.Money(summary.Total)</p>
+                <p class="small text-body-secondary mb-0">@summary.Gifts @(summary.Gifts == 1 ? "gift" : "gifts")</p>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h6 text-body-secondary mb-1">Loose cash (no name)</h3>
+                <p class="stat-money mb-0">@GivingRules.Money(summary.NoName)</p>
+            </div></div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h6 text-body-secondary">By fund</h3>
+                @if (summary.Funds.Count == 0)
+                {
+                    <p class="small text-body-secondary mb-0">No gifts recorded this year yet.</p>
+                }
+                @foreach (var fund in summary.Funds)
+                {
+                    <div class="d-flex justify-content-between"><span>@fund.Fund</span><span class="fw-semibold">@GivingRules.Money(fund.Amount)</span></div>
+                }
+            </div></div>
+        </div>
+    </div>
+</section>
+
+<section aria-labelledby="depositsHeading">
+    <div class="d-flex flex-wrap align-items-end gap-2 mb-2">
+        <h2 id="depositsHeading" class="h5 mb-0 me-auto">Deposits</h2>
+        <form method="post" asp-page-handler="Start" class="d-flex flex-wrap align-items-end gap-2">
+            <input type="hidden" asp-for="RequestId" />
+            <div>
+                <label for="NewDate" class="form-label small mb-1">Deposit date</label>
+                <input id="NewDate" name="NewDate" type="date" value="@Model.NewDate?.ToString("yyyy-MM-dd")" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Start a deposit</button>
+        </form>
+    </div>
+    @if (Model.Deposits.TotalCount == 0)
+    {
+        <p class="text-body-secondary">No deposits yet.</p>
+    }
+    <div class="list-group mb-3">
+        @foreach (var d in Model.Deposits.Items)
+        {
+            var off = d.SlipTotal is { } slip && slip != d.Total;
+            <a class="list-group-item list-group-item-action" asp-page="Deposits/Edit" asp-route-id="@d.Id">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="fw-semibold me-auto">@d.Date.ToString("ddd, MMM d, yyyy", ChurchTime.Culture)</span>
+                    @if (off) { <span class="badge text-bg-danger">Doesn't match slip</span> }
+                    @if (d.IsClosed) { <span class="badge text-bg-secondary">Closed</span> } else { <span class="badge text-bg-warning">Open</span> }
+                    <span class="fw-semibold">@GivingRules.Money(d.Total)</span>
+                </div>
+                <div class="small text-body-secondary">@d.Gifts @(d.Gifts == 1 ? "gift" : "gifts")</div>
+            </a>
+        }
+    </div>
+    <partial name="_Pager" model="@(new PagerModel(Model.Deposits.Page, Model.Deposits.TotalPages, new Dictionary<string, string>()))" />
+</section>

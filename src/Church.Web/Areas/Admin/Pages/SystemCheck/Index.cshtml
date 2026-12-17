@@ -1,0 +1,58 @@
+@page "/admin/system"
+@model Church.Web.Areas.Admin.Pages.SystemCheck.IndexModel
+@using Church.Web.Areas.Admin.Pages.SystemCheck
+@{
+    ViewData["Title"] = "System check";
+}
+<h1 class="h3">System check</h1>
+<p>Is the site ready to go live, and is it healthy? Fix anything marked <strong>Problem</strong> first.</p>
+
+@if (Model.Problems == 0 && Model.Warnings == 0)
+{
+    <div class="alert alert-success">Everything looks good.</div>
+}
+else
+{
+    <div class="alert @(Model.Problems > 0 ? "alert-danger" : "alert-warning")" role="status">
+        @(Model.Problems == 1 ? "1 problem" : $"{Model.Problems} problems"), @(Model.Warnings == 1 ? "1 thing to check" : $"{Model.Warnings} things to check").
+    </div>
+}
+
+<ul class="list-group mb-4 system-checks">
+    @foreach (var item in Model.Items.OrderByDescending(i => i.Status))
+    {
+        var (badge, word) = item.Status switch
+        {
+            CheckStatus.Problem => ("text-bg-danger", "Problem"),
+            CheckStatus.Warning => ("text-bg-warning", "Check"),
+            _ => ("text-bg-success", "OK"),
+        };
+        <li class="list-group-item">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="badge @badge">@word</span>
+                <strong>@item.Name</strong>
+            </div>
+            <div>@item.Detail</div>
+            @if (item.Link is not null)
+            {
+                <a class="btn btn-sm btn-outline-primary mt-2" href="@item.Link">@item.LinkText</a>
+            }
+        </li>
+    }
+</ul>
+
+<h2 class="h5">Recent errors</h2>
+@if (Model.RecentErrors.Count == 0)
+{
+    <p class="text-body-secondary">No errors recorded in the last 30 days.</p>
+}
+else
+{
+    <p class="small text-body-secondary">The newest first. Full details are in App_Data/logs on the server.</p>
+    <ul class="list-unstyled small font-monospace error-lines">
+        @foreach (var line in Model.RecentErrors)
+        {
+            <li>@line</li>
+        }
+    </ul>
+}

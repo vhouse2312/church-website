@@ -1,0 +1,23 @@
+@page "{year:int}/{giverId:int}"
+@model Church.Web.Areas.Giving.Pages.Statements.ViewModel
+@{
+    ViewData["Title"] = Model.Statement is { } s ? $"{s.Statement.Giver.Name}: {Model.Year} statement" : "Statement";
+}
+<nav aria-label="breadcrumb" class="d-print-none">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="../Index">Giving</a></li>
+        <li class="breadcrumb-item"><a asp-page="Index" asp-route-year="@Model.Year">Statements @Model.Year</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Statement</li>
+    </ol>
+</nav>
+@if (Model.Statement is null)
+{
+    <p>No gifts from this giver in @Model.Year.</p>
+    return;
+}
+<h1 class="visually-hidden">@ViewData["Title"]</h1>
+<div class="d-flex flex-wrap gap-2 mb-3 d-print-none">
+    <button type="button" class="btn btn-primary" data-print>Print</button>
+    <a class="btn btn-outline-secondary" asp-page="../Givers/Edit" asp-route-id="@Model.Statement.Statement.Giver.Id">Edit giver's address</a>
+</div>
+<partial name="_Statement" model="Model.Statement" />

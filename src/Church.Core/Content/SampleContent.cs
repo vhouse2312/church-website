@@ -144,6 +144,21 @@ public static class SampleContent
         ["Missions"] = 500, ["Benevolence"] = 250, ["Youth"] = 200, ["Office and supplies"] = 180,
     };
 
+    /// <summary>Invented givers with envelope numbers and street addresses for statements.</summary>
+    public static readonly IReadOnlyList<(string Name, string Envelope, string Street, decimal Weekly)> Givers =
+    [
+        ("Ada and Ben Lorem", "101", "101 Sample Avenue", 120m),
+        ("Clara Dolor", "102", "22 Example Street", 50m),
+        ("David Sitamet", "103", "7 Placeholder Road", 75m),
+        ("Esther Consectetur", "104", "15 Sample Avenue", 40m),
+        ("Frank and Grace Adipiscing", "105", "300 Example Street", 150m),
+        ("Henry Tempor", "106", "9 Lorem Lane", 25m),
+        ("Irene Incididunt", "107", "48 Ipsum Court", 60m),
+        ("James Labore", "108", "", 30m),
+    ];
+
+    public const string SampleCity = "Anytown";
+
     public static readonly IReadOnlyList<string> Accounts = ["Operating checking", "Building fund savings"];
 
     /// <summary>A made-up amount near the typical one, so months differ a little (same every time).</summary>

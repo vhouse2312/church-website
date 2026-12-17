@@ -1,0 +1,21 @@
+@page "{year:int}"
+@model Church.Web.Areas.Giving.Pages.Statements.PrintModel
+@{
+    ViewData["Title"] = $"All statements {Model.Year}";
+}
+<div class="d-print-none mb-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-page="../Index">Giving</a></li>
+            <li class="breadcrumb-item"><a asp-page="Index" asp-route-year="@Model.Year">Statements @Model.Year</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Print all</li>
+        </ol>
+    </nav>
+    <h1 class="h3">All statements for @Model.Year (@Model.Statements.Count)</h1>
+    <p>Each statement prints on its own page. Choose "Save as PDF" in the print dialog to keep a copy.</p>
+    <button type="button" class="btn btn-primary" data-print>Print all</button>
+</div>
+@foreach (var statement in Model.Statements)
+{
+    <partial name="_Statement" model="statement" />
+}

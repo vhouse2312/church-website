@@ -518,3 +518,104 @@ public class SampleRecord
 
     public DateTime CreatedUtc { get; set; }
 }
+
+/// <summary>Where a gift goes: Tithes, Building fund, Missions...</summary>
+public class GivingFund : EditableContent
+{
+    [MaxLength(80)]
+    public string Name { get; set; } = "";
+
+    public int SortOrder { get; set; }
+
+    public bool IsActive { get; set; } = true;
+}
+
+/// <summary>
+/// Someone who gives. Most givers have no website account, so this is separate from users:
+/// name and address for the year-end statement, and an optional envelope number.
+/// </summary>
+public class Giver : EditableContent
+{
+    [MaxLength(120)]
+    public string Name { get; set; } = "";
+
+    /// <summary>Unique when set.</summary>
+    [MaxLength(20)]
+    public string? EnvelopeNumber { get; set; }
+
+    [MaxLength(200)]
+    public string? AddressLine1 { get; set; }
+
+    [MaxLength(200)]
+    public string? AddressLine2 { get; set; }
+
+    [MaxLength(100)]
+    public string? City { get; set; }
+
+    [MaxLength(50)]
+    public string? State { get; set; }
+
+    [MaxLength(20)]
+    public string? PostalCode { get; set; }
+
+    [MaxLength(256)]
+    public string? Email { get; set; }
+
+    [MaxLength(300)]
+    public string? Note { get; set; }
+
+    public bool IsActive { get; set; } = true;
+}
+
+public enum GiftMethod
+{
+    [Display(Name = "Cash")]
+    Cash = 0,
+
+    [Display(Name = "Check")]
+    Check = 1,
+
+    [Display(Name = "Online")]
+    Online = 2,
+
+    [Display(Name = "Other")]
+    Other = 3,
+}
+
+/// <summary>One bank deposit (usually a Sunday's collection) and the gifts counted into it.</summary>
+public class Deposit : EditableContent
+{
+    public DateOnly DepositDate { get; set; }
+
+    /// <summary>The total on the bank deposit slip, to check the gifts add up.</summary>
+    public decimal? SlipTotal { get; set; }
+
+    [MaxLength(300)]
+    public string? Note { get; set; }
+
+    /// <summary>Closed deposits can't be changed (reopen first).</summary>
+    public bool IsClosed { get; set; }
+}
+
+/// <summary>One gift line in a deposit. Changes are audited against the deposit.</summary>
+public class Gift
+{
+    public int Id { get; set; }
+
+    public int DepositId { get; set; }
+
+    /// <summary>Null for loose cash with no name.</summary>
+    public int? GiverId { get; set; }
+
+    public int FundId { get; set; }
+
+    public GiftMethod Method { get; set; }
+
+    [MaxLength(20)]
+    public string? CheckNumber { get; set; }
+
+    public decimal Amount { get; set; }
+
+    /// <summary>One-time key from the form row: sending the same form twice never adds the gift twice.</summary>
+    public Guid RequestId { get; set; }
+}
