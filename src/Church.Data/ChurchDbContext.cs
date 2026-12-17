@@ -58,6 +58,10 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
 
     public DbSet<SampleRecord> SampleRecords => Set<SampleRecord>();
 
+    public DbSet<HistoryMilestone> HistoryMilestones => Set<HistoryMilestone>();
+
+    public DbSet<HistoryPerson> HistoryPeople => Set<HistoryPerson>();
+
     public DbSet<GivingFund> GivingFunds => Set<GivingFund>();
 
     public DbSet<Giver> Givers => Set<Giver>();
@@ -200,6 +204,18 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
         });
 
         builder.Entity<SampleRecord>(sample => sample.HasIndex(s => new { s.EntityType, s.EntityKey }).IsUnique());
+
+        builder.Entity<HistoryMilestone>(m =>
+        {
+            m.HasIndex(x => x.RequestId).IsUnique();
+            m.HasIndex(x => x.Year);
+        });
+
+        builder.Entity<HistoryPerson>(p =>
+        {
+            p.HasIndex(x => x.RequestId).IsUnique();
+            p.HasIndex(x => new { x.Group, x.Name }).IsUnique();
+        });
 
         builder.Entity<GivingFund>(fund =>
         {

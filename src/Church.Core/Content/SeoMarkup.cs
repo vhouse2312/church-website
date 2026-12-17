@@ -21,7 +21,8 @@ public sealed record ChurchFacts(
     string? PostalCode,
     string? LogoUrl,
     string? ImageUrl,
-    IReadOnlyList<string> SameAs);
+    IReadOnlyList<string> SameAs,
+    int? FoundingYear = null);
 
 public static class SeoMarkup
 {
@@ -80,6 +81,7 @@ public static class SeoMarkup
         Add(data, "description", facts.Description);
         Add(data, "telephone", facts.Telephone);
         Add(data, "email", facts.Email);
+        Add(data, "foundingDate", facts.FoundingYear?.ToString(System.Globalization.CultureInfo.InvariantCulture));
         Add(data, "logo", facts.LogoUrl);
         Add(data, "image", facts.ImageUrl ?? facts.LogoUrl);
         if (!string.IsNullOrWhiteSpace(facts.StreetAddress) || !string.IsNullOrWhiteSpace(facts.City))

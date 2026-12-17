@@ -1,0 +1,101 @@
+@page "/about/our-story"
+@model Church.Web.Pages.About.OurStoryModel
+@{
+    var story = Model.Story;
+    var since = ChurchHistory.Since(story.FoundedYear, Model.Site.City);
+    ViewData["Title"] = "Our story";
+    ViewData["Description"] = since is null
+        ? $"The history of {Model.Site.ChurchName}: how our church began, our founders and the pastors who have served."
+        : $"{since}: the history of {Model.Site.ChurchName}, our founders and the pastors who have served.";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/about">About</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Our story</li>
+    </ol>
+</nav>
+
+<header class="story-header mb-4">
+    <p class="section-eyebrow mb-1">@Model.Site.ChurchName</p>
+    <h1 class="display-6">Our story</h1>
+    @if (since is not null)
+    {
+        <p class="lead mb-0">@since@(Model.YearsOfWorship is int y && y > 0 ? $": {y} {(y == 1 ? "year" : "years")} of worship" : "")</p>
+    }
+</header>
+
+@if (Model.CanManage)
+{
+    <p class="alert alert-info py-2 small">
+        @(story.HasContent ? "Visitors see this page." : "Visitors don't see this page yet: nothing has been entered.")
+        Edit it under <a asp-area="Site" asp-page="/History/Index">Manage → Church history</a>.
+    </p>
+}
+
+@if (!string.IsNullOrWhiteSpace(story.Summary))
+{
+    <div class="story-summary mb-5">
+        <partial name="_FormattedText" model="story.Summary" />
+    </div>
+}
+
+@if (story.Milestones.Count > 0)
+{
+    <section class="mb-5" aria-labelledby="timelineHeading">
+        <h2 id="timelineHeading" class="h3 mb-3">Through the years</h2>
+        <ol class="story-timeline">
+            @foreach (var m in story.Milestones)
+            {
+                <li class="story-timeline-item">
+                    <span class="story-timeline-year">@m.Year</span>
+                    <div class="story-timeline-body">
+                        <h3 class="h5 mb-1">@m.Title</h3>
+                        @if (!string.IsNullOrWhiteSpace(m.Details))
+                        {
+                            <partial name="_FormattedText" model="m.Details" />
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+    </section>
+}
+
+@foreach (var group in story.Groups)
+{
+    var headingId = $"people{(int)group.Key}";
+    <section class="mb-5" aria-labelledby="@headingId">
+        <h2 id="@headingId" class="h3 mb-3">@ChurchHistory.GroupName(group.Key)</h2>
+        <div class="row row-cols-1 row-cols-md-2 g-3">
+            @foreach (var person in group)
+            {
+                <div class="col">
+                    <article class="card h-100 story-person">
+                        <div class="card-body d-flex gap-3">
+                            <span class="story-initials" aria-hidden="true">@person.Initials</span>
+                            <div class="min-w-0">
+                                <h3 class="h5 mb-0">@person.Name</h3>
+                                @if (person.Role is not null || person.Years is not null)
+                                {
+                                    <p class="small text-body-secondary mb-2">@string.Join(" · ", new[] { person.Role, person.Years }.Where(s => !string.IsNullOrWhiteSpace(s)))</p>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(person.Bio))
+                                {
+                                    <partial name="_FormattedText" model="person.Bio" />
+                                }
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="story-cta card text-center mb-4">
+    <div class="card-body py-4">
+        <h2 class="h4">Be part of the next chapter</h2>
+        <p>Our story is still being written, and there's a place in it for you.</p>
+        <a class="btn btn-primary btn-lg" asp-page="/Visit">Plan your visit</a>
+    </div>
+</section>

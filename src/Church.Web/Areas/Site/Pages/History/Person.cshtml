@@ -1,0 +1,69 @@
+@page "{id:int?}"
+@model Church.Web.Areas.Site.Pages.History.PersonModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add a person" : Model.Input.Name;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Church history</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@(Model.IsNew ? "Add a person" : "Person")</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">@ViewData["Title"]</h1>
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(HistoryPerson), Model.Id))" />
+</div>
+<p class="text-body-secondary">Founders, past pastors and others who shaped the church. They are shown with their initials; no photo is needed.</p>
+
+<form method="post" data-change-tracker novalidate>
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="RequestId" />
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Name" class="form-label"></label>
+            <input asp-for="Input.Name" class="form-control" autocomplete="off" placeholder="e.g. Rev. John Smith" />
+            <span asp-validation-for="Input.Name" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Group" class="form-label"></label>
+            <select asp-for="Input.Group" class="form-select">
+                @foreach (var group in Enum.GetValues<HistoryGroup>())
+                {
+                    <option value="@group">@ChurchHistory.GroupName(group)</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-md-6">
+            <label asp-for="Input.Role" class="form-label"></label>
+            <input asp-for="Input.Role" class="form-control" autocomplete="off" placeholder="e.g. Founding pastor, Founding deacon" />
+            <span asp-validation-for="Input.Role" class="text-danger small"></span>
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="Input.Years" class="form-label"></label>
+            <input asp-for="Input.Years" class="form-control" autocomplete="off" placeholder="e.g. 1903–1931" />
+            <span asp-validation-for="Input.Years" class="text-danger small"></span>
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="Input.SortOrder" class="form-label"></label>
+            <input asp-for="Input.SortOrder" type="number" min="0" max="9999" inputmode="numeric" class="form-control" />
+            <span asp-validation-for="Input.SortOrder" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.Bio" class="form-label"></label>
+            <textarea asp-for="Input.Bio" class="form-control" rows="5" maxlength="2000"></textarea>
+            <div class="form-text">Leave a blank line between paragraphs.</div>
+            <span asp-validation-for="Input.Bio" class="text-danger small"></span>
+        </div>
+    </div>
+    <partial name="_ChangeTrackerBar" model="@(Model.IsNew ? "Add person" : "Save")" />
+</form>
+
+@if (!Model.IsNew)
+{
+    <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" class="mt-4">
+        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+        <button type="submit" class="btn btn-outline-danger" data-confirm="Delete this person from the church history?">Delete</button>
+    </form>
+}

@@ -138,6 +138,13 @@ public class SiteSettings : IAuditable
     /// <summary>Membership count shown with the service times; hidden when empty.</summary>
     public int? MemberCount { get; set; }
 
+    /// <summary>Year the church was founded; shown on the home page and the Our story page.</summary>
+    public int? FoundedYear { get; set; }
+
+    /// <summary>Short church history for the home page and the top of Our story (blank lines between paragraphs).</summary>
+    [MaxLength(2000)]
+    public string? HistorySummary { get; set; }
+
     [MaxLength(64)]
     public string TimeZoneId { get; set; } = "UTC";
 

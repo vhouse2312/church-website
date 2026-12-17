@@ -25,6 +25,11 @@ public sealed class PageQueries(ChurchDbContext db, IMemoryCache cache)
 {
     private const string CacheKey = "site-pages:published";
 
+    /// <summary>The built-in Our story page, listed first under About once any church history is entered.</summary>
+    public static readonly PageLink StoryLink = new(
+        0, PageSection.About, ChurchHistory.Slug, "Our story", "How our church began, our founders and the pastors who have served.",
+        ContentVisibility.Public, -1, null, null);
+
     /// <summary>Published pages in menu order, filtered for the viewer.</summary>
     public async Task<IReadOnlyList<PageLink>> PublishedAsync(bool includeMembers, CancellationToken cancellationToken)
     {
@@ -35,6 +40,11 @@ public sealed class PageQueries(ChurchDbContext db, IMemoryCache cache)
                 .OrderBy(p => p.Section).ThenBy(p => p.SortOrder).ThenBy(p => p.Title)
                 .Select(p => new PageLink(p.Id, p.Section, p.Slug, p.Title, p.Description, p.Visibility, p.SortOrder, p.ImageKey, p.ImageAlt))
                 .ToListAsync(cancellationToken);
+            if (await StoryExistsAsync(cancellationToken))
+            {
+                all = [StoryLink, .. all];
+            }
+
             cache.Set(CacheKey, all, TimeSpan.FromMinutes(10));
         }
 
@@ -68,6 +78,17 @@ public sealed class PageQueries(ChurchDbContext db, IMemoryCache cache)
             .Where(p => !p.IsDraft && p.Visibility == ContentVisibility.Public)
             .Select(p => new { p.Section, p.Slug, p.UpdatedUtc, p.CreatedUtc })
             .ToListAsync(cancellationToken);
-        return rows.Select(r => (PageAddress.Url(r.Section, r.Slug), r.UpdatedUtc ?? (DateTime?)r.CreatedUtc)).ToList();
+        var list = rows.Select(r => (PageAddress.Url(r.Section, r.Slug), r.UpdatedUtc ?? (DateTime?)r.CreatedUtc)).ToList();
+        if (await StoryExistsAsync(cancellationToken))
+        {
+            list.Insert(0, (ChurchHistory.Url, null));
+        }
+
+        return list;
     }
+
+    private async Task<bool> StoryExistsAsync(CancellationToken cancellationToken) =>
+        await db.SiteSettings.AnyAsync(s => s.FoundedYear != null || (s.HistorySummary != null && s.HistorySummary != ""), cancellationToken)
+        || await db.HistoryMilestones.AnyAsync(cancellationToken)
+        || await db.HistoryPeople.AnyAsync(cancellationToken);
 }

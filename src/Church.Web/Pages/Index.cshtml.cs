@@ -15,6 +15,7 @@ public class IndexModel(
     ScriptureQueries scripture,
     ProgramService programs,
     GalleryService gallery,
+    HistoryService history,
     AttendanceService attendance,
     EventQueries events,
     NewsQueries news,
@@ -50,6 +51,9 @@ public class IndexModel(
     /// <summary>Photo gallery under the pastor section (first 4 shown, the rest behind "Show more").</summary>
     public IReadOnlyList<GalleryCard> Gallery { get; private set; } = [];
 
+    /// <summary>Our story section; hidden when no history has been entered.</summary>
+    public ChurchStory? Story { get; private set; }
+
     /// <summary>Most recent attendance (Site settings switch "Show last Sunday's attendance"); null when off or none.</summary>
     public AttendanceDay? LastAttendance { get; private set; }
 
@@ -64,6 +68,8 @@ public class IndexModel(
         Today = ChurchTime.Today(clock, Zone);
         Program = await programs.CurrentAsync(Today, cancellationToken);
         Gallery = await gallery.ListAsync(cancellationToken);
+        var story = await history.StoryAsync(cancellationToken);
+        Story = story.HasContent ? story : null;
         if (Site.ShowLastSundayAttendance)
         {
             // An old count would look stale on the front page: only the last two weeks show.
@@ -112,7 +118,7 @@ public class IndexModel(
         return SeoMarkup.ChurchJsonLd(new ChurchFacts(
             Site.ChurchName, baseUrl + "/", Site.SeoDescription ?? Site.Tagline, Site.Phone, Site.Email,
             Site.AddressLine1, Site.City, Site.State, Site.PostalCode,
-            Absolute(ImageSlots.Logo), Absolute(ImageSlots.SocialShare), sameAs));
+            Absolute(ImageSlots.Logo), Absolute(ImageSlots.SocialShare), sameAs, Site.FoundedYear));
     }
 
     public string WhenLabel(EventOccurrence o)

@@ -147,6 +147,10 @@ public class EditModel(ContentStore store, PageQueries pages, SiteSettingsServic
         {
             ModelState.AddModelError("Input.Slug", "Use letters or numbers in the title or web address.");
         }
+        else if (slug == ChurchHistory.Slug)
+        {
+            ModelState.AddModelError("Input.Slug", "That web address is used by the Our story page (Manage → Church history). Choose a different one.");
+        }
         else if (await pages.SlugTakenAsync(slug, existing?.Id, cancellationToken))
         {
             ModelState.AddModelError("Input.Slug", DuplicateSlug);
