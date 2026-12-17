@@ -619,3 +619,50 @@ public class Gift
     /// <summary>One-time key from the form row: sending the same form twice never adds the gift twice.</summary>
     public Guid RequestId { get; set; }
 }
+
+/// <summary>One event in the church's story ("1903: First services held in a brush arbor").</summary>
+public class HistoryMilestone : EditableContent
+{
+    public int Year { get; set; }
+
+    [MaxLength(120)]
+    public string Title { get; set; } = "";
+
+    /// <summary>Plain text, blank lines between paragraphs.</summary>
+    [MaxLength(2000)]
+    public string? Details { get; set; }
+}
+
+public enum HistoryGroup
+{
+    [Display(Name = "Founders")]
+    Founder = 0,
+
+    [Display(Name = "Pastors through the years")]
+    Pastor = 1,
+
+    [Display(Name = "Other faithful servants")]
+    Other = 2,
+}
+
+/// <summary>A founder, past pastor or other person in the church's story. Shown with initials, no photo.</summary>
+public class HistoryPerson : EditableContent
+{
+    [MaxLength(120)]
+    public string Name { get; set; } = "";
+
+    public HistoryGroup Group { get; set; }
+
+    /// <summary>e.g. "Founding pastor", "Founding deacon".</summary>
+    [MaxLength(120)]
+    public string? Role { get; set; }
+
+    /// <summary>Free text such as "1903–1931" or "from 1903".</summary>
+    [MaxLength(40)]
+    public string? Years { get; set; }
+
+    [MaxLength(2000)]
+    public string? Bio { get; set; }
+
+    public int SortOrder { get; set; }
+}

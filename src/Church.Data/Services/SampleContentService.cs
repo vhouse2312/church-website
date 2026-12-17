@@ -35,6 +35,8 @@ public sealed class SampleContentService(ChurchDbContext db, ICurrentUser curren
         (nameof(SitePage), "Pages"),
         (nameof(WeeklyProgram), "Weekly programs"),
         (nameof(GalleryPhoto), "Gallery photos"),
+        (nameof(HistoryMilestone), "Timeline events"),
+        (nameof(HistoryPerson), "Church history people"),
         (nameof(SickListEntry), "Sick and shut-in"),
         (nameof(VisitorMessage), "Visitor messages"),
         (nameof(PrayerRequest), "Prayer requests"),
@@ -170,6 +172,25 @@ public sealed class SampleContentService(ChurchDbContext db, ICurrentUser curren
         {
             var photo = Stamp(new GalleryPhoto { Caption = caption, SortOrder = (i + 1) * 10 }, now);
             Track(photo, () => photo.Id.ToString(ChurchTime.Culture));
+        }
+
+        // Church history: skip anyone already listed under the same name in the same list.
+        foreach (var (year, title, details) in SampleContent.Milestones)
+        {
+            var milestone = Stamp(new HistoryMilestone { Year = year, Title = title, Details = details }, now);
+            Track(milestone, () => milestone.Id.ToString(ChurchTime.Culture));
+        }
+
+        var historyNames = await db.HistoryPeople.Select(p => new { p.Group, p.Name }).ToListAsync(cancellationToken);
+        foreach (var (item, i) in SampleContent.HistoryPeople.Select((p, i) => (p, i)))
+        {
+            if (historyNames.Any(h => h.Group == item.Group && h.Name == item.Name))
+            {
+                continue;
+            }
+
+            var person = Stamp(new HistoryPerson { Group = item.Group, Name = item.Name, Role = item.Role, Years = item.Years, Bio = SampleContent.Paragraphs(1, i), SortOrder = (i + 1) * 10 }, now);
+            Track(person, () => person.Id.ToString(ChurchTime.Culture));
         }
 
         var activeKeys = await db.SickListEntries.Where(e => e.IsActive).Select(e => e.PersonKey).ToListAsync(cancellationToken);
@@ -462,6 +483,8 @@ public sealed class SampleContentService(ChurchDbContext db, ICurrentUser curren
                         nameof(SitePage) => await RemoveByIdAsync(db.SitePages, ids, ids, cancellationToken),
                         nameof(WeeklyProgram) => await RemoveByIdAsync(db.WeeklyPrograms, ids, ids, cancellationToken),
                         nameof(GalleryPhoto) => await RemoveByIdAsync(db.GalleryPhotos, ids, ids, cancellationToken),
+                        nameof(HistoryMilestone) => await RemoveByIdAsync(db.HistoryMilestones, ids, ids, cancellationToken),
+                        nameof(HistoryPerson) => await RemoveByIdAsync(db.HistoryPeople, ids, ids, cancellationToken),
                         nameof(SickListEntry) => await RemoveByIdAsync(db.SickListEntries, ids, ids, cancellationToken),
                         nameof(VisitorMessage) => await RemoveByIdAsync(db.VisitorMessages, ids, ids, cancellationToken),
                         nameof(PrayerRequest) => await RemoveByIdAsync(db.PrayerRequests, ids, ids, cancellationToken),

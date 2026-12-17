@@ -4,7 +4,7 @@ namespace Church.Core.Content;
 
 /// <summary>
 /// Placeholder text and made-up figures used to show every part of the site before real content is written
-/// (Admin → Sample content). Nothing here describes a real church or person: names are invented, phone
+/// (Admin â Sample content). Nothing here describes a real church or person: names are invented, phone
 /// numbers use the fictional 555-01xx range, and email addresses use example.org.
 /// </summary>
 public static class SampleContent
@@ -88,6 +88,26 @@ public static class SampleContent
         ("Brother Dolor Sitamet", SickListKind.Sick, null, "Home now and resting."),
         ("Sister Amet Consectetur", SickListKind.Sick, "Room 12, Sample Care Center", null),
         ("Deacon Elit Tempor", SickListKind.ShutIn, null, null),
+    ];
+
+    /// <summary>Made-up church history (the real story is typed under Manage → Church history).</summary>
+    public static readonly IReadOnlyList<(int Year, string Title, string Details)> Milestones =
+    [
+        (1900, "Lorem ipsum: first services held", "Lorem ipsum dolor sit amet, consectetur adipiscing elit. A small group met for worship in a neighbor's home."),
+        (1912, "Dolor sit amet: first church building", "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."),
+        (1948, "Consectetur: the sanctuary is rebuilt", "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."),
+        (1975, "Adipiscing elit: seventy-fifth anniversary", "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."),
+        (2000, "Tempor incididunt: a new century of ministry", "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia."),
+    ];
+
+    /// <summary>Made-up founders and past pastors (group, name, role, years).</summary>
+    public static readonly IReadOnlyList<(HistoryGroup Group, string Name, string Role, string Years)> HistoryPeople =
+    [
+        (HistoryGroup.Founder, "Rev. Lorem Ipsum", "Founding pastor", "1900–1931"),
+        (HistoryGroup.Founder, "Deacon Dolor Sitamet", "Founding deacon", "from 1900"),
+        (HistoryGroup.Founder, "Mother Consectetur", "Founding member", "from 1900"),
+        (HistoryGroup.Pastor, "Rev. Adipiscing Elit", "Pastor", "1931–1968"),
+        (HistoryGroup.Pastor, "Rev. Sed Tempor", "Pastor", "1968–2004"),
     ];
 
     public static readonly IReadOnlyList<string> GalleryCaptions =

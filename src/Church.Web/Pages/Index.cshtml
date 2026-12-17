@@ -188,6 +188,40 @@
         </section>
     }
 
+    @if (Model.Story is { } story)
+    {
+        var founders = story.People.Where(p => p.Group == HistoryGroup.Founder).Select(p => p.Name).ToList();
+        var yearsOfWorship = ChurchHistory.YearsOfWorship(story.FoundedYear, Model.Today.Year);
+        <section class="story-home row g-4 align-items-center mt-4" aria-labelledby="storyHeading">
+            @if (story.FoundedYear is int founded)
+            {
+                <div class="col-12 col-md-4">
+                    <div class="story-year text-center">
+                        <span class="story-year-label">Founded</span>
+                        <span class="story-year-number">@founded</span>
+                        @if (yearsOfWorship is int years && years > 0)
+                        {
+                            <span class="story-year-label">@years @(years == 1 ? "year" : "years") of worship</span>
+                        }
+                    </div>
+                </div>
+            }
+            <div class="col-12 @(story.FoundedYear is null ? "" : "col-md-8")">
+                <p class="section-eyebrow mb-1">Our story</p>
+                <h2 id="storyHeading" class="h3">@(ChurchHistory.Since(story.FoundedYear, site.City) ?? "How our church began")</h2>
+                @if (!string.IsNullOrWhiteSpace(story.Summary))
+                {
+                    <partial name="_FormattedText" model="story.Summary" />
+                }
+                @if (founders.Count > 0)
+                {
+                    <p class="text-body-secondary">Founded by @ChurchHistory.JoinNames(founders).</p>
+                }
+                <a class="btn btn-outline-primary" href="@ChurchHistory.Url">Read our story</a>
+            </div>
+        </section>
+    }
+
     <section class="row g-4 align-items-start mt-4" aria-labelledby="pastorHeading">
         <div class="col-12 col-md-4 order-md-last">
             <img class="slot-img pastor-portrait rounded mx-auto" src="@images.Url(ImageSlots.PastorPortrait)"

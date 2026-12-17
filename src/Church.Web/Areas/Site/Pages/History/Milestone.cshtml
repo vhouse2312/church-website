@@ -1,0 +1,49 @@
+@page "{id:int?}"
+@model Church.Web.Areas.Site.Pages.History.MilestoneModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add a timeline event" : $"{Model.Input.Year}: {Model.Input.Title}";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Church history</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@(Model.IsNew ? "Add an event" : "Timeline event")</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">@ViewData["Title"]</h1>
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(HistoryMilestone), Model.Id))" />
+</div>
+
+<form method="post" data-change-tracker novalidate>
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="RequestId" />
+    <div class="row g-3">
+        <div class="col-12 col-md-3">
+            <label asp-for="Input.Year" class="form-label"></label>
+            <input asp-for="Input.Year" type="number" inputmode="numeric" min="@ChurchHistory.EarliestYear" class="form-control" />
+            <span asp-validation-for="Input.Year" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-md-9">
+            <label asp-for="Input.Title" class="form-label"></label>
+            <input asp-for="Input.Title" class="form-control" placeholder="e.g. First services held" autocomplete="off" />
+            <span asp-validation-for="Input.Title" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.Details" class="form-label"></label>
+            <textarea asp-for="Input.Details" class="form-control" rows="5" maxlength="2000"></textarea>
+            <div class="form-text">Leave a blank line between paragraphs.</div>
+            <span asp-validation-for="Input.Details" class="text-danger small"></span>
+        </div>
+    </div>
+    <partial name="_ChangeTrackerBar" model="@(Model.IsNew ? "Add event" : "Save")" />
+</form>
+
+@if (!Model.IsNew)
+{
+    <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" class="mt-4">
+        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+        <button type="submit" class="btn btn-outline-danger" data-confirm="Delete this event from the timeline?">Delete</button>
+    </form>
+}

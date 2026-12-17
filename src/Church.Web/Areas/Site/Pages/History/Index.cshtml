@@ -1,0 +1,84 @@
+@page
+@model Church.Web.Areas.Site.Pages.History.IndexModel
+@{
+    ViewData["Title"] = "Church history";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Church history</h1>
+    <a class="btn btn-outline-secondary" href="@ChurchHistory.Url">View Our story page</a>
+</div>
+<p class="text-body-secondary">
+    When the church was founded, how it began and the people who built it. Visitors see an <strong>Our story</strong> page in the About menu
+    and a short section on the home page as soon as anything here is filled in.
+</p>
+
+<form method="post" data-change-tracker novalidate class="card mb-4">
+    <div class="card-body">
+        <h2 class="h5 card-title">Our story in brief</h2>
+        <partial name="_ConflictNotice" />
+        <partial name="_ErrorSummary" />
+        <input type="hidden" asp-for="RowVersion" />
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                <label asp-for="Input.FoundedYear" class="form-label"></label>
+                <input asp-for="Input.FoundedYear" type="number" inputmode="numeric" min="@ChurchHistory.EarliestYear" class="form-control" placeholder="e.g. 1903" />
+                <span asp-validation-for="Input.FoundedYear" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Input.Summary" class="form-label"></label>
+                <textarea asp-for="Input.Summary" class="form-control" rows="6" maxlength="2000" aria-describedby="summaryHelp"></textarea>
+                <div id="summaryHelp" class="form-text">Two or three short paragraphs. Leave a blank line between paragraphs.</div>
+                <span asp-validation-for="Input.Summary" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+    <partial name="_ChangeTrackerBar" model="@("Save")" />
+</form>
+
+<section class="mb-4" aria-labelledby="timelineHeading">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h2 id="timelineHeading" class="h5 mb-0 me-auto">Timeline</h2>
+        <a class="btn btn-primary" asp-page="Milestone">Add an event</a>
+    </div>
+    <p class="small text-body-secondary">Key moments in order of year: the first service, buildings, anniversaries, new pastors.</p>
+    @if (Model.Milestones.Count == 0)
+    {
+        <p class="text-body-secondary">No events yet.</p>
+    }
+    <div class="list-group">
+        @foreach (var m in Model.Milestones)
+        {
+            <a class="list-group-item list-group-item-action d-flex gap-3" asp-page="Milestone" asp-route-id="@m.Id">
+                <span class="fw-bold text-nowrap">@m.Year</span>
+                <span>@m.Title</span>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="mb-4" aria-labelledby="peopleHeading">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h2 id="peopleHeading" class="h5 mb-0 me-auto">Founders and past leaders</h2>
+        <a class="btn btn-primary" asp-page="Person">Add a person</a>
+    </div>
+    @if (Model.People.Count == 0)
+    {
+        <p class="text-body-secondary">No one yet.</p>
+    }
+    @foreach (var group in Model.People.GroupBy(p => p.Group))
+    {
+        <h3 class="h6 mt-3">@ChurchHistory.GroupName(group.Key)</h3>
+        <div class="list-group">
+            @foreach (var p in group)
+            {
+                <a class="list-group-item list-group-item-action" asp-page="Person" asp-route-id="@p.Id">
+                    <span class="fw-semibold">@p.Name</span>
+                    @if (p.Role is not null || p.Years is not null)
+                    {
+                        <span class="small text-body-secondary"> · @string.Join(" · ", new[] { p.Role, p.Years }.Where(s => !string.IsNullOrWhiteSpace(s)))</span>
+                    }
+                </a>
+            }
+        </div>
+    }
+</section>

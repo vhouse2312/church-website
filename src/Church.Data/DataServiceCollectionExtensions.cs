@@ -38,6 +38,7 @@ public static class DataServiceCollectionExtensions
         services.AddScoped<SampleContentService>();
         services.AddScoped<SystemCheckService>();
         services.AddScoped<GivingService>();
+        services.AddScoped<HistoryService>();
         services.AddScoped<AuditService>();
         services.AddScoped<SiteSettingsService>();
         services.AddScoped<UserAdminService>();
