@@ -8,9 +8,11 @@ public static partial class AuditLabels
     private static readonly Dictionary<string, string> Entities = new(StringComparer.Ordinal)
     {
         ["ApplicationUser"] = "User",
+        ["AttendanceRecord"] = "Attendance",
         ["ChurchEvent"] = "Event",
         ["GalleryPhoto"] = "Gallery photo",
         ["NewsPost"] = "News post",
+        ["PrayerRequest"] = "Prayer request",
         ["ScriptureVerse"] = "Bible verse",
         ["SickListEntry"] = "Sick and shut-in",
         ["SiteImage"] = "Site image",
@@ -44,6 +46,13 @@ public static partial class AuditLabels
         ["XUrl"] = "X (Twitter)",
         ["Email"] = "Email",
         ["PhotoKey"] = "Profile photo",
+        ["ListInDirectory"] = "Listed in directory",
+        ["DirectoryShowPhone"] = "Phone in directory",
+        ["DirectoryShowEmail"] = "Email in directory",
+        ["IsAnswered"] = "Answered",
+        ["ShowName"] = "Show name",
+        ["Count"] = "Attendance",
+        ["Visitors"] = "First-time visitors",
     };
 
     public static string Entity(string type) => Entities.TryGetValue(type, out var label) ? label : Humanize(type);

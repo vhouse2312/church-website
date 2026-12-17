@@ -12,7 +12,7 @@ Generic church website. First deployment: Yorktown Missionary Baptist Church. Fu
 ## Stack
 - .NET 10, ASP.NET Core Razor Pages, C# with nullable enabled, warnings as errors.
 - EF Core 10 + SQL Server (code-first migrations). ASP.NET Core Identity for accounts.
-- Chart.js (local copy) for charts. SkiaSharp for image resizing (MIT license).
+- Chart.js 4 (local copy in wwwroot/lib/chartjs, drawn by wwwroot/js/charts.js from a data-chart JSON attribute) for charts. Every chart also gets a table view. SkiaSharp for image resizing (MIT license).
 - No jQuery. Plain JS modules in wwwroot/js. No inline `<script>` or `style=""` (strict CSP).
 - Hosting: SmarterASP.NET (Windows Server 2022, IIS, SQL Server). Shared host: the app may be idled, so background jobs must also be able to run "on demand" when data is stale.
 - IDE: Visual Studio 2026 Insiders.
@@ -38,6 +38,7 @@ Users can hold several roles. Pages authorize on PERMISSIONS (policies), never r
 | ManageUsers (approve accounts, change roles) | SuperUser (limited), Pastor, Admin |
 | ViewAuditLog (full change history) | Pastor, Admin |
 | ManageSystemSettings | Admin |
+| ViewPastorPrayerRequests (prayer requests sent to the pastor only) | Pastor |
 
 Role-grant rules (enforce in Core service + unit tests):
 - Admin grants any role. Pastor grants Guest, Member, AttendanceRecorder, Finance, SuperUser. SuperUser can only promote Guest → Member.
@@ -66,7 +67,7 @@ All image spots are defined in one ImageSlots list (name, width, height, usage).
 - **Home page extras:** About the pastor text (Site Settings; sample text until written), member count with the service times (Site Settings, hidden when empty), photo gallery under the pastor section (Manage → Photo gallery: upload several photos at once, captions, position; 4 shown, the rest behind "Show more photos").
 - **Weekly program:** public /program (next published Sunday, else latest), /program/yyyy-mm-dd, /program/archive. Typed order of service ("Item: detail" per line) + announcements and/or the paper copy as a PDF (magic bytes %PDF-, ≤ 15 MB, stored outside wwwroot, served by /program/pdf/{id}; drafts only for ManageContent). One program per date. Print button.
 - **YouTube:** YouTube Data API v3 (key in server config). Map playlists → categories (Services, Sermons, Bible Study, Special Events). Cache videos in SQL (VideoId unique), refresh every 15–30 min AND on demand when stale. Watch Live banner, Latest Service card, Sermons page (filter by series/preacher/scripture). Thumbnail-first, load player on tap, youtube-nocookie.com. Never call search.list in normal refreshes.
-- **Members area:** directory (opt-in), prayer requests (church or pastor-only), sick & shut-in cards (members only; photo or initials; entries may be non-users; optional "send cards to" + note; NO health details; review date; one active entry per person), attendance entry (one per service type per date) + public "last Sunday" card (Site Settings toggle), member trend charts.
+- **Members area:** directory (opt-in in the profile: listed, show phone, show email; approved accounts only), prayer requests (church or pastor-only; only the writer edits; pastor-only words never copied into the audit log via IPrivateAuditValues), sick & shut-in cards (members only; photo or initials; entries may be non-users; optional "send cards to" + note; NO health details; review date; one active entry per person), attendance entry (Attendance area, EnterAttendance; services listed one per line in Site settings; one per service per date) + public "last Sunday" card (Site Settings toggle), member trend charts.
 - **Finance:** disclosure dashboard (members+): summary cards, account balances (NO account numbers), charts (12-month cash, expenses by category, budget vs actual, income vs expenses), category table with drill-down (Utilities → Electric, Water, Gas), salaries BY POSITION only (never names), View-as-table + print. Monthly Draft → Publish; corrections logged + "Revised"; one entry per category per month; CSV import. Giving records (Finance, Pastor, Admin): gifts by fund, deposits, year-end statements, one-time form key. Online giving provider NOT CHOSEN → "Give" link hidden until set in SiteSettings.
 - **Hardening + deploy** to SmarterASP.NET; seed Yorktown settings.
 

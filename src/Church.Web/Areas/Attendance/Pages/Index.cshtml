@@ -1,0 +1,43 @@
+@page
+@model Church.Web.Areas.Attendance.Pages.IndexModel
+@{
+    ViewData["Title"] = "Attendance";
+    var groups = Model.Result.Items.GroupBy(r => r.ServiceDate);
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Attendance</h1>
+    <a class="btn btn-primary" asp-page="Edit">Enter attendance</a>
+</div>
+<p class="text-body-secondary">One count per service per date. The services come from Site settings. If a count is wrong, open it and fix it: every change is recorded.</p>
+
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">No attendance has been entered yet.</p>
+}
+@foreach (var day in groups)
+{
+    <section class="mb-3" aria-labelledby="day-@day.Key.DayNumber">
+        <h2 id="day-@day.Key.DayNumber" class="h6 text-body-secondary mb-2">@ChurchTime.FormatLongDate(day.Key), @day.Key.Year</h2>
+        <div class="list-group">
+            @foreach (var row in day)
+            {
+                <a class="list-group-item list-group-item-action" asp-page="Edit" asp-route-id="@row.Id">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="fw-semibold me-auto">@row.ServiceName</span>
+                        <span class="badge text-bg-primary fs-6">@IndexModel.Number(row.Count)</span>
+                    </div>
+                    @if (row.Visitors is not null || row.Note is not null)
+                    {
+                        <div class="small text-body-secondary">
+                            @if (row.Visitors is int v) { <text>@v first-time @(v == 1 ? "visitor" : "visitors")</text> }
+                            @if (row.Visitors is not null && row.Note is not null) { <text> · </text> }
+                            @row.Note
+                        </div>
+                    }
+                    @if (Model.Changes.Describe(row.Id) is { } changed) { <div class="small text-body-secondary fst-italic">@changed</div> }
+                </a>
+            }
+        </div>
+    </section>
+}
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages))" />

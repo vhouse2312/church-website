@@ -1,0 +1,62 @@
+@page "{id:int?}"
+@model Church.Web.Areas.Attendance.Pages.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Enter attendance" : "Edit attendance";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Attendance</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">@ViewData["Title"]</h1>
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(AttendanceRecord), Model.Id))" />
+</div>
+
+<form method="post" data-change-tracker novalidate class="attendance-form">
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="RequestId" />
+    <div class="row g-3">
+        <div class="col-12 col-sm-6">
+            <label asp-for="Input.ServiceDate" class="form-label"></label>
+            <input asp-for="Input.ServiceDate" type="date" class="form-control" />
+            <span asp-validation-for="Input.ServiceDate" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-sm-6">
+            <label asp-for="Input.ServiceName" class="form-label"></label>
+            <select asp-for="Input.ServiceName" asp-items="Model.ServiceOptions" class="form-select"></select>
+            <span asp-validation-for="Input.ServiceName" class="text-danger small"></span>
+            @if (Model.ExistingId is int existingId)
+            {
+                <div class="mt-1"><a class="d-inline-block py-2" asp-page="Edit" asp-route-id="@existingId">Open the count that's already entered</a></div>
+            }
+        </div>
+        <div class="col-12 col-sm-6">
+            <label asp-for="Input.Count" class="form-label"></label>
+            <input asp-for="Input.Count" type="number" min="0" max="100000" inputmode="numeric" class="form-control form-control-lg" />
+            <span asp-validation-for="Input.Count" class="text-danger small"></span>
+        </div>
+        <div class="col-12 col-sm-6">
+            <label asp-for="Input.Visitors" class="form-label"></label>
+            <input asp-for="Input.Visitors" type="number" min="0" max="100000" inputmode="numeric" class="form-control form-control-lg" />
+            <span asp-validation-for="Input.Visitors" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Input.Note" class="form-label"></label>
+            <input asp-for="Input.Note" class="form-control" placeholder="e.g. Snowy morning, Homecoming Sunday" />
+            <span asp-validation-for="Input.Note" class="text-danger small"></span>
+        </div>
+    </div>
+    <partial name="_ChangeTrackerBar" model="@(Model.IsNew ? "Save attendance" : "Save")" />
+</form>
+
+@if (!Model.IsNew)
+{
+    <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" class="mt-4">
+        <input type="hidden" name="RowVersion" value="@Model.RowVersion" />
+        <button type="submit" class="btn btn-outline-danger" data-confirm="Delete this attendance entry? Use this only for mistakes; it cannot be undone.">Delete</button>
+    </form>
+}

@@ -246,6 +246,12 @@
                 <input asp-for="Input.ShowLastSundayAttendance" class="form-check-input" role="switch" />
                 <label asp-for="Input.ShowLastSundayAttendance" class="form-check-label"></label>
             </div>
+            <div class="mt-3">
+                <label asp-for="Input.AttendanceServices" class="form-label"></label>
+                <textarea asp-for="Input.AttendanceServices" class="form-control" rows="3" aria-describedby="attendanceServicesHelp" placeholder="Sunday School&#10;Morning Worship&#10;Wednesday Bible Study"></textarea>
+                <div id="attendanceServicesHelp" class="form-text">Ushers pick one of these when they enter a count. Leave empty for a single "@Church.Core.Content.Attendance.DefaultService". Renaming a service doesn't change counts already entered.</div>
+                <span asp-validation-for="Input.AttendanceServices" class="text-danger small"></span>
+            </div>
         </div>
     </div>
 

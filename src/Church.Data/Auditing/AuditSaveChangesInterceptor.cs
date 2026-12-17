@@ -143,7 +143,8 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser, TimePr
                         var newValue = Format(property.CurrentValue);
                         if (!string.Equals(oldValue, newValue, StringComparison.Ordinal))
                         {
-                            context.Add(NewEntry(now, type, key, property.Metadata.Name, oldValue, newValue));
+                            var hide = entry.Entity is IPrivateAuditValues;
+                            context.Add(NewEntry(now, type, key, property.Metadata.Name, hide ? null : oldValue, hide ? null : newValue));
                         }
                     }
 

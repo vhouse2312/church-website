@@ -8,6 +8,14 @@ public interface IAuditable
 {
 }
 
+/// <summary>
+/// Audited entities whose values are private (e.g. prayer requests for the pastor only): the audit log
+/// records who changed which field and when, but not the old or new text.
+/// </summary>
+public interface IPrivateAuditValues : IAuditable
+{
+}
+
 public enum ApprovalStatus
 {
     Pending = 0,
@@ -30,6 +38,15 @@ public class ApplicationUser : IdentityUser, IAuditable
     /// <summary>Key of the current photo in the photo store; null when there is no photo.</summary>
     [MaxLength(64)]
     public string? PhotoKey { get; set; }
+
+    /// <summary>Listed in the members-only directory (opt-in).</summary>
+    public bool ListInDirectory { get; set; }
+
+    /// <summary>Phone number shown in the directory (only when listed).</summary>
+    public bool DirectoryShowPhone { get; set; }
+
+    /// <summary>Email address shown in the directory (only when listed).</summary>
+    public bool DirectoryShowEmail { get; set; }
 
     [Timestamp]
     public byte[] RowVersion { get; set; } = [];
@@ -155,6 +172,10 @@ public class SiteSettings : IAuditable
     public bool AllowRegistration { get; set; } = true;
 
     public bool ShowLastSundayAttendance { get; set; }
+
+    /// <summary>Services ushers record attendance for, one per line, e.g. "Sunday School". Empty = one "Worship service".</summary>
+    [MaxLength(500)]
+    public string? AttendanceServices { get; set; }
 
     public ScriptureMode ScriptureMode { get; set; } = ScriptureMode.Daily;
 

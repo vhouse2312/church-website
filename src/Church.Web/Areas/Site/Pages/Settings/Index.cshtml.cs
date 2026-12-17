@@ -109,6 +109,9 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
         [Display(Name = "Show last Sunday's attendance on the home page")]
         public bool ShowLastSundayAttendance { get; set; }
 
+        [StringLength(500), Display(Name = "Services ushers count (one per line)")]
+        public string? AttendanceServices { get; set; }
+
         [Display(Name = "Show the Bible verse")]
         public bool ShowScriptureOnHome { get; set; }
 
@@ -157,6 +160,7 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             GivingUrl = s.GivingUrl,
             AllowRegistration = s.AllowRegistration,
             ShowLastSundayAttendance = s.ShowLastSundayAttendance,
+            AttendanceServices = s.AttendanceServices,
             ShowScriptureOnHome = s.ShowScriptureOnHome,
             ScriptureMode = s.ScriptureMode,
             ShowEventsOnHome = s.ShowEventsOnHome,
@@ -197,6 +201,7 @@ public class IndexModel(SiteSettingsService settings, AuditService audit) : Page
             s.GivingUrl = Clean(GivingUrl);
             s.AllowRegistration = AllowRegistration;
             s.ShowLastSundayAttendance = ShowLastSundayAttendance;
+            s.AttendanceServices = Clean(AttendanceServices?.ReplaceLineEndings("\n"));
             s.ShowScriptureOnHome = ShowScriptureOnHome;
             s.ScriptureMode = ScriptureMode;
             s.ShowEventsOnHome = ShowEventsOnHome;

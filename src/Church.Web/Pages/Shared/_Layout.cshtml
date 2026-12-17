@@ -15,7 +15,8 @@
     var canUsers = await Can(Permissions.ManageUsers);
     var canAudit = await Can(Permissions.ViewAuditLog);
     var isMember = await Can(Permissions.ViewMembersArea);
-    var canManage = canSite || canContent || canUsers || canAudit;
+    var canAttendance = await Can(Permissions.EnterAttendance);
+    var canManage = canSite || canContent || canUsers || canAudit || canAttendance;
     var newMessages = canContent ? await MessageService.UnhandledCountAsync(Context.RequestAborted) : 0;
     var menuPages = await PageQueries.PublishedAsync(isMember || canSite, Context.RequestAborted);
     var aboutPages = menuPages.Where(p => p.Section == PageSection.About).ToList();
@@ -128,7 +129,10 @@
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Members</a>
                                 <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="Members" asp-page="/Prayer/Index">Prayer requests</a></li>
                                     <li><a class="dropdown-item" asp-area="Members" asp-page="/SickList/Index">Sick and shut-in</a></li>
+                                    <li><a class="dropdown-item" asp-area="Members" asp-page="/Directory/Index">Directory</a></li>
+                                    <li><a class="dropdown-item" asp-area="Members" asp-page="/Attendance/Index">Attendance trends</a></li>
                                 </ul>
                             </li>
                         }
@@ -154,6 +158,12 @@
                                         <li><a class="dropdown-item" asp-area="Content" asp-page="/Scripture/Index">Scripture</a></li>
                                         <li><a class="dropdown-item" asp-area="Content" asp-page="/Programs/Index">Weekly programs</a></li>
                                         <li><a class="dropdown-item" asp-area="Content" asp-page="/SickList/Index">Sick and shut-in</a></li>
+                                    }
+                                    @if (canAttendance)
+                                    {
+                                        if (canContent) { <li><hr class="dropdown-divider" /></li> }
+                                        <li><h3 class="dropdown-header">Attendance</h3></li>
+                                        <li><a class="dropdown-item" asp-area="Attendance" asp-page="/Index">Enter attendance</a></li>
                                     }
                                     @if (canSite)
                                     {

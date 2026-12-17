@@ -66,6 +66,24 @@
                         <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
                     </div>
                 </div>
+                <fieldset class="mt-4" aria-describedby="directoryHelp">
+                    <legend class="h5">Members' directory</legend>
+                    <p id="directoryHelp" class="form-text mt-0">The directory is for approved members only. You choose whether you're in it and what others can see. Your photo shows if you have one.</p>
+                    <div class="form-check form-switch mb-2">
+                        <input asp-for="Input.ListInDirectory" class="form-check-input" role="switch" />
+                        <label asp-for="Input.ListInDirectory" class="form-check-label"></label>
+                    </div>
+                    <div class="ms-4" data-show-when="Input_ListInDirectory:true">
+                        <div class="form-check mb-2">
+                            <input asp-for="Input.DirectoryShowPhone" class="form-check-input" />
+                            <label asp-for="Input.DirectoryShowPhone" class="form-check-label"></label>
+                        </div>
+                        <div class="form-check">
+                            <input asp-for="Input.DirectoryShowEmail" class="form-check-input" />
+                            <label asp-for="Input.DirectoryShowEmail" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </fieldset>
                 <partial name="_ChangeTrackerBar" model="@("Save profile")" />
             </form>
         </section>
