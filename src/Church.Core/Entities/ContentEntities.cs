@@ -415,3 +415,88 @@ public class AttendanceRecord : EditableContent
     [MaxLength(200)]
     public string? Note { get; set; }
 }
+
+public enum FinanceKind
+{
+    [Display(Name = "Income")]
+    Income = 0,
+
+    [Display(Name = "Expense")]
+    Expense = 1,
+}
+
+/// <summary>
+/// A line on the monthly report, e.g. "Utilities", or "Electric" under it (two levels at most).
+/// Salaries are listed by position ("Pastor", "Secretary"), never by a person's name.
+/// </summary>
+public class FinanceCategory : EditableContent
+{
+    [MaxLength(80)]
+    public string Name { get; set; } = "";
+
+    /// <summary>The group this line belongs to (a top-level category), or null for a top-level one.</summary>
+    public int? ParentId { get; set; }
+
+    /// <summary>Children always have their group's kind.</summary>
+    public FinanceKind Kind { get; set; }
+
+    public int SortOrder { get; set; }
+
+    /// <summary>Inactive categories are left off new months but stay on months that used them.</summary>
+    public bool IsActive { get; set; } = true;
+}
+
+/// <summary>A bank account whose month-end balance is reported. Account numbers are never stored.</summary>
+public class FinanceAccount : EditableContent
+{
+    [MaxLength(80)]
+    public string Name { get; set; } = "";
+
+    public int SortOrder { get; set; }
+
+    public bool IsActive { get; set; } = true;
+}
+
+/// <summary>One month of the financial report (Month = first day of the month), draft until published.</summary>
+public class FinanceMonth : EditableContent
+{
+    public DateOnly Month { get; set; }
+
+    public bool IsPublished { get; set; }
+
+    /// <summary>First time it was published.</summary>
+    public DateTime? PublishedUtc { get; set; }
+
+    /// <summary>Last time figures changed after it was published (shown to members as "Revised").</summary>
+    public DateTime? RevisedUtc { get; set; }
+
+    /// <summary>Optional note to members, e.g. "Roof repair paid from the building fund".</summary>
+    [MaxLength(1000)]
+    public string? Note { get; set; }
+}
+
+/// <summary>Actual (and optional budget) for one category in one month. Changes are audited on the month.</summary>
+public class FinanceEntry
+{
+    public int Id { get; set; }
+
+    public int FinanceMonthId { get; set; }
+
+    public int CategoryId { get; set; }
+
+    public decimal? Actual { get; set; }
+
+    public decimal? Budget { get; set; }
+}
+
+/// <summary>Month-end balance of one account. Changes are audited on the month.</summary>
+public class FinanceBalance
+{
+    public int Id { get; set; }
+
+    public int FinanceMonthId { get; set; }
+
+    public int AccountId { get; set; }
+
+    public decimal Balance { get; set; }
+}

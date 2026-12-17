@@ -1,0 +1,154 @@
+@page "{id:int}"
+@model Church.Web.Areas.Finance.Pages.Months.EditModel
+@{
+    ViewData["Title"] = Model.MonthName;
+    var month = Model.Detail.Month;
+    var income = FinanceRules.Total(Model.SavedLines, FinanceKind.Income);
+    var expenses = FinanceRules.Total(Model.SavedLines, FinanceKind.Expense);
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="../Index">Financial report</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.MonthName</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">@Model.MonthName</h1>
+    @if (month.IsPublished)
+    {
+        <span class="badge text-bg-success fs-6">Published</span>
+    }
+    else
+    {
+        <span class="badge text-bg-secondary fs-6">Draft — members don't see it</span>
+    }
+    <partial name="_HistoryButton" model="@(new HistoryLink(nameof(FinanceMonth), Model.Id))" />
+</div>
+
+<div class="row g-2 mb-3 finance-totals">
+    <div class="col-4"><div class="border rounded p-2 h-100"><div class="small text-body-secondary">Income</div><div class="fw-semibold">@EditModel.Money(income)</div></div></div>
+    <div class="col-4"><div class="border rounded p-2 h-100"><div class="small text-body-secondary">Expenses</div><div class="fw-semibold">@EditModel.Money(expenses)</div></div></div>
+    <div class="col-4"><div class="border rounded p-2 h-100"><div class="small text-body-secondary">Net</div><div class="fw-semibold">@EditModel.Money(income - expenses)</div></div></div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-outline-primary" asp-area="Members" asp-page="/Finance/Index" asp-route-month="@FinanceRules.MonthKey(month.Month)">@(month.IsPublished ? "View as members see it" : "Preview as members will see it")</a>
+    <a class="btn btn-outline-secondary" asp-page="Import" asp-route-id="@Model.Id">Import from a spreadsheet (CSV)</a>
+    @if (month.IsPublished)
+    {
+        <form method="post" asp-page-handler="Unpublish" asp-route-id="@Model.Id">
+            <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(month.RowVersion)" />
+            <button type="submit" class="btn btn-outline-secondary" data-confirm="Hide @Model.MonthName from members and make it a draft again?">Back to draft</button>
+        </form>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="Publish" asp-route-id="@Model.Id">
+            <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(month.RowVersion)" />
+            <button type="submit" class="btn btn-success" data-confirm="Publish @Model.MonthName? Members will see it. Save any changes first.">Publish to members</button>
+        </form>
+    }
+</div>
+
+@if (Model.Categories.Count == 0)
+{
+    <div class="alert alert-info">There are no categories yet. <a asp-page="../Categories/Index">Set up categories</a> first.</div>
+}
+
+<form method="post" data-change-tracker novalidate class="finance-month-form">
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    @if (month.IsPublished)
+    {
+        <div class="alert alert-warning">This month is published. Saving changes marks it <strong>Revised</strong> for members, and each change is recorded in its history.</div>
+    }
+
+    @foreach (var kind in new[] { FinanceKind.Income, FinanceKind.Expense })
+    {
+        var indexes = Enumerable.Range(0, Model.Input.Lines.Count)
+            .Where(i => Model.Categories.TryGetValue(Model.Input.Lines[i].CategoryId, out var c) && c.Kind == kind)
+            .ToList();
+        if (indexes.Count == 0)
+        {
+            continue;
+        }
+
+        <fieldset class="finance-section mb-4">
+            <legend class="h5">@(kind == FinanceKind.Income ? "Income" : "Expenses")</legend>
+            <div class="row g-2 d-none d-md-flex finance-columns small text-body-secondary">
+                <div class="col-md-6">Line</div>
+                <div class="col-md-3 text-end">Actual</div>
+                <div class="col-md-3 text-end">Budget (optional)</div>
+            </div>
+            @{ int? lastGroup = null; }
+            @foreach (var i in indexes)
+            {
+                var category = Model.Categories[Model.Input.Lines[i].CategoryId];
+                var group = Model.GroupOf(category);
+                if (group is not null && group.Id != lastGroup)
+                {
+                    <div class="finance-group fw-semibold mt-3">@group.Name</div>
+                }
+                lastGroup = group?.Id;
+                var label = group is null ? category.Name : $"{category.Name} ({group.Name})";
+                <div class="row g-2 align-items-end finance-line @(group is null ? "" : "finance-child")">
+                    <input type="hidden" asp-for="Input.Lines[i].CategoryId" />
+                    <div class="col-12 col-md-6">
+                        <span class="finance-line-name">@category.Name</span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small mb-1 d-md-none" for="Input_Lines_@(i)__Actual">Actual</label>
+                        <input asp-for="Input.Lines[i].Actual" type="number" step="0.01" inputmode="decimal" class="form-control text-end" aria-label="@label, actual" />
+                        <span asp-validation-for="Input.Lines[i].Actual" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small mb-1 d-md-none" for="Input_Lines_@(i)__Budget">Budget</label>
+                        <input asp-for="Input.Lines[i].Budget" type="number" step="0.01" inputmode="decimal" class="form-control text-end" aria-label="@label, budget" />
+                        <span asp-validation-for="Input.Lines[i].Budget" class="text-danger small"></span>
+                    </div>
+                </div>
+            }
+        </fieldset>
+    }
+
+    @if (Model.Input.Balances.Count > 0)
+    {
+        <fieldset class="finance-section mb-4">
+            <legend class="h5">Bank balances at the end of the month</legend>
+            @for (var i = 0; i < Model.Input.Balances.Count; i++)
+            {
+                var name = Model.AccountNames.GetValueOrDefault(Model.Input.Balances[i].AccountId, "Account");
+                <div class="row g-2 align-items-end finance-line">
+                    <input type="hidden" asp-for="Input.Balances[i].AccountId" />
+                    <div class="col-6 col-md-9">
+                        <label class="finance-line-name" for="Input_Balances_@(i)__Balance">@name</label>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <input asp-for="Input.Balances[i].Balance" type="number" step="0.01" inputmode="decimal" class="form-control text-end" />
+                        <span asp-validation-for="Input.Balances[i].Balance" class="text-danger small"></span>
+                    </div>
+                </div>
+            }
+        </fieldset>
+    }
+    else
+    {
+        <p class="text-body-secondary"><a asp-page="../Accounts/Index">Add your bank accounts</a> to report month-end balances.</p>
+    }
+
+    <div class="mb-3">
+        <label asp-for="Input.Note" class="form-label"></label>
+        <textarea asp-for="Input.Note" class="form-control" rows="3" maxlength="1000" placeholder="e.g. The roof repair was paid from the building fund."></textarea>
+        <span asp-validation-for="Input.Note" class="text-danger small"></span>
+    </div>
+    <partial name="_ChangeTrackerBar" model="@("Save month")" />
+</form>
+
+@if (!month.IsPublished && month.PublishedUtc is null)
+{
+    <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" class="mt-4">
+        <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(month.RowVersion)" />
+        <button type="submit" class="btn btn-outline-danger" data-confirm="Delete the draft for @Model.MonthName and all its figures? It cannot be undone.">Delete draft</button>
+    </form>
+}

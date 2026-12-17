@@ -99,6 +99,8 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeAreaFolder("Members", "/", Permissions.ViewMembersArea);
     options.Conventions.AuthorizeAreaFolder("Members", "/Attendance", Permissions.ViewAttendanceTrends);
     options.Conventions.AuthorizeAreaFolder("Attendance", "/", Permissions.EnterAttendance);
+    options.Conventions.AuthorizeAreaFolder("Members", "/Finance", Permissions.ViewFinancialDisclosure);
+    options.Conventions.AuthorizeAreaFolder("Finance", "/", Permissions.ManageFinancialDisclosure);
 });
 
 var app = builder.Build();

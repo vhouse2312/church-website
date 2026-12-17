@@ -16,7 +16,9 @@
     var canAudit = await Can(Permissions.ViewAuditLog);
     var isMember = await Can(Permissions.ViewMembersArea);
     var canAttendance = await Can(Permissions.EnterAttendance);
-    var canManage = canSite || canContent || canUsers || canAudit || canAttendance;
+    var canFinance = await Can(Permissions.ManageFinancialDisclosure);
+    var seesFinance = await Can(Permissions.ViewFinancialDisclosure);
+    var canManage = canSite || canContent || canUsers || canAudit || canAttendance || canFinance;
     var newMessages = canContent ? await MessageService.UnhandledCountAsync(Context.RequestAborted) : 0;
     var menuPages = await PageQueries.PublishedAsync(isMember || canSite, Context.RequestAborted);
     var aboutPages = menuPages.Where(p => p.Section == PageSection.About).ToList();
@@ -133,6 +135,10 @@
                                     <li><a class="dropdown-item" asp-area="Members" asp-page="/SickList/Index">Sick and shut-in</a></li>
                                     <li><a class="dropdown-item" asp-area="Members" asp-page="/Directory/Index">Directory</a></li>
                                     <li><a class="dropdown-item" asp-area="Members" asp-page="/Attendance/Index">Attendance trends</a></li>
+                                    @if (seesFinance)
+                                    {
+                                        <li><a class="dropdown-item" asp-area="Members" asp-page="/Finance/Index">Financial report</a></li>
+                                    }
                                 </ul>
                             </li>
                         }
@@ -164,6 +170,12 @@
                                         if (canContent) { <li><hr class="dropdown-divider" /></li> }
                                         <li><h3 class="dropdown-header">Attendance</h3></li>
                                         <li><a class="dropdown-item" asp-area="Attendance" asp-page="/Index">Enter attendance</a></li>
+                                    }
+                                    @if (canFinance)
+                                    {
+                                        if (canContent || canAttendance) { <li><hr class="dropdown-divider" /></li> }
+                                        <li><h3 class="dropdown-header">Finance</h3></li>
+                                        <li><a class="dropdown-item" asp-area="Finance" asp-page="/Index">Monthly reports</a></li>
                                     }
                                     @if (canSite)
                                     {

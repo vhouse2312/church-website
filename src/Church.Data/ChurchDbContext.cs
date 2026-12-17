@@ -46,6 +46,16 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
 
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
 
+    public DbSet<FinanceCategory> FinanceCategories => Set<FinanceCategory>();
+
+    public DbSet<FinanceAccount> FinanceAccounts => Set<FinanceAccount>();
+
+    public DbSet<FinanceMonth> FinanceMonths => Set<FinanceMonth>();
+
+    public DbSet<FinanceEntry> FinanceEntries => Set<FinanceEntry>();
+
+    public DbSet<FinanceBalance> FinanceBalances => Set<FinanceBalance>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -147,6 +157,44 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
         {
             record.HasIndex(r => r.RequestId).IsUnique();
             record.HasIndex(r => new { r.ServiceDate, r.ServiceName }).IsUnique();
+        });
+
+        builder.Entity<FinanceCategory>(category =>
+        {
+            category.HasIndex(c => c.RequestId).IsUnique();
+            // SQL Server treats NULLs as equal here, so top-level names are unique too.
+            category.HasIndex(c => new { c.ParentId, c.Name }).IsUnique().HasFilter(null);
+            category.HasOne<FinanceCategory>().WithMany().HasForeignKey(c => c.ParentId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<FinanceAccount>(account =>
+        {
+            account.HasIndex(a => a.RequestId).IsUnique();
+            account.HasIndex(a => a.Name).IsUnique();
+        });
+
+        builder.Entity<FinanceMonth>(month =>
+        {
+            month.HasIndex(m => m.RequestId).IsUnique();
+            month.HasIndex(m => m.Month).IsUnique();
+            month.HasIndex(m => new { m.IsPublished, m.Month });
+        });
+
+        builder.Entity<FinanceEntry>(entry =>
+        {
+            entry.Property(e => e.Actual).HasPrecision(12, 2);
+            entry.Property(e => e.Budget).HasPrecision(12, 2);
+            entry.HasIndex(e => new { e.FinanceMonthId, e.CategoryId }).IsUnique();
+            entry.HasOne<FinanceMonth>().WithMany().HasForeignKey(e => e.FinanceMonthId).OnDelete(DeleteBehavior.Cascade);
+            entry.HasOne<FinanceCategory>().WithMany().HasForeignKey(e => e.CategoryId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<FinanceBalance>(balance =>
+        {
+            balance.Property(b => b.Balance).HasPrecision(12, 2);
+            balance.HasIndex(b => new { b.FinanceMonthId, b.AccountId }).IsUnique();
+            balance.HasOne<FinanceMonth>().WithMany().HasForeignKey(b => b.FinanceMonthId).OnDelete(DeleteBehavior.Cascade);
+            balance.HasOne<FinanceAccount>().WithMany().HasForeignKey(b => b.AccountId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

@@ -12,6 +12,9 @@ public static partial class AuditLabels
         ["ChurchEvent"] = "Event",
         ["GalleryPhoto"] = "Gallery photo",
         ["NewsPost"] = "News post",
+        ["FinanceMonth"] = "Finance month",
+        ["FinanceCategory"] = "Finance category",
+        ["FinanceAccount"] = "Bank account",
         ["PrayerRequest"] = "Prayer request",
         ["ScriptureVerse"] = "Bible verse",
         ["SickListEntry"] = "Sick and shut-in",
@@ -50,6 +53,9 @@ public static partial class AuditLabels
         ["DirectoryShowPhone"] = "Phone in directory",
         ["DirectoryShowEmail"] = "Email in directory",
         ["IsAnswered"] = "Answered",
+        ["IsPublished"] = "Published",
+        ["RevisedUtc"] = "Revised",
+        ["ParentId"] = "Group",
         ["ShowName"] = "Show name",
         ["Count"] = "Attendance",
         ["Visitors"] = "First-time visitors",
@@ -57,7 +63,9 @@ public static partial class AuditLabels
 
     public static string Entity(string type) => Entities.TryGetValue(type, out var label) ? label : Humanize(type);
 
-    public static string Field(string field) => Fields.TryGetValue(field, out var label) ? label : Humanize(field);
+    /// <summary>Field names that already read as words (e.g. "Electric (Utilities): actual") are shown as they are.</summary>
+    public static string Field(string field) =>
+        Fields.TryGetValue(field, out var label) ? label : field.Contains(' ', StringComparison.Ordinal) ? field : Humanize(field);
 
     /// <summary>"ServiceTimes" → "Service times", "FacebookUrl" → "Facebook", "ReviewOn" → "Review on".</summary>
     public static string Humanize(string name)

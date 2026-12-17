@@ -1,0 +1,210 @@
+@page "/members/finance"
+@model Church.Web.Areas.Members.Pages.Finance.IndexModel
+@{
+    ViewData["Title"] = Model.Report is { } r ? $"Financial report — {FinanceRules.MonthName(r.Month)}" : "Financial report";
+    var report = Model.Report;
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Financial report</h1>
+    @if (report is not null)
+    {
+        <button type="button" class="btn btn-outline-secondary d-print-none" data-print>Print</button>
+    }
+    @if (Model.CanManage)
+    {
+        <a class="btn btn-outline-primary d-print-none" asp-area="Finance" asp-page="/Index">Manage months</a>
+    }
+</div>
+
+@if (report is null)
+{
+    <p class="text-body-secondary">No monthly report has been published yet.</p>
+    return;
+}
+
+@if (Model.MissingMonth is { } missing)
+{
+    <div class="alert alert-info">There is no published report for @FinanceRules.MonthName(missing). Showing the latest one.</div>
+}
+<p class="text-body-secondary">How the Lord's money was received and used. For members only: please don't share it outside the church.</p>
+
+<nav class="d-flex flex-wrap align-items-end gap-2 mb-3 d-print-none" aria-label="Choose a month">
+    @if (Model.Previous is { } prev)
+    {
+        <a class="btn btn-outline-secondary" asp-page="Index" asp-route-month="@FinanceRules.MonthKey(prev)" aria-label="Previous month: @FinanceRules.MonthName(prev)">‹ @FinanceRules.ShortMonth(prev)</a>
+    }
+    @if (Model.MonthOptions.Count > 1)
+    {
+        <form method="get" class="d-flex gap-2">
+            <label for="month" class="visually-hidden">Month</label>
+            <select id="month" name="month" asp-items="Model.MonthOptions" class="form-select"></select>
+            <button type="submit" class="btn btn-primary">Show</button>
+        </form>
+    }
+    @if (Model.Next is { } next)
+    {
+        <a class="btn btn-outline-secondary" asp-page="Index" asp-route-month="@FinanceRules.MonthKey(next)" aria-label="Next month: @FinanceRules.MonthName(next)">@FinanceRules.ShortMonth(next) ›</a>
+    }
+</nav>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h2 class="h4 mb-0 me-auto">@FinanceRules.MonthName(report.Month)</h2>
+    @if (!report.IsPublished)
+    {
+        <span class="badge text-bg-secondary fs-6">Draft preview — members don't see this yet</span>
+    }
+    @if (report.RevisedUtc is { } revised)
+    {
+        <span class="badge text-bg-warning fs-6">Revised @Model.RevisedOn(revised)</span>
+    }
+</div>
+@if (report.Note is not null)
+{
+    <div class="alert alert-light border"><partial name="_FormattedText" model="report.Note" /></div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <section class="card h-100" aria-label="Income">
+            <div class="card-body">
+                <h3 class="h6 text-body-secondary mb-1">Income</h3>
+                <p class="stat-money mb-1">@IndexModel.Money(report.Income)</p>
+                @if (report.IncomeBudget is { } ib) { <p class="small text-body-secondary mb-0">Budget @IndexModel.Money(ib)</p> }
+            </div>
+        </section>
+    </div>
+    <div class="col-6 col-lg-3">
+        <section class="card h-100" aria-label="Expenses">
+            <div class="card-body">
+                <h3 class="h6 text-body-secondary mb-1">Expenses</h3>
+                <p class="stat-money mb-1">@IndexModel.Money(report.Expenses)</p>
+                @if (report.ExpenseBudget is { } eb) { <p class="small text-body-secondary mb-0">Budget @IndexModel.Money(eb)</p> }
+            </div>
+        </section>
+    </div>
+    <div class="col-6 col-lg-3">
+        <section class="card h-100" aria-label="Net for the month">
+            <div class="card-body">
+                <h3 class="h6 text-body-secondary mb-1">@(report.Net >= 0 ? "Left over" : "Shortfall")</h3>
+                <p class="stat-money mb-1">@IndexModel.Money(Math.Abs(report.Net))</p>
+                <p class="small text-body-secondary mb-0">Income minus expenses</p>
+            </div>
+        </section>
+    </div>
+    <div class="col-6 col-lg-3">
+        <section class="card h-100" aria-label="Cash in the bank">
+            <div class="card-body">
+                <h3 class="h6 text-body-secondary mb-1">Cash in the bank</h3>
+                <p class="stat-money mb-1">@(report.Cash is { } cash ? IndexModel.Money(cash) : "—")</p>
+                <p class="small text-body-secondary mb-0">At the end of the month</p>
+            </div>
+        </section>
+    </div>
+</div>
+<p class="mb-4">So far in @report.Month.Year: income <strong>@IndexModel.Money(report.YearIncome)</strong>, expenses <strong>@IndexModel.Money(report.YearExpenses)</strong>.</p>
+
+<div class="row g-4 mb-2">
+    <div class="col-12 col-lg-6">
+        <section aria-labelledby="incomeHeading">
+            <h3 id="incomeHeading" class="h5">Income</h3>
+            <partial name="_FinanceLines" model="report.Lines.Where(l => l.Kind == FinanceKind.Income).ToList()" />
+        </section>
+    </div>
+    <div class="col-12 col-lg-6">
+        <section aria-labelledby="expenseHeading">
+            <h3 id="expenseHeading" class="h5">Expenses</h3>
+            <partial name="_FinanceLines" model="report.Lines.Where(l => l.Kind == FinanceKind.Expense).ToList()" />
+            <p class="small text-body-secondary mt-2">Open a group to see its lines. Salaries are shown by position only.</p>
+        </section>
+    </div>
+</div>
+
+@if (report.Balances.Count > 0)
+{
+    <section class="mb-4" aria-labelledby="balancesHeading">
+        <h3 id="balancesHeading" class="h5">Bank balances at the end of the month</h3>
+        <div class="finance-report-lines finance-balances">
+            @foreach (var balance in report.Balances)
+            {
+                <div class="finance-row"><span>@balance.Account</span><span>@IndexModel.Money(balance.Balance)</span></div>
+            }
+            <div class="finance-row fw-semibold"><span>Total</span><span>@IndexModel.Money(report.Cash ?? 0)</span></div>
+        </div>
+    </section>
+}
+
+<div class="row g-4 mb-4">
+    @if (Model.ExpenseChart is { } expenseChart)
+    {
+        <div class="col-12 col-lg-6">
+            <section class="card h-100 finance-chart" aria-labelledby="whereHeading">
+                <div class="card-body">
+                    <h3 id="whereHeading" class="h5">Where the money went</h3>
+                    <div class="chart-box"><canvas data-chart="@expenseChart.ToJson()" role="img" aria-label="Bar chart of this month's expenses by group. The same figures are in the Expenses list."></canvas></div>
+                </div>
+            </section>
+        </div>
+    }
+    @if (Model.BudgetChart is { } budgetChart)
+    {
+        <div class="col-12 col-lg-6">
+            <section class="card h-100 finance-chart" aria-labelledby="budgetHeading">
+                <div class="card-body">
+                    <h3 id="budgetHeading" class="h5">Spent and budgeted</h3>
+                    <div class="chart-box"><canvas data-chart="@budgetChart.ToJson()" role="img" aria-label="Bar chart comparing spending with the budget for each group. The same figures are in the Expenses list."></canvas></div>
+                </div>
+            </section>
+        </div>
+    }
+    @if (Model.IncomeExpenseChart is { } ieChart)
+    {
+        <div class="col-12 col-lg-6">
+            <section class="card h-100 finance-chart" aria-labelledby="ieHeading">
+                <div class="card-body">
+                    <h3 id="ieHeading" class="h5">Income and expenses, last 12 months</h3>
+                    <div class="chart-box"><canvas data-chart="@ieChart.ToJson()" role="img" aria-label="Bar chart of income and expenses for each of the last 12 months. The same figures are in the table below."></canvas></div>
+                </div>
+            </section>
+        </div>
+    }
+    @if (Model.CashChart is { } cashChart)
+    {
+        <div class="col-12 col-lg-6">
+            <section class="card h-100 finance-chart" aria-labelledby="cashHeading">
+                <div class="card-body">
+                    <h3 id="cashHeading" class="h5">Cash in the bank, last 12 months</h3>
+                    <div class="chart-box"><canvas data-chart="@cashChart.ToJson()" role="img" aria-label="Line chart of month-end bank balances for the last 12 months. The same figures are in the table below."></canvas></div>
+                </div>
+            </section>
+        </div>
+    }
+</div>
+
+<details class="mb-4" data-print-open>
+    <summary class="py-2">View the last 12 months as a table</summary>
+    <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle">
+            <caption class="visually-hidden">Income, expenses and cash for the last 12 months</caption>
+            <thead>
+                <tr><th scope="col">Month</th><th scope="col" class="text-end">Income</th><th scope="col" class="text-end">Expenses</th><th scope="col" class="text-end">Cash in the bank</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var point in report.Trend.Reverse())
+                {
+                    <tr>
+                        <th scope="row" class="fw-normal text-nowrap">@FinanceRules.MonthName(point.Month)</th>
+                        <td class="text-end">@(point.Income is { } i ? IndexModel.Money(i) : "—")</td>
+                        <td class="text-end">@(point.Expenses is { } e ? IndexModel.Money(e) : "—")</td>
+                        <td class="text-end">@(point.Cash is { } c ? IndexModel.Money(c) : "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-body-secondary">"—" means that month wasn't published.</p>
+</details>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+}

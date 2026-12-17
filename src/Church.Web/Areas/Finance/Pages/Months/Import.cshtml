@@ -1,0 +1,53 @@
+@page "{id:int}"
+@model Church.Web.Areas.Finance.Pages.Months.ImportModel
+@{
+    ViewData["Title"] = $"Import {Model.MonthName}";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="../Index">Financial report</a></li>
+        <li class="breadcrumb-item"><a asp-page="Edit" asp-route-id="@Model.Id">@Model.MonthName</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Import</li>
+    </ol>
+</nav>
+<h1 class="h3 mb-2">Import @Model.MonthName from a spreadsheet</h1>
+<p>In Excel or Google Sheets, put the line names in column A, the actual amounts in column B and budgets (optional) in column C. Add month-end balances as rows named <strong>Balance: account name</strong>. Then save it as CSV and upload it here, or copy the cells and paste them below.</p>
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6">Example</h2>
+<pre class="mb-0 finance-csv-example">Line,Actual,Budget
+Tithes,8450.00,9000
+Offerings,1210.50,
+Utilities / Electric,412.17,450
+Water,88.40,90
+Balance: Operating checking,24310.55</pre>
+        <p class="small text-body-secondary mt-2 mb-0">Names must match your categories. If a name is used in two groups, write "Group / Name". Lines not in the file keep their current amounts. If any row has a problem, nothing is saved.</p>
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" data-change-tracker novalidate>
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    @if (Model.Problems.Count > 0)
+    {
+        <div class="alert alert-danger">
+            <h2 class="h6">Rows to fix</h2>
+            <ul class="mb-0">
+                @foreach (var problem in Model.Problems)
+                {
+                    <li>@(problem.Row > 0 ? $"Row {problem.Row}: " : "")@problem.Message</li>
+                }
+            </ul>
+        </div>
+    }
+    <div class="mb-3">
+        <label for="file" class="form-label">CSV file</label>
+        <input id="file" name="file" type="file" class="form-control" accept=".csv,text/csv" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Text" class="form-label">…or paste the rows here</label>
+        <textarea asp-for="Input.Text" class="form-control font-monospace" rows="8" spellcheck="false"></textarea>
+        <div class="form-text">Pasting from a spreadsheet gives tab-separated rows; those work too.</div>
+    </div>
+    <partial name="_ChangeTrackerBar" model="@("Import")" />
+</form>

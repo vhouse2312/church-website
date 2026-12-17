@@ -32,6 +32,9 @@ public static class DataServiceCollectionExtensions
         services.AddScoped<DirectoryService>();
         services.AddScoped<PrayerService>();
         services.AddScoped<AttendanceService>();
+        services.AddScoped<FinanceSetupService>();
+        services.AddScoped<FinanceMonthService>();
+        services.AddScoped<FinanceReportService>();
         services.AddScoped<AuditService>();
         services.AddScoped<SiteSettingsService>();
         services.AddScoped<UserAdminService>();

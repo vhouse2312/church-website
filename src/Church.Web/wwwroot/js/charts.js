@@ -11,6 +11,8 @@
   const muted = styles.getPropertyValue('--bs-secondary-color').trim() || '#6c757d';
   const grid = 'rgba(0, 0, 0, 0.08)';
   const number = new Intl.NumberFormat('en-US');
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const moneyShort = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
 
   Chart.defaults.font.family = styles.fontFamily;
   Chart.defaults.font.size = 14;
@@ -25,6 +27,21 @@
     }
 
     const isLine = data.type === 'line';
+    const horizontal = !isLine && data.horizontal === true;
+    const isMoney = data.format === 'currency';
+    const full = (value) => (isMoney ? money.format(value) : number.format(value));
+    const tick = (value) => (isMoney ? moneyShort.format(value) : number.format(value));
+    const valueAxis = {
+      beginAtZero: true,
+      grid: { color: grid },
+      border: { display: false },
+      ticks: { precision: isMoney ? undefined : 0, callback: (value) => tick(value) },
+      title: { display: true, text: data.valueLabel, color: muted },
+    };
+    const categoryAxis = {
+      grid: { display: false },
+      ticks: { maxRotation: 0, autoSkip: !horizontal, autoSkipPadding: 12, color: horizontal ? text : muted },
+    };
     const many = data.series.length > 1;
     // Dense lines: markers would merge into a dotted band and hide the line, so they appear on hover only.
     const dense = data.labels.length > 16;
@@ -37,7 +54,7 @@
           data: series.data,
           borderColor: palette[i],
           backgroundColor: palette[i],
-          borderWidth: 2,
+          borderWidth: isLine ? 2 : 0,
           pointRadius: dense ? 0 : 4,
           pointHoverRadius: 6,
           pointHitRadius: 10,
@@ -53,7 +70,8 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
+        indexAxis: horizontal ? 'y' : 'x',
+        interaction: { mode: 'index', intersect: false, axis: horizontal ? 'y' : 'x' },
         plugins: {
           legend: {
             display: many,
@@ -70,23 +88,11 @@
             padding: 10,
             usePointStyle: true,
             callbacks: {
-              label: (item) => ` ${item.dataset.label}: ${item.raw === null ? 'not counted' : number.format(item.raw)}`,
+              label: (item) => ` ${item.dataset.label}: ${item.raw === null ? (isMoney ? 'not reported' : 'not counted') : full(item.raw)}`,
             },
           },
         },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 12 },
-          },
-          y: {
-            beginAtZero: true,
-            grid: { color: grid },
-            border: { display: false },
-            ticks: { precision: 0, callback: (value) => number.format(value) },
-            title: { display: true, text: data.valueLabel, color: muted },
-          },
-        },
+        scales: horizontal ? { x: valueAxis, y: categoryAxis } : { x: categoryAxis, y: valueAxis },
       },
     });
   });
