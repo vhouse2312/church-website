@@ -44,6 +44,7 @@ builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(keysFolder));
 builder.Services.AddSingleton(new HostingPaths(storageRoot, keysFolder, errorLog.Folder));
 builder.Services.AddScoped<AccountEmails>();
+builder.Services.AddScoped<IconSource>();
 builder.Services.AddHttpClient(PwnedPasswordValidator.HttpClientName, PwnedPasswordValidator.Configure);
 builder.Services.AddChurchData(connectionString, storageRoot);
 
@@ -151,6 +152,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapChurchEndpoints();
+app.MapSiteIcons();
 app.MapRazorPages().WithStaticAssets();
 
 app.Run();
