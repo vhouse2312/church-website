@@ -42,6 +42,10 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
 
     public DbSet<VisitorMessage> VisitorMessages => Set<VisitorMessage>();
 
+    public DbSet<PrayerRequest> PrayerRequests => Set<PrayerRequest>();
+
+    public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -130,6 +134,19 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
         {
             photo.HasIndex(p => p.RequestId).IsUnique();
             photo.HasIndex(p => new { p.SortOrder, p.CreatedUtc });
+        });
+
+        builder.Entity<PrayerRequest>(prayer =>
+        {
+            prayer.HasIndex(p => p.RequestId).IsUnique();
+            prayer.HasIndex(p => new { p.Audience, p.CreatedUtc });
+            prayer.HasIndex(p => p.SubmittedByUserId);
+        });
+
+        builder.Entity<AttendanceRecord>(record =>
+        {
+            record.HasIndex(r => r.RequestId).IsUnique();
+            record.HasIndex(r => new { r.ServiceDate, r.ServiceName }).IsUnique();
         });
     }
 }

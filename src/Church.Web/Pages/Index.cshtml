@@ -84,6 +84,30 @@
                             <span>@(members == 1 ? "member" : "members") in our church family</span>
                         </p>
                     }
+                    @if (Model.LastAttendance is { } attended && attended.Total > 0)
+                    {
+                        var when = Church.Core.Content.Attendance.WhenPhrase(attended.Date, Model.Today);
+                        <div class="attendance-summary mt-3">
+                            @if (attended.Services.Count == 1)
+                            {
+                                <p class="member-count mb-0">
+                                    <span class="member-count-number">@attended.Total.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
+                                    <span>worshipped with us @when</span>
+                                </p>
+                            }
+                            else
+                            {
+                                @* No total: the same people often attend more than one service. *@
+                                <p class="mb-1 fw-semibold">Attendance @when</p>
+                                <ul class="list-unstyled mb-0">
+                                    @foreach (var service in attended.Services)
+                                    {
+                                        <li class="d-flex justify-content-between gap-3 py-1"><span>@service.ServiceName</span><span class="fw-semibold">@service.Count.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span></li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    }
                     @if (Model.Program is { } program)
                     {
                         <a class="btn btn-outline-primary w-100 mt-3" asp-page="/Bulletin/Index">@(program.ServiceDate >= Model.Today ? "See this week's program" : "See the latest program")</a>

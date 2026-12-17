@@ -360,3 +360,58 @@ public class GalleryPhoto : EditableContent, IHasCardImage
         set => Caption = value;
     }
 }
+
+public enum PrayerAudience
+{
+    [Display(Name = "The church family (members)")]
+    Church = 0,
+
+    [Display(Name = "The pastor only")]
+    PastorOnly = 1,
+}
+
+/// <summary>
+/// A prayer request shared by a member. Church requests are seen by all members; pastor-only ones by
+/// the pastor and the person who wrote them. The text is never copied into the audit log.
+/// </summary>
+public class PrayerRequest : EditableContent, IPrivateAuditValues
+{
+    /// <summary>Who or what to pray for, e.g. "My mother" (optional).</summary>
+    [MaxLength(100)]
+    public string? Subject { get; set; }
+
+    [MaxLength(1000)]
+    public string Body { get; set; } = "";
+
+    public PrayerAudience Audience { get; set; }
+
+    /// <summary>When false, other members see "A member of our church family" instead of the name.</summary>
+    public bool ShowName { get; set; } = true;
+
+    [MaxLength(450)]
+    public string SubmittedByUserId { get; set; } = "";
+
+    [MaxLength(120)]
+    public string SubmittedByName { get; set; } = "";
+
+    /// <summary>Set by the writer (or the pastor) when the prayer has been answered.</summary>
+    public bool IsAnswered { get; set; }
+}
+
+/// <summary>Head count for one service on one date (one record per service per date).</summary>
+public class AttendanceRecord : EditableContent
+{
+    public DateOnly ServiceDate { get; set; }
+
+    /// <summary>One of the services listed in Site settings, e.g. "Sunday School".</summary>
+    [MaxLength(80)]
+    public string ServiceName { get; set; } = "";
+
+    public int Count { get; set; }
+
+    /// <summary>First-time visitors among <see cref="Count"/> (optional).</summary>
+    public int? Visitors { get; set; }
+
+    [MaxLength(200)]
+    public string? Note { get; set; }
+}

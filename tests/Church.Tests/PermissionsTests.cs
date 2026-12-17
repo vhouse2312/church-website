@@ -29,6 +29,10 @@ public class PermissionsTests
     [InlineData(Roles.SuperUser, Permissions.ViewAuditLog, false)]
     [InlineData(Roles.Administrator, Permissions.ViewAuditLog, true)]
     [InlineData(Roles.Administrator, Permissions.ManageSystemSettings, true)]
+    [InlineData(Roles.Pastor, Permissions.ViewPastorPrayerRequests, true)]
+    [InlineData(Roles.Administrator, Permissions.ViewPastorPrayerRequests, false)]
+    [InlineData(Roles.SuperUser, Permissions.ViewPastorPrayerRequests, false)]
+    [InlineData(Roles.Member, Permissions.ViewAttendanceTrends, true)]
     public void Role_permission_matrix(string role, string permission, bool expected) =>
         Assert.Equal(expected, Permissions.Grants([role], permission));
 }

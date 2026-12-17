@@ -39,7 +39,24 @@ public class IndexModel(
         [Phone, StringLength(30), Display(Name = "Phone")]
         public string? PhoneNumber { get; set; }
 
-        public static InputModel From(ProfileDetail p) => new() { FirstName = p.FirstName, LastName = p.LastName, PhoneNumber = p.PhoneNumber };
+        [Display(Name = "List me in the members' directory")]
+        public bool ListInDirectory { get; set; }
+
+        [Display(Name = "Show my phone number")]
+        public bool DirectoryShowPhone { get; set; }
+
+        [Display(Name = "Show my email address")]
+        public bool DirectoryShowEmail { get; set; }
+
+        public static InputModel From(ProfileDetail p) => new()
+        {
+            FirstName = p.FirstName,
+            LastName = p.LastName,
+            PhoneNumber = p.PhoneNumber,
+            ListInDirectory = p.ListInDirectory,
+            DirectoryShowPhone = p.DirectoryShowPhone,
+            DirectoryShowEmail = p.DirectoryShowEmail,
+        };
     }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
@@ -70,7 +87,8 @@ public class IndexModel(
 
         var outcome = await profiles.UpdateAsync(
             Profile.Id,
-            new ProfileChanges(Input.FirstName, Input.LastName, Input.PhoneNumber),
+            new ProfileChanges(
+                Input.FirstName, Input.LastName, Input.PhoneNumber, Input.ListInDirectory, Input.DirectoryShowPhone, Input.DirectoryShowEmail),
             FromBase64(RowVersion),
             cancellationToken);
 

@@ -1,0 +1,61 @@
+@page "/members/prayer"
+@model Church.Web.Areas.Members.Pages.Prayer.IndexModel
+@{
+    ViewData["Title"] = "Prayer requests";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Prayer requests</h1>
+    <a class="btn btn-primary" asp-page="Edit">Share a prayer request</a>
+</div>
+<p class="lead">"Pray for one another." Lift up these requests from our church family this week.</p>
+<p class="small text-body-secondary">This page is for members only. Please don't share it outside the church.</p>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link @(Model.ShowPastorTab ? "" : "active")" asp-page="Index" aria-current="@(Model.ShowPastorTab ? null : "page")">Church family</a></li>
+    <li class="nav-item"><a class="nav-link @(Model.ShowPastorTab ? "active" : "")" asp-page="Index" asp-route-for="pastor" aria-current="@(Model.ShowPastorTab ? "page" : null)">@(Model.IsPastor ? "For the pastor only" : "Your requests to the pastor")</a></li>
+</ul>
+
+@if (Model.ShowPastorTab)
+{
+    <p class="text-body-secondary">@(Model.IsPastor ? "Members shared these with you alone. Nobody else sees them, and the change history doesn't record their words." : "Only you and the pastor can see these.")</p>
+}
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">@(Model.ShowPastorTab ? (Model.IsPastor ? "No private requests right now." : "You haven't sent the pastor a private request.") : "No prayer requests right now. Share one, and the church family will pray with you.")</p>
+}
+<div class="row g-3 mb-3">
+    @foreach (var card in Model.Result.Items)
+    {
+        <div class="col-12 col-lg-6">
+            <article class="card h-100 prayer-card @(card.IsAnswered ? "prayer-answered" : "")">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap align-items-start gap-2 mb-1">
+                        <h2 class="h5 mb-0 me-auto">@(card.Subject ?? "Prayer request")</h2>
+                        @if (card.IsAnswered) { <span class="badge text-bg-success">Answered — praise God!</span> }
+                    </div>
+                    <p class="small text-body-secondary mb-2">@Model.NameFor(card) · @Model.DateFor(card)</p>
+                    <div class="prayer-body">
+                        <partial name="_FormattedText" model="card.Body" />
+                    </div>
+                    @if (Model.CanEdit(card) || Model.CanRemove(card))
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (Model.CanEdit(card))
+                            {
+                                <a class="btn btn-outline-primary" asp-page="Edit" asp-route-id="@card.Id">Edit</a>
+                            }
+                            @if (Model.CanRemove(card))
+                            {
+                                <form method="post" asp-page-handler="Remove" asp-route-id="@card.Id" asp-route-for="@Model.For">
+                                    <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(card.RowVersion)" />
+                                    <button type="submit" class="btn btn-outline-danger" data-confirm="Remove this prayer request? It cannot be undone.">Remove</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+            </article>
+        </div>
+    }
+</div>
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages, Model.ShowPastorTab ? new Dictionary<string, string> { ["for"] = "pastor" } : new Dictionary<string, string>()))" />

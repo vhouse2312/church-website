@@ -5,16 +5,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Church.Data.Services;
 
-public sealed record ProfileDetail(string Id, string FirstName, string LastName, string? Email, string? PhoneNumber, string? PhotoKey, byte[] RowVersion);
+public sealed record ProfileDetail(
+    string Id, string FirstName, string LastName, string? Email, string? PhoneNumber, string? PhotoKey,
+    bool ListInDirectory, bool DirectoryShowPhone, bool DirectoryShowEmail, byte[] RowVersion);
 
-public sealed record ProfileChanges(string FirstName, string LastName, string? PhoneNumber);
+public sealed record ProfileChanges(
+    string FirstName, string LastName, string? PhoneNumber, bool ListInDirectory, bool DirectoryShowPhone, bool DirectoryShowEmail);
 
 public sealed class ProfileService(ChurchDbContext db, IPhotoStore photoStore, AuditService audit)
 {
     public Task<ProfileDetail?> GetAsync(string userId, CancellationToken cancellationToken) =>
         db.Users.AsNoTracking()
             .Where(u => u.Id == userId)
-            .Select(u => new ProfileDetail(u.Id, u.FirstName, u.LastName, u.Email, u.PhoneNumber, u.PhotoKey, u.RowVersion))
+            .Select(u => new ProfileDetail(
+                u.Id, u.FirstName, u.LastName, u.Email, u.PhoneNumber, u.PhotoKey,
+                u.ListInDirectory, u.DirectoryShowPhone, u.DirectoryShowEmail, u.RowVersion))
             .SingleOrDefaultAsync(cancellationToken);
 
     public async Task<SaveOutcome<ProfileDetail>> UpdateAsync(
@@ -36,6 +41,10 @@ public sealed class ProfileService(ChurchDbContext db, IPhotoStore photoStore, A
             user.PhoneNumberConfirmed = false;
         }
 
+        user.ListInDirectory = changes.ListInDirectory;
+        user.DirectoryShowPhone = changes.ListInDirectory && changes.DirectoryShowPhone;
+        user.DirectoryShowEmail = changes.ListInDirectory && changes.DirectoryShowEmail;
+
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -49,7 +58,9 @@ public sealed class ProfileService(ChurchDbContext db, IPhotoStore photoStore, A
                 return SaveOutcome<ProfileDetail>.Failed("Your account could not be found.");
             }
 
-            if (current.FirstName == user.FirstName && current.LastName == user.LastName && current.PhoneNumber == user.PhoneNumber)
+            if (current.FirstName == user.FirstName && current.LastName == user.LastName && current.PhoneNumber == user.PhoneNumber
+                && current.ListInDirectory == user.ListInDirectory && current.DirectoryShowPhone == user.DirectoryShowPhone
+                && current.DirectoryShowEmail == user.DirectoryShowEmail)
             {
                 // The same form was sent twice: the profile already holds these values.
                 return SaveOutcome<ProfileDetail>.Success();

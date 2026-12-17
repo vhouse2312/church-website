@@ -15,6 +15,7 @@ public class IndexModel(
     ScriptureQueries scripture,
     ProgramService programs,
     GalleryService gallery,
+    AttendanceService attendance,
     EventQueries events,
     NewsQueries news,
     IAuthorizationService authorization,
@@ -49,6 +50,9 @@ public class IndexModel(
     /// <summary>Photo gallery under the pastor section (first 4 shown, the rest behind "Show more").</summary>
     public IReadOnlyList<GalleryCard> Gallery { get; private set; } = [];
 
+    /// <summary>Most recent attendance (Site settings switch "Show last Sunday's attendance"); null when off or none.</summary>
+    public AttendanceDay? LastAttendance { get; private set; }
+
     /// <summary>Leaders see a hint where sample text stands in for missing content.</summary>
     public bool CanManageSite { get; private set; }
 
@@ -60,6 +64,19 @@ public class IndexModel(
         Today = ChurchTime.Today(clock, Zone);
         Program = await programs.CurrentAsync(Today, cancellationToken);
         Gallery = await gallery.ListAsync(cancellationToken);
+        if (Site.ShowLastSundayAttendance)
+        {
+            // An old count would look stale on the front page: only the last two weeks show.
+            var latest = await attendance.LatestAsync(Today, cancellationToken);
+            if (latest is not null && latest.Date >= Today.AddDays(-14))
+            {
+                // Same order as the services in Site settings (usually the order they happen in).
+                var order = Attendance.Services(Site.AttendanceServices).ToList();
+                int Rank(string name) => order.IndexOf(name) is var i and >= 0 ? i : int.MaxValue;
+                LastAttendance = latest with { Services = [.. latest.Services.OrderBy(s => Rank(s.ServiceName))] };
+            }
+        }
+
         CanManageSite = (await authorization.AuthorizeAsync(User, Church.Core.Security.Permissions.ManageSite)).Succeeded;
         ServiceTimes = (Site.ServiceTimes ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         MapUrl = SiteLinks.MapUrl(Site);

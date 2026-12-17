@@ -29,6 +29,9 @@ public static class DataServiceCollectionExtensions
         services.AddScoped<ProgramService>();
         services.AddScoped<SickListService>();
         services.AddScoped<GalleryService>();
+        services.AddScoped<DirectoryService>();
+        services.AddScoped<PrayerService>();
+        services.AddScoped<AttendanceService>();
         services.AddScoped<AuditService>();
         services.AddScoped<SiteSettingsService>();
         services.AddScoped<UserAdminService>();

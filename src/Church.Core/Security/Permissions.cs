@@ -16,6 +16,7 @@ public static class Permissions
     public const string ManageUsers = "ManageUsers";
     public const string ViewAuditLog = "ViewAuditLog";
     public const string ManageSystemSettings = "ManageSystemSettings";
+    public const string ViewPastorPrayerRequests = "ViewPastorPrayerRequests";
 
     private static readonly string[] MembersAndUp =
         [Roles.Member, Roles.Finance, Roles.SuperUser, Roles.Pastor, Roles.Administrator];
@@ -37,6 +38,7 @@ public static class Permissions
             [ManageUsers] = Leaders,
             [ViewAuditLog] = [Roles.Pastor, Roles.Administrator],
             [ManageSystemSettings] = [Roles.Administrator],
+            [ViewPastorPrayerRequests] = [Roles.Pastor],
         };
 
     public static IEnumerable<string> All => RolesFor.Keys;

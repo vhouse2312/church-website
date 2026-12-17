@@ -709,3 +709,48 @@ form[data-change-tracker] {
 [data-gallery-toggle] {
   min-height: 44px;
 }
+
+/* Members' directory: phone and email as full-height tap targets. */
+.directory-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.directory-search {
+  max-width: 32rem;
+}
+
+/* Charts (Chart.js): the box sets the height; the canvas fills it. */
+.chart-box {
+  position: relative;
+  height: 300px;
+}
+
+.chart-box-short {
+  height: 240px;
+}
+
+@media (min-width: 768px) {
+  .chart-box {
+    height: 360px;
+  }
+
+  .chart-box-short {
+    height: 280px;
+  }
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.prayer-card.prayer-answered {
+  border-color: var(--bs-success-border-subtle);
+}
+
+.prayer-body p:last-child {
+  margin-bottom: 0.75rem;
+}

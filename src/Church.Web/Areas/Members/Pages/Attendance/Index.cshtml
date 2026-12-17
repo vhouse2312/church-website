@@ -1,0 +1,128 @@
+@page "/members/attendance"
+@model Church.Web.Areas.Members.Pages.Attendance.IndexModel
+@{
+    ViewData["Title"] = "Attendance trends";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Attendance trends</h1>
+    @if (Model.CanEnter)
+    {
+        <a class="btn btn-outline-primary" asp-area="Attendance" asp-page="/Index">Enter attendance</a>
+    }
+</div>
+<p class="text-body-secondary">How many people joined us at each service, counted by our ushers. For members only.</p>
+
+<nav class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="Time period">
+    <span class="small text-body-secondary me-1">Show the last</span>
+    @foreach (var months in IndexModel.PeriodChoices)
+    {
+        var current = months == Model.Months;
+        <a class="btn @(current ? "btn-primary" : "btn-outline-secondary")" asp-page="Index" asp-route-months="@months" aria-current="@(current ? "page" : null)">@months months</a>
+    }
+</nav>
+
+@if (Model.Trend.IsEmpty)
+{
+    <p class="text-body-secondary">No attendance was entered in this period.</p>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        @foreach (var summary in Model.Trend.Summaries)
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <section class="card h-100" aria-label="@summary.Service">
+                    <div class="card-body">
+                        <h2 class="h6 text-body-secondary mb-1">@summary.Service</h2>
+                        <p class="stat-number mb-1">@IndexModel.Number(summary.Average) <span class="fs-6 fw-normal text-body-secondary">on average</span></p>
+                        <p class="small mb-0">
+                            Latest: <strong>@IndexModel.Number(summary.Latest)</strong> (@IndexModel.ShortDate(summary.LatestOn))<br />
+                            Highest: <strong>@IndexModel.Number(summary.Highest)</strong> (@IndexModel.ShortDate(summary.HighestOn)) · @summary.Times @(summary.Times == 1 ? "count" : "counts")
+                        </p>
+                    </div>
+                </section>
+            </div>
+        }
+        <div class="col-12 col-md-6 col-xl-4">
+            <section class="card h-100" aria-label="First-time visitors">
+                <div class="card-body">
+                    <h2 class="h6 text-body-secondary mb-1">First-time visitors</h2>
+                    <p class="stat-number mb-1">@IndexModel.Number(Model.Trend.TotalVisitors) <span class="fs-6 fw-normal text-body-secondary">in @Model.Months months</span></p>
+                    <p class="small mb-0">Counted by ushers when they're noted.</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <section class="card mb-4" aria-labelledby="countsHeading">
+        <div class="card-body">
+            <h2 id="countsHeading" class="h5">People present at each service</h2>
+            <div class="chart-box">
+                <canvas data-chart="@Model.CountChart!.ToJson()" role="img" aria-label="Line chart of attendance at each service. The same figures are in the table below."></canvas>
+            </div>
+        </div>
+    </section>
+
+    @if (Model.VisitorChart is { } visitorChart)
+    {
+        <section class="card mb-4" aria-labelledby="visitorsHeading">
+            <div class="card-body">
+                <h2 id="visitorsHeading" class="h5">First-time visitors each month</h2>
+                <div class="chart-box chart-box-short">
+                    <canvas data-chart="@visitorChart.ToJson()" role="img" aria-label="Bar chart of first-time visitors each month. The same figures are in the table below."></canvas>
+                </div>
+            </div>
+        </section>
+    }
+
+    <details class="mb-4">
+        <summary class="py-2">View as a table</summary>
+        <div class="table-responsive">
+            <table class="table table-sm table-striped align-middle">
+                <caption class="visually-hidden">Attendance by date and service</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        @foreach (var service in Model.Trend.Services) { <th scope="col" class="text-end">@service</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = Model.Trend.Dates.Count - 1; i >= 0; i--)
+                    {
+                        <tr>
+                            <th scope="row" class="fw-normal text-nowrap">@ChurchTime.FormatLongDate(Model.Trend.Dates[i]), @Model.Trend.Dates[i].Year</th>
+                            @foreach (var service in Model.Trend.Services)
+                            {
+                                var value = Model.Trend.CountsFor(service)[i];
+                                <td class="text-end">@(value is int v ? IndexModel.Number(v) : "—")</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Trend.TotalVisitors > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-striped align-middle">
+                    <caption class="visually-hidden">First-time visitors by month</caption>
+                    <thead><tr><th scope="col">Month</th><th scope="col" class="text-end">First-time visitors</th></tr></thead>
+                    <tbody>
+                        @for (var i = Model.Trend.Months.Count - 1; i >= 0; i--)
+                        {
+                            <tr><th scope="row" class="fw-normal">@IndexModel.MonthLabel(Model.Trend.Months[i])</th><td class="text-end">@IndexModel.Number(Model.Trend.VisitorsByMonth[i])</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </details>
+}
+
+@section Scripts {
+    @if (!Model.Trend.IsEmpty)
+    {
+        <script src="~/lib/chartjs/chart.umd.min.js"></script>
+        <script src="~/js/charts.js" asp-append-version="true"></script>
+    }
+}

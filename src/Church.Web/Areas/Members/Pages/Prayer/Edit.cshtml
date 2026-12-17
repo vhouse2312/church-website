@@ -1,0 +1,50 @@
+@page "/members/prayer/edit/{id:int?}"
+@model Church.Web.Areas.Members.Pages.Prayer.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Share a prayer request" : "Edit your prayer request";
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Prayer requests</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+    </ol>
+</nav>
+<h1 class="h3 mb-2">@ViewData["Title"]</h1>
+<p class="text-body-secondary">Please keep health details short and private: "Pray for my mother's healing" is enough.</p>
+
+<form method="post" data-change-tracker novalidate class="prayer-form">
+    <partial name="_ConflictNotice" />
+    <partial name="_ErrorSummary" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" asp-for="RequestId" />
+    <div class="mb-3">
+        <label asp-for="Input.Subject" class="form-label"></label>
+        <input asp-for="Input.Subject" class="form-control" autocomplete="off" placeholder="e.g. My mother, Our family, A job search" />
+        <span asp-validation-for="Input.Subject" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Body" class="form-label"></label>
+        <textarea asp-for="Input.Body" class="form-control" rows="5" maxlength="1000"></textarea>
+        <span asp-validation-for="Input.Body" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Audience" class="form-label"></label>
+        <select asp-for="Input.Audience" asp-items="Html.GetEnumSelectList<PrayerAudience>()" class="form-select" aria-describedby="audienceHelp"></select>
+        <div id="audienceHelp" class="form-text">The church family: every approved member can see it and pray. The pastor only: nobody else sees it.</div>
+    </div>
+    <div class="mb-3" data-show-when="Input_Audience:0">
+        <div class="form-check form-switch mb-1">
+            <input asp-for="Input.ShowName" class="form-check-input" role="switch" aria-describedby="showNameHelp" />
+            <label asp-for="Input.ShowName" class="form-check-label"></label>
+        </div>
+        <div id="showNameHelp" class="form-text mt-0">Turn off to share it as "@PrayerRules.HiddenName". The pastor still sees your name.</div>
+    </div>
+    @if (!Model.IsNew)
+    {
+        <div class="form-check form-switch mb-3">
+            <input asp-for="Input.IsAnswered" class="form-check-input" role="switch" />
+            <label asp-for="Input.IsAnswered" class="form-check-label"></label>
+        </div>
+    }
+    <partial name="_ChangeTrackerBar" model="@(Model.IsNew ? "Share prayer request" : "Save")" />
+</form>

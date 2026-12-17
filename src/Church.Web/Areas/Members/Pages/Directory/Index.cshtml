@@ -1,0 +1,61 @@
+@page "/members/directory"
+@model Church.Web.Areas.Members.Pages.Directory.IndexModel
+@{
+    ViewData["Title"] = "Members' directory";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0 me-auto">Members' directory</h1>
+    <a class="btn btn-outline-primary" asp-area="" asp-page="/Account/Manage/Index">Your directory listing</a>
+</div>
+<p class="text-body-secondary">Members choose whether they're listed and what others can see. To add or change your own listing, open <a asp-area="" asp-page="/Account/Manage/Index">your profile</a>. Please don't share these details outside the church.</p>
+
+<form method="get" class="directory-search mb-3" role="search">
+    <label for="q" class="form-label">Find a member</label>
+    <div class="input-group">
+        <input id="q" name="q" type="search" class="form-control" value="@Model.Search" maxlength="100" placeholder="First or last name" autocomplete="off" />
+        <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+    @if (Model.Search is not null)
+    {
+        <a class="d-inline-block mt-2 py-2" asp-page="Index">Show everyone</a>
+    }
+</form>
+
+@if (Model.Result.TotalCount == 0)
+{
+    <p class="text-body-secondary">@(Model.Search is null ? "Nobody has joined the directory yet. Be the first: turn it on in your profile." : $"Nobody in the directory matches \"{Model.Search}\".")</p>
+}
+else
+{
+    <p class="small text-body-secondary" aria-live="polite">@Model.Result.TotalCount @(Model.Result.TotalCount == 1 ? "person" : "people")@(Model.Search is null ? "" : $" matching \"{Model.Search}\"")</p>
+}
+<div class="row g-3 mb-3">
+    @foreach (var person in Model.Result.Items)
+    {
+        <div class="col-12 col-md-6 col-xl-4">
+            <article class="card h-100 care-card">
+                <div class="card-body d-flex gap-3">
+                    <span class="care-photo">
+                        <span class="avatar care-avatar avatar-initials" aria-hidden="true">@person.Initials</span>
+                        @if (person.HasPhoto)
+                        {
+                            <img class="avatar care-avatar" src="/photos/profile/@person.Id?size=thumb" width="72" height="72" alt="" loading="lazy" data-hide-on-error />
+                        }
+                    </span>
+                    <div class="min-w-0">
+                        <h2 class="h5 mb-1">@person.Name</h2>
+                        @if (person.Phone is not null)
+                        {
+                            <a class="directory-link" href="tel:@(new string(person.Phone.Where(c => char.IsDigit(c) || c == '+').ToArray()))">@person.Phone</a>
+                        }
+                        @if (person.Email is not null)
+                        {
+                            <a class="directory-link text-break" href="mailto:@person.Email">@person.Email</a>
+                        }
+                    </div>
+                </div>
+            </article>
+        </div>
+    }
+</div>
+<partial name="_Pager" model="@(new PagerModel(Model.Result.Page, Model.Result.TotalPages, Model.Search is null ? new Dictionary<string, string>() : new Dictionary<string, string> { ["q"] = Model.Search }))" />
