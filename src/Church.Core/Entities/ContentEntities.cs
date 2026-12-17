@@ -500,3 +500,21 @@ public class FinanceBalance
 
     public decimal Balance { get; set; }
 }
+
+/// <summary>
+/// A record added by Admin → Sample content, so it can be removed again before going live
+/// (real content is never listed here).
+/// </summary>
+public class SampleRecord
+{
+    public int Id { get; set; }
+
+    /// <summary>Entity class name, e.g. "NewsPost".</summary>
+    [MaxLength(64)]
+    public string EntityType { get; set; } = "";
+
+    [MaxLength(450)]
+    public string EntityKey { get; set; } = "";
+
+    public DateTime CreatedUtc { get; set; }
+}

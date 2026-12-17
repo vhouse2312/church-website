@@ -3,7 +3,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Church.Data.Services;
 
-public sealed record GalleryCard(int Id, string ImageKey, string? Caption, int SortOrder);
+/// <summary>A gallery photo. Photos without an upload yet (sample content) show the gallery placeholder.</summary>
+public sealed record GalleryCard(int Id, string? ImageKey, string? Caption, int SortOrder)
+{
+    public string Url => ImageKey is null ? $"/placeholder/{Church.Core.Imaging.ImageSlots.GalleryPhoto.Key}.svg" : ContentImages.Url(ImageKey);
+}
 
 /// <summary>One processed upload: the WebP bytes and an optional caption.</summary>
 public sealed record GalleryUpload(byte[] Webp, string? Caption);
@@ -17,9 +21,8 @@ public sealed class GalleryService(ChurchDbContext db, ContentStore store)
     /// <summary>All photos in display order (lower position first, then newest).</summary>
     public async Task<IReadOnlyList<GalleryCard>> ListAsync(CancellationToken cancellationToken) =>
         await db.GalleryPhotos.AsNoTracking()
-            .Where(p => p.ImageKey != null)
             .OrderBy(p => p.SortOrder).ThenByDescending(p => p.CreatedUtc).ThenByDescending(p => p.Id)
-            .Select(p => new GalleryCard(p.Id, p.ImageKey!, p.Caption, p.SortOrder))
+            .Select(p => new GalleryCard(p.Id, p.ImageKey, p.Caption, p.SortOrder))
             .ToListAsync(cancellationToken);
 
     public Task<GalleryPhoto?> GetForEditAsync(int id, CancellationToken cancellationToken) =>

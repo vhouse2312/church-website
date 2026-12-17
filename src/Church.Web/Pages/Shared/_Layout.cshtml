@@ -14,6 +14,7 @@
     var canContent = await Can(Permissions.ManageContent);
     var canUsers = await Can(Permissions.ManageUsers);
     var canAudit = await Can(Permissions.ViewAuditLog);
+    var canSystem = await Can(Permissions.ManageSystemSettings);
     var isMember = await Can(Permissions.ViewMembersArea);
     var canAttendance = await Can(Permissions.EnterAttendance);
     var canFinance = await Can(Permissions.ManageFinancialDisclosure);
@@ -199,6 +200,10 @@
                                         @if (canAudit)
                                         {
                                             <li><a class="dropdown-item" asp-area="Admin" asp-page="/Audit/Index">Audit log</a></li>
+                                        }
+                                        @if (canSystem)
+                                        {
+                                            <li><a class="dropdown-item" asp-area="Admin" asp-page="/SampleContent/Index">Sample content</a></li>
                                         }
                                     }
                                 </ul>

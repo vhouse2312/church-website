@@ -56,6 +56,8 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
 
     public DbSet<FinanceBalance> FinanceBalances => Set<FinanceBalance>();
 
+    public DbSet<SampleRecord> SampleRecords => Set<SampleRecord>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -188,6 +190,8 @@ public class ChurchDbContext(DbContextOptions<ChurchDbContext> options) : Identi
             entry.HasOne<FinanceMonth>().WithMany().HasForeignKey(e => e.FinanceMonthId).OnDelete(DeleteBehavior.Cascade);
             entry.HasOne<FinanceCategory>().WithMany().HasForeignKey(e => e.CategoryId).OnDelete(DeleteBehavior.Restrict);
         });
+
+        builder.Entity<SampleRecord>(sample => sample.HasIndex(s => new { s.EntityType, s.EntityKey }).IsUnique());
 
         builder.Entity<FinanceBalance>(balance =>
         {

@@ -748,6 +748,35 @@ namespace Church.Data.Migrations
                     b.ToTable("PrayerRequests");
                 });
 
+            modelBuilder.Entity("Church.Core.Entities.SampleRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EntityKey")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntityType", "EntityKey")
+                        .IsUnique();
+
+                    b.ToTable("SampleRecords");
+                });
+
             modelBuilder.Entity("Church.Core.Entities.ScriptureVerse", b =>
                 {
                     b.Property<int>("Id")
